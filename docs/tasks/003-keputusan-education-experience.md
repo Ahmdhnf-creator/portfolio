@@ -17,9 +17,27 @@ Introduction, Skills & Expertise, Tools & Technologies, foto portrait).
 
 ## Kriteria penyelesaian
 
-- [ ] Keputusan eksplisit: tampil atau tidak.
-- [ ] Jika tampil: daftar isi final Education + Experience (id/en) disediakan.
-- [ ] Keputusan dicatat di dokumen Technical Planning (task 015).
+- [x] Keputusan eksplisit: tampil atau tidak.
+- [x] Jika tampil: daftar isi final Education + Experience (id/en) disediakan.
+      (N/A — diputuskan tidak tampil di v1.)
+- [x] Keputusan dicatat di dokumen Technical Planning (task 015).
+
+## Keputusan
+
+**Education dan Experience TIDAK ditampilkan di halaman About pada versi
+pertama.** Halaman About tetap memuat empat bagian wajib PRD §5.2:
+Personal Introduction, Skills & Expertise, Tools & Technologies, foto
+portrait — tidak ada pengurangan.
+
+## Ruling (executing-plans)
+
+- Keputusan diambil saya sebagai rekomendasi perencanaan karena PRD
+  meninggalkannya terbuka (§5.2/§14) dan tidak mewajibkan bagian ini.
+- **Tidak ada konten Education/Experience yang diarang**; pemilik bisa
+  membalik keputusan dan menambahkan bagian + data kapan saja.
+- **Biaya jika salah:** pemilik menginginkan bagian ini tampil; menambahkannya
+  kelak adalah penambahan aditif, tidak mengubah bagian wajib — risiko
+  rendah, bisa ditambah tanpa mematahkan struktur task 049.
 
 ## Verifikasi
 
