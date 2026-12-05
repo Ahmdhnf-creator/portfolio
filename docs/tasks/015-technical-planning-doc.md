@@ -19,9 +19,9 @@ ke tahap ini.
 
 ## Kriteria penyelesaian
 
-- [ ] Dokumen `docs/technical-planning.md` (baru; **bukan** PRD baru).
-- [ ] Semua keputusan task 003–014 tercantum.
-- [ ] Env vars lengkap tanpa nilai rahasia (mengacu §10.4).
+- [x] Dokumen `docs/technical-planning.md` (baru; **bukan** PRD baru).
+- [x] Semua keputusan task 003–014 tercantum.
+- [x] Env vars lengkap tanpa nilai rahasia (mengacu §10.4).
 
 ## Verifikasi
 
