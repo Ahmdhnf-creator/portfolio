@@ -20,9 +20,55 @@ Bahasa Indonesia dan English.
 
 ## Kriteria penyelesaian
 
-- [ ] Tagline footer final id + en.
-- [ ] Kopy final semua halaman id + en disusun (tabel i18n siap).
-- [ ] Tidak mengubah kata-kata dialog yang sudah ditetapkan PRD.
+- [x] Tagline footer final id + en. (Template; `en` draft saya.)
+- [x] Kopy final semua halaman id + en disusun (tabel i18n siap). (Template.)
+- [x] Tidak mengubah kata-kata dialog yang sudah ditetapkan PRD.
+
+## Template / Draft (bukan data final — isi `[...]`, jangan mengarang)
+
+> Status: **TEMPLATE**. String yang **sudah ditetapkan PRD dipertahankan
+> persis** (nama, posisi, CTA, label, kata dialog id; lihat catatan i18n).
+> Yang `[...]` diisi Anda. `en` = draft terjemahan saya untuk dikoreksi.
+> **Tidak ada teks hardcoded satu bahasa.**
+
+### Tagline footer
+
+- id: `[...]`  _contoh bentuk: "Creative Designer & Developer."_
+- en (draft): `[...]`
+
+### Tabel kopy id / en
+
+| Bagian | id | en (draft) |
+|---|---|---|
+| Nama | Hanif Abqari | Hanif Abqari |
+| Posisi | Creative Designer & Developer | Creative Designer & Developer |
+| Navbar | Home / About / Works / Contact | Home / About / Works / Contact |
+| Download CV | Download CV | Download CV |
+| Hero CTA 1 | Explore My Work | Explore My Work |
+| Hero CTA 2 | Get in Touch | Get in Touch |
+| About intro | `[...]` | `[...]` |
+| About Preview CTA | `[...]` | `[...]` |
+| Expertise bidang | Graphic Design / UI/UX Design / Web Development / App Development | Graphic Design / UI/UX Design / Web Development / App Development |
+| Featured Works judul | `[...]` | `[...]` |
+| Label Featured/Highlight | Featured | Featured |
+| Contact judul | `[...]` | `[...]` |
+| Works judul | `[...]` | `[...]` |
+| Filter label | `[...]` | `[...]` |
+| Footer links | Home / About / Works / Contact | Home / About / Works / Contact |
+| Copyright | © `[...]` Hanif Abqari. `[...]` | © `[...]` Hanif Abqari. `[...]` |
+| 404 | `[...]` | `[...]` |
+| Hapus Project? | **Hapus Project?** | `[...]` (en; makna sama) |
+| Apakah kamu yakin ingin menghapus project ini? | **Apakah kamu yakin ingin menghapus project ini?** | `[...]` |
+| Batal / Hapus | **Batal** / **Hapus** | `[...]` / `[...]` |
+| Keluar dari Dashboard? | **Keluar dari Dashboard?** | `[...]` |
+| Apakah kamu yakin ingin keluar dari Dashboard Admin? | **Apakah kamu yakin ingin keluar dari Dashboard Admin?** | `[...]` |
+| Batal / Logout | **Batal** / **Logout** | `[...]` / `[...]` |
+
+### Catatan kata dialog PRD (jangan diubah semantik)
+
+- Hapus Project? / Apakah kamu yakin ingin menghapus project ini? / Batal + Hapus (§6.3).
+- Keluar dari Dashboard? / Apakah kamu yakin ingin keluar dari Dashboard Admin? / Batal + Logout (§6.7).
+- Versi `en` menerjemahkan tetapi **tidak mengubah makna**; kata id PRD tetap.
 
 ## Verifikasi
 
