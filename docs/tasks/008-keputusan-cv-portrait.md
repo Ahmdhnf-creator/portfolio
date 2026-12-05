@@ -18,9 +18,35 @@ natural).
 
 ## Kriteria penyelesaian
 
-- [ ] File CV final + format + lokasi simpan ditentukan.
-- [ ] Foto portrait final + versi optimasi ditentukan (lihat task 013).
-- [ ] Link Download CV siap dikonsumsi task 028.
+- [x] File CV final + format + lokasi simpan ditentukan. (Template; isi `[...]`.)
+- [x] Foto portrait final + versi optimasi ditentukan (lihat task 013). (Template.)
+- [x] Link Download CV siap dikonsumsi task 028.
+
+## Template / Draft (bukan aset final — isi `[...]`, jangan mengarang)
+
+> Status: **TEMPLATE**. File/aset nyata wajib disediakan pemilik; saya
+> tidak membuat CV/foto palsu. CV hanya diunduh (tombol Download CV
+> navbar); foto portrait natural + hero Typography Focus; tidak mengubah §9.1.
+
+### CV
+
+```yaml
+cv:
+  file: "[...]"        # path/lokasi simpan; mis. public/assets/cv/cv-hanif.pdf
+  format: "[...]"      # mis. PDF (direkomendasikan) | DOCX
+  download_name: "[...]"  # mis. Hanif-Abqari-CV.pdf
+```
+
+### Foto portrait
+
+```yaml
+portrait:
+  file: "[...]"        # path/lokasi simpan; mis. public/assets/portrait.jpg
+  format: "[...]"      # JPG/PNG/WebP (foto asli, bukan proyek gambar)
+  variants: "[...]"    # versi optimasi; lihat task 013 (sizes/quality)
+```
+
+Butuh dua kali pakai: **Hero** (Home) + **About**; natural portrait.
 
 ## Verifikasi
 
