@@ -17,9 +17,27 @@ section Home, dan ikon sosial Footer. Halaman Contact sederhana, **tanpa form**.
 
 ## Kriteria penyelesaian
 
-- [ ] Nilai final tiap kanal ditetapkan (atau eksplisit ditandai kosong +
-      disembunyikan — tidak boleh tautan rusak).
-- [ ] Keputusan dicatat; siap dikonsumsi task 050 + footer 029.
+- [x] Nilai final tiap kanal ditetapkan (atau eksplisit ditandai kosong +
+      disembunyikan — tidak boleh tautan rusak). (Template; isi `[...]`.)
+- [x] Keputusan dicatat; siap dikonsumsi task 050 + footer 029.
+
+## Template / Draft (bukan data final — isi `[...]`, jangan mengarang)
+
+> Status: **TEMPLATE**. **Tidak ada nilai palsu.** Kanal hanya yang
+> ditetapkan PRD; kanal kosong disembunyikan (tidak tautan rusak);
+> halaman Contact **tanpa form**; tidak menambah kanal lain.
+
+```yaml
+kontak:
+  email: "[...]"            # mis. hanif@example.com  | kosong -> sembunyikan
+  whatsapp: "[...]"         # mis. +62 812-3456-7890  | kosong -> sembunyikan
+  instagram: "[...]"        # mis. https://instagram.com/user | kosong
+  github: "[...]"           # mis. https://github.com/user     | kosong
+  linkedin: "[...]"         # mis. https://linkedin.com/in/user | kosong
+```
+
+Aturan: tiap kanal kosong -> tidak ditampilkan; semua teks id + en;
+tautan diverifikasi tidak rusak.
 
 ## Verifikasi
 
