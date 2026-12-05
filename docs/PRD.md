@@ -2,9 +2,10 @@
 
 ## Personal Portfolio --- Hanif Abqari
 
-**Versi:** 1.0 --- Draft\
+**Versi:** 1.1 --- Draft\
 **Tanggal:** 5 Desember 2026\
-**Status:** Draft berdasarkan Brainstorming 1--65
+**Status:** Draft berdasarkan Brainstorming 1--65; direvisi untuk
+integrasi Prisma ORM dan finalisasi keputusan teknologi
 
 ------------------------------------------------------------------------
 
@@ -339,6 +340,10 @@ Logout: - Tidak perlu mengirim email notifikasi logout.
 
 ### 7.5 Catatan Keamanan Implementasi
 
+Autentikasi (registrasi, login, session, OTP, dan manajemen sesi)
+menggunakan Supabase Auth sesuai keputusan teknologi pada bagian 10.
+Prisma tidak digunakan untuk mengelola tabel internal Supabase Auth.
+
 Detail teknis seperti penyimpanan password, hashing, perlindungan
 session/cookie, rate limiting, validasi OTP, dan invalidasi sesi harus
 ditetapkan pada tahap technical planning. Implementasi harus mengikuti
@@ -397,15 +402,65 @@ dioperasikan dengan keyboard.
 
 ## 10. Teknologi
 
+### 10.1 Technology Stack
+
 Teknologi yang telah disepakati: - Next.js - React - TypeScript -
-Tailwind CSS
+Tailwind CSS - Database: Supabase PostgreSQL - ORM: Prisma ORM - Image
+storage: Supabase Storage - Authentication: Supabase Auth - Email
+provider: Resend - Hosting & deployment: Vercel - Monitoring: built-in
+logging saja untuk tahap awal
 
-Teknologi yang belum diputuskan: - Database. - Image storage provider. -
-Authentication provider atau pendekatan autentikasi. - Email provider
-untuk OTP, reset password, dan notifikasi. - Strategi session dan device
-management. - Hosting/deployment dan domain final.
+### 10.2 Peran Prisma ORM dalam Arsitektur Aplikasi
 
-Keputusan teknologi tersebut harus dibuat dalam dokumen technical
+1.  Prisma ORM digunakan sebagai ORM utama untuk mengelola dan melakukan
+    operasi database aplikasi.
+2.  Supabase PostgreSQL tetap menjadi database utama.
+3.  Prisma Schema (`schema.prisma`) digunakan untuk mendefinisikan
+    model, field, relasi, dan struktur database aplikasi.
+4.  Prisma Client digunakan untuk operasi database dari sisi server
+    Next.js.
+5.  Gunakan Prisma Migrate untuk mengelola perubahan struktur database.
+6.  Supabase Auth tetap digunakan untuk registrasi, login, session, dan
+    autentikasi pengguna.
+7.  Jangan menggunakan Prisma untuk mengelola tabel internal Supabase
+    Auth.
+8.  Supabase Storage tetap digunakan untuk menyimpan gambar dan file
+    proyek.
+9.  Resend tetap digunakan untuk kebutuhan pengiriman email.
+
+### 10.3 Konfigurasi Database dan Koneksi Prisma
+
+1.  Konfigurasi koneksi database memperhatikan perbedaan koneksi pooled
+    untuk runtime aplikasi dan direct connection untuk kebutuhan
+    migrasi Prisma jika diperlukan.
+2.  Integrasi Prisma harus kompatibel dengan Next.js dan deployment
+    Vercel.
+3.  Prisma Client harus dibuat dan digunakan secara efisien, termasuk
+    menghindari pembuatan banyak instance Prisma Client selama
+    development.
+
+### 10.4 Environment Variables
+
+Kebutuhan environment variables (tanpa menuliskan nilai rahasia atau
+kredensial dalam dokumen ini):
+
+-   `DATABASE_URL`: koneksi pooled Supabase PostgreSQL untuk runtime
+    aplikasi.
+-   `DIRECT_URL`: koneksi direct ke Supabase PostgreSQL untuk kebutuhan
+    Prisma Migrate.
+-   `SUPABASE_URL` dan `SUPABASE_ANON_KEY` (serta key service yang
+    diperlukan server-side): konfigurasi Supabase Auth dan Supabase
+    Storage.
+-   `RESEND_API_KEY`: konfigurasi pengiriman email melalui Resend.
+
+Seluruh nilai secret hanya disimpan di environment variables pada
+lingkungan development dan deployment, tidak pernah dikodekan ke dalam
+repository.
+
+### 10.5 Catatan Teknologi Lainnya
+
+Detail konfigurasi tambahan (strategi optimasi gambar, strategi session
+Supabase Auth, dan device management) ditentukan pada technical
 planning sebelum development fitur terkait dimulai.
 
 ## 11. SEO, Analytics, dan Monitoring
@@ -424,8 +479,10 @@ dilihat. - Negara/perangkat/sumber pengunjung.
 
 ### Error dan Monitoring
 
-Detail monitoring, logging teknis, dan pelaporan error belum ditentukan
-dan perlu diputuskan pada technical planning.
+Untuk tahap awal, monitoring menggunakan built-in logging saja
+(logging bawaan aplikasi dan platform deployment). Pelaporan error
+terintegrasi tidak diadopsi pada versi ini; kebutuhan tambahan dapat
+dipertimbangkan pada tahap berikutnya.
 
 ## 12. Non-Functional Requirements
 
@@ -527,13 +584,15 @@ keputusan final:
 
 ### Teknologi
 
--   Database.
--   Image storage.
--   Authentication/session implementation.
--   Email/OTP provider.
--   Hosting, deployment, dan domain.
--   Monitoring dan error reporting.
 -   Strategi optimasi gambar dan performa.
+-   Detail konfigurasi session dan device management berbasis Supabase
+    Auth pada technical planning.
+
+> Catatan: Database (Supabase PostgreSQL), ORM (Prisma ORM), image
+> storage (Supabase Storage), authentication (Supabase Auth), email
+> provider (Resend), hosting/deployment (Vercel), dan monitoring
+> (built-in logging) telah diputuskan dan terdokumentasi pada bagian
+> 10. Keputusan tersebut bukan lagi pending decision.
 
 ### SEO
 
@@ -556,13 +615,19 @@ keputusan final:
 
 1.  Review dan setujui PRD.
 2.  Putuskan item Pending Decisions yang diperlukan untuk versi pertama.
-3.  Buat technical planning: arsitektur aplikasi, database, storage,
-    autentikasi, email, session, dan deployment.
-4.  Buat struktur database dan rancangan API/server actions.
+3.  Buat technical planning: arsitektur aplikasi, rancangan Prisma
+    Schema untuk Supabase PostgreSQL (termasuk konfigurasi koneksi
+    pooled dan direct), autentikasi Supabase Auth, penyimpanan gambar
+    Supabase Storage, alur email Resend, session, serta deployment
+    Vercel.
+4.  Buat struktur database melalui Prisma Schema dan rancangan
+    API/server actions; konfigurasi Prisma (schema, client, dan
+    migrate) diselesaikan sebelum development fitur yang membutuhkan
+    database dimulai.
 5.  Buat wireframe dan desain UI halaman public serta dashboard.
 6.  Implementasi bertahap berdasarkan prioritas.
 7.  Pengujian acceptance criteria sebelum deployment.
 
 ------------------------------------------------------------------------
 
-**Akhir Dokumen --- PRD Personal Portfolio Hanif Abqari (Draft v1.0)**
+**Akhir Dokumen --- PRD Personal Portfolio Hanif Abqari (Draft v1.1)**
