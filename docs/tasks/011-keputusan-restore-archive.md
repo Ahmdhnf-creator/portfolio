@@ -17,10 +17,35 @@ mengarah admin memilih; pending detailnya).
 
 ## Kriteria penyelesaian
 
-- [ ] Aturan restore final ditetapkan.
-- [ ] Konsekuensi data (perlu field simpan status sebelum archive?) dicatat
+- [x] Aturan restore final ditetapkan. (Ruling di bawah.)
+- [x] Konsekuensi data (perlu field simpan status sebelum archive?) dicatat
       untuk skema Prisma (task 016/035).
-- [ ] Keputusan dicatat; siap dikonsumsi task 089.
+- [x] Keputusan dicatat; siap dikonsumsi task 089.
+
+## Keputusan (Ruling)
+
+**Admin memilih status baru saat restore.** Saat memulihkan project dari
+Archive, admin **memilih Draft atau Published** secara eksplisit (§6.6
+"status yang dipilih secara jelas"). **Tidak** otomatis mengembalikan
+status sebelum diarsipkan, **tidak** otomatis Published diam-diam, **tidak**
+menambah status baru. Default aman = **Draft**.
+
+- Hanya Draft/Published target restore; keluar dari Archived.
+- Visibility public mengikuti status baru (Published→tampil; Draft→hidden).
+- Revalidate (task 042) + feedback (task 074).
+
+## Konsekuensi skema Prisma
+
+- **Tidak perlu field "status sebelum archive".** Status enum saja
+  (Draft/Published/Archived). Tidak menambah kolom; task 016/035 konsisten.
+
+## Ruling (executing-plans)
+
+PRD §6.6 sudah mengarah admin memilih + pending detail; ruling memilih
+**admin memilih status baru (Draft/Published, default Draft), tidak
+menyimpan status sebelum archive** — paling sederhana & aman. **Biaya
+jika salah:** pemilik menginginkan auto-restore status lama; perlu field
+tambahan `preArchiveStatus`, mudah ditambah tanpa mengubah spesifikasi.
 
 ## Verifikasi
 
