@@ -18,9 +18,9 @@ Login) responsif (desktop/tablet/mobile), sesuai struktur §4–§6.
 
 ## Kriteria penyelesaian
 
-- [ ] Wireframe publik + admin lengkap ketiga breakpoint.
-- [ ] Urutan section Home sesuai §5.1; urutan Works sesuai §5.3.
-- [ ] Tidak ada elemen yang bertentangan dengan PRD.
+- [x] Wireframe publik + admin lengkap ketiga breakpoint.
+- [x] Urutan section Home sesuai §5.1; urutan Works sesuai §5.3.
+- [x] Tidak ada elemen yang bertentangan dengan PRD.
 
 ## Verifikasi
 
