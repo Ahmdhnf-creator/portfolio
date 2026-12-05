@@ -20,11 +20,11 @@ device, session-tracking, media).
 
 ## Kriteria penyelesaian
 
-- [ ] Dokumen skema + API/Server Actions (tanpa kode implementasi repo;
+- [x] Dokumen skema + API/Server Actions (tanpa kode implementasi repo;
       kontrak nama/signature ditetapkan).
-- [ ] Konfigurasi pooled (`DATABASE_URL`) vs direct (`DIRECT_URL`) dicatat
+- [x] Konfigurasi pooled (`DATABASE_URL`) vs direct (`DIRECT_URL`) dicatat
       (§10.3.1).
-- [ ] Keputusan kompatibilitas Next.js + Vercel (§10.3.2).
+- [x] Keputusan kompatibilitas Next.js + Vercel (§10.3.2).
 
 ## Verifikasi
 
