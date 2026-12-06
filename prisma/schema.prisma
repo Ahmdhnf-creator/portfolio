@@ -1,0 +1,16 @@
+// Skema Prisma (PRD §10.2.3) — model/field/relasi ditambahkan pada
+// task 034 (Category/SubCategory), 035 (Project), 036 (Admin/Device).
+// Prisma TIDAK mengelola tabel internal Supabase Auth (§10.2.7).
+//
+// Catatan Prisma v7: `url`/`directUrl` TIDAK lagi ditempatkan di sini.
+// Koneksi pindah ke `prisma7.config.ts` (URL Migrate) dan Prisma Client
+// runtime memakai driver adapter dengan `DATABASE_URL` pooled (§10.3.1;
+// task 023).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

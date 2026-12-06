@@ -42,3 +42,8 @@ next-env.d.ts
 
 # allow committing env template
 !.env.example
+
+/src/generated/prisma
+
+# generated Prisma client (regenerate: npm run db:generate / postinstall)
+/src/generated/

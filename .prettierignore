@@ -6,3 +6,7 @@ coverage
 next-env.d.ts
 package-lock.json
 docs
+.agents
+skills-lock.json
+src/generated
+src/generated
