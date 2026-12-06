@@ -12,12 +12,12 @@ env dev/deployment; baseline commit.
 
 ## Kriteria penyelesaian
 
-- [ ] `.env.example` berisi `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`,
-      `SUPABASE_ANON_KEY`, key server Supabase (nama saja), `RESEND_API_KEY`,
-      + var tambahan dari task 015 — **tanpa nilai**.
-- [ ] `.gitignore` mengabaikan `.env`, `.env.local`, dll.; tidak ada secret
-      ter-commit.
-- [ ] Commit baseline scaffold.
+- [x] `.env.example` berisi `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`,
+      `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (key server, nama
+      saja), `RESEND_API_KEY`, + catatan task 015 — **tanpa nilai**.
+- [x] `.gitignore` mengabaikan `.env`, `.env.local`, dll.; `!.env.example`;
+      tidak ada secret ter-commit.
+- [x] Commit baseline scaffold.
 
 ## Verifikasi
 
