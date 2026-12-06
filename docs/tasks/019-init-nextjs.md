@@ -23,9 +23,9 @@ Init, `.gitignore`, `.env.example`, skeleton routing; belum ada halaman final.
 
 ## Kriteria penyelesaian
 
-- [ ] `npm run dev` jalan; `npm run build` sukses kosong.
-- [ ] TypeScript strict aktif.
-- [ ] Struktur folder dibuat; commit baseline.
+- [x] `npm run dev` jalan; `npm run build` sukses kosong.
+- [x] TypeScript strict aktif.
+- [x] Struktur folder dibuat; commit baseline.
 
 ## Verifikasi
 
