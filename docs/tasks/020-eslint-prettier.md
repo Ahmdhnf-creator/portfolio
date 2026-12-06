@@ -11,9 +11,9 @@ Mengatur ESLint + Prettier + script `lint`, `format`, `typecheck`,
 
 ## Kriteria penyelesaian
 
-- [ ] ESLint config + Prettier config ada; tidak ada error pada baseline.
-- [ ] Scripts di `package.json`.
-- [ ] Commit.
+- [x] ESLint config + Prettier config ada; tidak ada error pada baseline.
+- [x] Scripts di `package.json`.
+- [x] Commit.
 
 ## Verifikasi
 
