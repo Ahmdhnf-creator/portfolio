@@ -57,7 +57,10 @@ export default async function RootLayout({
         <header className="flex items-center justify-end p-4">
           <LanguageSwitch locale={locale} />
         </header>
-        {children}
+        {/* Shell responsif publik (§9.2): container + tipografi global. */}
+        <main className="page-container flex flex-1 flex-col py-10">
+          {children}
+        </main>
       </body>
     </html>
   );

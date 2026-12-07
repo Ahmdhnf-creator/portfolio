@@ -1,31 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Dark theme HANYA lewat class `.dark` (toggle admin §6.1, dipasang task
+   admin) — public selalu terang sesuai §9.1 (latar #FFFFFF); tanpa
+   auto-dark preferensi OS seperti bawaan scaffold. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  /* Token warna PRD §9.1 (task 026) — dipakai seluruh komponen UI;
-     pembersihan palet/typography menyeluruh = task 027. */
+  /* Token warna PRD §9.1 (task 026) — dipakai seluruh komponen & halaman. */
   --color-ink: #191919; /* teks utama */
   --color-muted: #777777; /* teks sekunder */
   --color-surface: #ffffff; /* latar utama */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Sistem tipografi (task 027) — Clean & Elegant / Typography Focus
+     (§9.1). Ukuran display/h1/h2 responsive (clamp) supaya hero
+     Typography Focus task 044 siap pakai: `text-display`, `text-h1`, … */
+  --text-display: clamp(2.75rem, 7vw, 5rem);
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2rem, 4.5vw, 3.25rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.5rem, 3vw, 2.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.35;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Shell container publik (task 027): lebar konten maks 72rem + padding
+   responsif (mobile 1.25rem; ≥48rem/tablet 2rem). Dipakai <main> dan
+   section halaman (§9.2 responsive). */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2rem;
+  }
 }
