@@ -18,10 +18,46 @@ connection (`DIRECT_URL`); repeatable.
 
 ## Kriteria penyelesaian
 
-- [ ] Folder `prisma/migrations/` + baseline migration ada.
-- [ ] `npx prisma migrate dev` repeatable; `migrate deploy` untuk prod.
-- [ ] Tidak menyentuh tabel internal Supabase Auth.
+- [ ] Folder `prisma/migrations/` + baseline migration ada — **DITUNDA ke
+      task 034** (ruling, lihat Keputusan: Prisma menolak migration kosong
+      karena skema masih kosong sampai model pertama; centang kembali di
+      task 034 setelah migration pertama dibuat).
+- [x] `npx prisma migrate dev` repeatable; `migrate deploy` untuk prod.
+- [x] Tidak menyentuh tabel internal Supabase Auth.
 
 ## Verifikasi
 
 Reset + migrate dev sukses; schema DB match `schema.prisma`.
+
+## Keputusan & temuan (task 024)
+
+- **Pipeline Migrate terverifikasi nyata** (Prisma 7.10.1; koneksi
+  `DIRECT_URL` = session pooler :5432, §10.3.1):
+  - `migrate status` → terhubung; sebelum migrasi: *"not managed by Prisma
+    Migrate"*.
+  - `migrate dev` → *"Already in sync"* (repeatable, tanpa perubahan).
+  - `migrate deploy` → sukses (jalur produksi/Vercel, §10.3.2).
+  - `migrate diff --from-config-datasource --to-schema` → *"empty
+    migration"* = **database schema match `schema.prisma`**.
+  - `migrate reset --force` → *"Database reset successful"*; lalu
+    `migrate dev` in-sync + `migrate status` *"up to date"*.
+- **Reset dijalankan dengan persetujuan eksplisit user** (checkpoint
+  keselamatan AI Prisma): dampak dijelaskan persis (isi skema `public` —
+  saat itu hanya `_prisma_migrations`, tanpa data aplikasi), user memilih
+  *"Saya setuju reset sekarang"*. Pasca-reset dibuktikan: `auth` **27
+  tabel**, `storage` 10, `realtime` 3, `vault` 1 — **semua utuh**; `public`
+  hanya berisi `_prisma_migrations` (dibuat ulang Prisma).
+- **Baseline ditunda ke task 034 (keputusan user):** `migrate dev
+  --name baseline` ditolak Prisma (*"no schema change"*) karena `schema.prisma`
+  memang masih kosong — model = task 034–036 (aturan §16.4: konfigurasi
+  Prisma selesai sebelum fitur database). Membuat migration kosong secara
+  manual ditolak sebagai tidak idiomatis. **Migration pertama (baseline
+  berisi DDL nyata) dibuat bersama model pertama di task 034**; pipeline
+  sendiri sudah lengkap siap memakainya.
+- **Tabel internal Supabase Auth tidak disentuh** (§10.2.7): sebelum dan
+  sesudah reset terverifikasi 27 tabel `auth` utuh; `prisma migrate`
+  hanya mengelola skema `public` aplikasi.
+- Catatan: `prisma/migrations/` akan dibuat otomatis Prisma saat migration
+  pertama dibuat (task 034) — folder belum ada karena memang belum ada
+  migration; `migration_lock.toml` (`provider = "postgresql"`) ikut
+  dibuat Prisma, bukan ditulis manual.
