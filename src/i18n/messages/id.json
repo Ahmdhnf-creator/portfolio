@@ -17,5 +17,16 @@
   "meta": {
     "title": "[Judul Portfolio]",
     "description": "[Deskripsi singkat portfolio]"
+  },
+  "footer": {
+    "tagline": "[...]",
+    "copyright": "© [...] Hanif Abqari. [...]",
+    "socialLabel": "Media sosial",
+    "navLabel": "Navigasi situs",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "github": "GitHub",
+    "linkedin": "LinkedIn"
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
+import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
@@ -62,6 +63,9 @@ export default async function RootLayout({
         <main className="page-container flex flex-1 flex-col py-10">
           {children}
         </main>
+        {/* Footer Creative (§5.5, task 029): identitas + tagline + tautan
+            utama + sosial (task 007, render bila terisi) + copyright. */}
+        <Footer locale={locale} />
       </body>
     </html>
   );
