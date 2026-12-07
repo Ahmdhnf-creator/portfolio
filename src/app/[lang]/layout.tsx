@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { Navbar } from "@/components/Navbar";
 import { defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import "../globals.css";
@@ -54,9 +54,10 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="flex items-center justify-end p-4">
-          <LanguageSwitch locale={locale} />
-        </header>
+        {/* Navbar Floating Capsule sticky + mobile + CV + language switch
+            (§4.1, task 028); z-index di atas konten; <main> tidak memiliki
+            overflow agar sticky bekerja relatif terhadap scroll body. */}
+        <Navbar locale={locale} />
         {/* Shell responsif publik (§9.2): container + tipografi global. */}
         <main className="page-container flex flex-1 flex-col py-10">
           {children}
