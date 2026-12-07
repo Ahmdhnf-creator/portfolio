@@ -6,6 +6,11 @@
 }
 
 @theme inline {
+  /* Token warna PRD §9.1 (task 026) — dipakai seluruh komponen UI;
+     pembersihan palet/typography menyeluruh = task 027. */
+  --color-ink: #191919; /* teks utama */
+  --color-muted: #777777; /* teks sekunder */
+  --color-surface: #ffffff; /* latar utama */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
