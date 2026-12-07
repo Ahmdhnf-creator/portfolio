@@ -47,12 +47,21 @@ function detectLocale(request: NextRequest): Locale {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const pathnameHasLocale = locales.some(
+  // Locale dari prefix URL (/id/... atau /en/...). Bila ada, teruskan +
+  // inject request header `x-locale` untuk render server components
+  // berbahasa benar (mis. not-found task 030); perilaku response
+  // tidak berubah.
+  const matchedLocale = locales.find(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
-  if (pathnameHasLocale) return;
+  if (matchedLocale) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-locale", matchedLocale);
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
-  request.nextUrl.pathname = `/${detectLocale(request)}${pathname === "/" ? "" : pathname}`;
+  const locale = detectLocale(request);
+  request.nextUrl.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(request.nextUrl);
 }
 
