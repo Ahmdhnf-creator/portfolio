@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "works": "Works",
+    "contact": "Contact",
+    "downloadCv": "Download CV"
+  },
+  "language": {
+    "label": "Language",
+    "names": {
+      "id": "Indonesian",
+      "en": "English"
+    }
+  },
+  "meta": {
+    "title": "[Portfolio Title]",
+    "description": "[Short portfolio description]"
+  }
+}

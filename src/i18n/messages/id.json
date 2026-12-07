@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "home": "Beranda",
+    "about": "Tentang",
+    "works": "Karya",
+    "contact": "Kontak",
+    "downloadCv": "Unduh CV"
+  },
+  "language": {
+    "label": "Bahasa",
+    "names": {
+      "id": "Bahasa Indonesia",
+      "en": "English"
+    }
+  },
+  "meta": {
+    "title": "[Judul Portfolio]",
+    "description": "[Deskripsi singkat portfolio]"
+  }
+}

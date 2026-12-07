@@ -1,6 +1,14 @@
 import Image from "next/image";
+import { notFound } from "next/navigation";
 
-export default function Home() {
+import { hasLocale } from "@/i18n/config";
+
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  // Locale di luar id/en → 404 (pola resmi i18n Next 16); proxy sudah
+  // me-redirect path tanpa prefix, ini jaring pengaman tambahan.
+  if (!hasLocale(lang)) notFound();
+
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
