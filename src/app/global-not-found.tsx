@@ -43,6 +43,10 @@ export default async function GlobalNotFound() {
 
   return (
     <html lang={locale} className="min-h-full antialiased">
+      <head>
+        <title>{notFoundCopy.title}</title>
+        <meta name="description" content={notFoundCopy.message} />
+      </head>
       <body className="min-h-full bg-surface text-ink">
         <main
           aria-labelledby="not-found-title"

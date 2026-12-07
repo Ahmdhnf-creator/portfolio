@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { baseUrl } from "@/i18n/metadata";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -34,9 +35,14 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dictionary = await getDictionary(lang);
+  const metadataBaseUrl = baseUrl(); // SITE_URL / Vercel; `[...]` pending
   return {
     title: dictionary.meta.title,
     description: dictionary.meta.description,
+    // Halaman memakai `createPageMetadata` per-locale + per-halaman;
+    // `metadataBase` di sini hanya me-resolve URL relatif (canonical +
+    // share image) bila URL produksi pemilik tersedia. Tidak mengarang.
+    ...(metadataBaseUrl ? { metadataBase: metadataBaseUrl } : {}),
   };
 }
 
