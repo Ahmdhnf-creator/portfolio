@@ -174,19 +174,55 @@ never `NEXT_PUBLIC_`; preview uses non-production test data.
    Supabase pooler `DATABASE_URL` + prod migration baseline not
    verified. 
 
-### Next owner action (shortest path)
+### Bun note (pengguna memakai Bun; Windows `bun run`, `bunx`; project checks hijau)
+
+- `npx vercel …` → **`bunx vercel …`**; `npx prisma …` → **`bunx
+  prisma …`**; `npm run verify` → **`bun run verify`**; `npm run build`
+  → **`bun run build`**; `npm run dev` → **`bun run dev`**. 
+- **Bun Windows verified** `bunx vercel --version`, `bunx prisma
+  --version`, `bunx vercel whoami`, `bun run verify`. **Bunx Vercel
+  still `Logged out`; CLI itself suggests `vercel login` + `vercel
+  deploy --temporary`.** 
+- **Lockfile hijau:** project currently has `package-lock.json`, **no
+  `bun.lock`**; `bunx`/`bun run` didn't create one. Because **no new
+  dependency** in task 033 (or this note), don't `bun install`, don't
+  delete `package-lock`, don't convert lockfile. If pemilik wants
+  Bun-only install in a future clean checkout, verify a full `bun
+  install` + `bun run verify`, review `bun.lock`, then deliberately
+  remove `package-lock` + reinstall node_modules; **not done here.** 
+- Bun runs project scripts; inner runner in `scripts/verify.mjs`
+  auto-detects Bun. **Latest `bun run verify` hijau + test + Prisma +
+  build; warnings scan clean.** 
+
+### Next owner action (shortest path; Bun equivalents)
+
+```bash
+bunx vercel login
+bunx vercel link            # team + project + scope
+for name in DATABASE_URL DIRECT_URL SUPABASE_URL SUPABASE_ANON_KEY \
+            SUPABASE_SERVICE_ROLE_KEY RESEND_API_KEY SITE_URL; do
+  bunx vercel env add "$name" production
+  bunx vercel env add "$name" preview
+done
+bun run verify
+bunx vercel deploy          # preview; inspect build + runtime logs + smoke
+```
+Only after reviewed committed migrations + backup + owner approval +
+production `DIRECT_URL`: `bunx prisma migrate deploy`, `bunx prisma
+migrate status`, redeploy + smoke. **Do not run reset / `db push
+--force-reset`.**
+
+### Next owner action (original npm equivalents)
 
 ```bash
 npx vercel login
 npx vercel link            # team + project + scope
 # set required env names (values NOT in repo):
-npx vercel env add DATABASE_URL production preview
-npx vercel env add DIRECT_URL production preview
-npx vercel env add SUPABASE_URL production preview
-npx vercel env add SUPABASE_ANON_KEY production preview
-npx vercel env add SUPABASE_SERVICE_ROLE_KEY production preview
-npx vercel env add RESEND_API_KEY production preview
-npx vercel env add SITE_URL production preview
+for name in DATABASE_URL DIRECT_URL SUPABASE_URL SUPABASE_ANON_KEY \
+            SUPABASE_SERVICE_ROLE_KEY RESEND_API_KEY SITE_URL; do
+  npx vercel env add "$name" production
+  npx vercel env add "$name" preview
+done
 npm run verify
 npx vercel deploy          # preview; inspect build log + runtime logs
 ```
