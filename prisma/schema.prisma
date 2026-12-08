@@ -1,5 +1,5 @@
 // Skema Prisma (PRD §10.2.3) — model/field/relasi ditambahkan pada
-// task 034 (Category/SubCategory), 035 (Project), 036 (Admin/Device).
+// task 034 (Category/SubCategory), 035 (Project), 036 (Admin).
 // Prisma TIDAK mengelola tabel internal Supabase Auth (§10.2.7).
 //
 // Catatan Prisma v7: `url`/`directUrl` TIDAK lagi ditempatkan di sini.
@@ -76,4 +76,33 @@ model Project {
   @@index([categoryId])
   @@index([subCategoryId])
   @@index([status, featured, createdAt])
+}
+
+// Preferensi tema dashboard (PRD §6.1; task 036): light/dark tersimpan;
+// no extra theme.
+enum AdminTheme {
+  light
+  dark
+}
+
+// Preferensi bahasa dashboard (PRD §6.1 + §8; task 036): id/en tersimpan;
+// no extra language.
+enum AdminLanguage {
+  id
+  en
+}
+
+// Admin profil app (PRD §3.2 + §6.8 + §15.2; task 036; task 016).
+// Satu akun admin; no multi-user. Password/email verification/session
+// ditangani Supabase Auth; no password stored.
+model Admin {
+  id String @id @default(cuid())
+
+  authUid String  @unique // Supabase Auth UID; no Prisma FK to auth.users
+  name    String
+  email   String  @unique
+  photo   String? // profile photo URL/path; no invented asset
+
+  theme    AdminTheme    @default(light)
+  language AdminLanguage @default(en)
 }
