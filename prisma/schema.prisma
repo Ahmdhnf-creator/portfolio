@@ -18,23 +18,62 @@ datasource db {
 // Kategori utama dinamis admin (PRD §5.3 + §6.4; task 034; task 016
 // `Category`). Tidak ada kategori hardcoded. Hapus ditolak oleh DB selama
 // subkategori masih terhubung (`Restrict`; task 010; project `Restrict`
-// follow-up task 035).
+// task 035); full data-integrity checks task 037.
 model Category {
   id            String        @id @default(cuid())
   name          String
   subCategories SubCategory[]
+  projects      Project[]
 }
 
 // Subkategori dinamis + bisa dipindahkan kategori (§6.4; task 034;
 // `SubCategory` + `categoryId`; parent `Category`). Hapus kalau masih
-// dipakai project ditangani task 035; hapus parent ditolak selama
+// dipakai project `Restrict` task 035; hapus parent ditolak selama
 // subkategori ada; tidak `Cascade` pada hapus (`Restrict`), tidak
-// `SetNull`; kategori + subkategori harus dipindahkan/dikosongkan.
+// `SetNull`; kategori + subkategori harus dipindahkan/dikosongkan;
+// category/subcategory consistency full test task 037.
 model SubCategory {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   name       String
   categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  projects   Project[]
 
   @@index([categoryId])
+}
+
+// Status project (PRD §6.3; task 035; task 016): hanya Draft/Published/
+// Archived; Deleted permanen lewat hapus; no status `Deleted`. Restore
+// Archived memilih Draft/Published explicit (task 011); no status-before-
+// archive field.
+enum ProjectStatus {
+  Draft
+  Published
+  Archived
+}
+
+// Project (PRD §5.3 + §6.2 + §6.5; task 035; task 016). Satu `thumbnail`
+// utama dipakai kartu + modal; no year/tools/liveURL/GitHub; no extra
+// product fields.
+model Project {
+  id String @id @default(cuid())
+
+  title         String
+  categoryId    String
+  subCategoryId String?
+  thumbnail     String
+  description   String
+
+  status   ProjectStatus @default(Draft)
+  featured Boolean       @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subCategory SubCategory? @relation(fields: [subCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+  @@index([subCategoryId])
+  @@index([status, featured, createdAt])
 }
