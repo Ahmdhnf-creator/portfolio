@@ -179,7 +179,7 @@ never `NEXT_PUBLIC_`; preview uses non-production test data.
 - `npx vercel …` → **`bunx vercel …`**; `npx prisma …` → **`bunx
   prisma …`**; `npm run verify` → **`bun run verify`**; `npm run build`
   → **`bun run build`**; `npm run dev` → **`bun run dev`**. 
-- **Bun Windows verified** `bunx vercel --version`, `bunx prisma
+- **Bun Windows verified** `bunx vercel --version`, `bunx --bun prisma
   --version`, `bunx vercel whoami`, `bun run verify`. **Bunx Vercel
   still `Logged out`; CLI itself suggests `vercel login` + `vercel
   deploy --temporary`.** 
@@ -208,7 +208,7 @@ bun run verify
 bunx vercel deploy          # preview; inspect build + runtime logs + smoke
 ```
 Only after reviewed committed migrations + backup + owner approval +
-production `DIRECT_URL`: `bunx prisma migrate deploy`, `bunx prisma
+production `DIRECT_URL`: `bunx --bun prisma migrate deploy`, `bunx --bun prisma
 migrate status`, redeploy + smoke. **Do not run reset / `db push
 --force-reset`.**
 

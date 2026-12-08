@@ -44,10 +44,12 @@ Satu perintah verifikasi (mis. `npm run verify`; pengguna project memakai
   4. **`test` = `bun test`** (`bun test` runs unit/integration
      `.test`/`.spec`; scratch tests outside repo not included; real
      code, no mocks for current pure test)
-  5. **`prisma validate`** = `node_modules/prisma/build/index.js
-     validate`
-  6. **`prisma generate`** = `node_modules/prisma/build/index.js
-     generate`
+  5. **`prisma validate`** (Bun: `bunx --bun prisma validate`; npm/Node:
+     `node_modules/prisma/build/index.js validate` + `process.execPath`,
+     shell=false)
+  6. **`prisma generate`** (Bun: `bunx --bun prisma generate`; npm/Node:
+     `node_modules/prisma/build/index.js generate` + `process.execPath`,
+     shell=false)
   7. `build`
   - **Package runner detection:** `process.versions.bun` OR
     `npm_config_user_agent` contains `bun/`. `bun run verify` uses Bun;
@@ -67,6 +69,9 @@ Satu perintah verifikasi (mis. `npm run verify`; pengguna project memakai
   implementation `shell:true` + args → **`DEP0190`** + injection
   concern; replaced `shell:false`. `.bin\prisma.cmd` + `shell` →
   Windows `EINVAL`; replaced **Prisma CLI JS** + `process.execPath`. 
+  **Bun:** `runPrisma` uses **`bunx --bun prisma …`** (tested + verify
+  `bunx --bun prisma version/validate`, `bun run verify`); Bun test
+  `bun test`. 
   `node_modules/prisma/package.json` `bin.prisma =
   build/index.js`. 
   - **npm Windows** `.cmd` `EINVAL`; use `process.env.npm_execpath` +

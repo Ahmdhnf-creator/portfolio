@@ -42,8 +42,13 @@ function runScript(script) {
 
 function runPrisma(label, args) {
   // Prisma CLI terpasang project; no `npx`/`bunx` download fallback.
-  // Prisma `bin` = node_modules/prisma/build/index.js; pakai runtime
-  // process current (Node/Bun) dengan shell=false (no `.cmd`).
+  if (usingBun) {
+    // Bun: `bunx --bun prisma …` (Bun runtime, no Node shebang).
+    run(label, "bunx", ["--bun", "prisma", ...args]);
+    return;
+  }
+  // npm/Node: Prisma `bin` = node_modules/prisma/build/index.js;
+  // `process.execPath` + shell=false.
   const prisma = "node_modules/prisma/build/index.js";
   run(label, process.execPath, [prisma, ...args]);
 }
