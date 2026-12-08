@@ -11,6 +11,9 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // Bun runtime; no `tsx`; no extra dependency. `prisma db seed` =
+    // additive repeatable seed kategori + subkategori (task 038).
+    seed: "bun prisma/seed.ts",
   },
   // `datasource.url` di Prisma v7 dipakai perintah CLI — Prisma Migrate,
   // introspection (§10.2.5). PRD §10.3.1: migrasi memakai koneksi direct,
