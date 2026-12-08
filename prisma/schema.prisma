@@ -14,3 +14,27 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Kategori utama dinamis admin (PRD §5.3 + §6.4; task 034; task 016
+// `Category`). Tidak ada kategori hardcoded. Hapus ditolak oleh DB selama
+// subkategori masih terhubung (`Restrict`; task 010; project `Restrict`
+// follow-up task 035).
+model Category {
+  id            String        @id @default(cuid())
+  name          String
+  subCategories SubCategory[]
+}
+
+// Subkategori dinamis + bisa dipindahkan kategori (§6.4; task 034;
+// `SubCategory` + `categoryId`; parent `Category`). Hapus kalau masih
+// dipakai project ditangani task 035; hapus parent ditolak selama
+// subkategori ada; tidak `Cascade` pada hapus (`Restrict`), tidak
+// `SetNull`; kategori + subkategori harus dipindahkan/dikosongkan.
+model SubCategory {
+  id         String   @id @default(cuid())
+  name       String
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+}

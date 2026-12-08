@@ -18,10 +18,14 @@ connection (`DIRECT_URL`); repeatable.
 
 ## Kriteria penyelesaian
 
-- [ ] Folder `prisma/migrations/` + baseline migration ada — **DITUNDA ke
-      task 034** (ruling, lihat Keputusan: Prisma menolak migration kosong
-      karena skema masih kosong sampai model pertama; centang kembali di
-      task 034 setelah migration pertama dibuat).
+- [x] Folder `prisma/migrations/` + baseline migration ada.
+      **Satisfied di task 034** (deferred oleh ruling task 024 karena
+      schema masih kosong sampai model pertama): migration pertama
+      `20261208140736_baseline_category_subcategory` berisi DDL nyata
+      Category + SubCategory; `migration_lock.toml`. `migrate dev`
+      + `migrate status` + `migrate diff` + FK tests di task 034.
+      (Task 024 tidak membuat baseline kosong + tidak reset di task
+      034; DB checks + safety tercatat.)
 - [x] `npx prisma migrate dev` repeatable; `migrate deploy` untuk prod.
 - [x] Tidak menyentuh tabel internal Supabase Auth.
 
