@@ -125,7 +125,7 @@ export default async function AboutPage({ params }: PageParams) {
                 {group.items.map((item, index) => (
                   <li key={`${group.name}-${index}`}>
                     <span
-                      className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-3 text-center text-xs font-medium text-muted"
+                      className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-3 text-center text-xs font-medium text-ink"
                       data-tool-placeholder
                     >
                       <span
@@ -157,7 +157,7 @@ export default async function AboutPage({ params }: PageParams) {
               className="object-contain object-center"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center p-4 text-sm text-muted">
+            <span className="flex h-full w-full items-center justify-center p-4 text-sm text-ink">
               {about.portrait.pending}
             </span>
           )}
