@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ProjectCard } from "@/components/ProjectCard";
 import { buttonClasses } from "@/components/ui";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/i18n/metadata";
+import { MAX_FEATURED } from "@/lib/project-featured";
+import { listPublishedProjects } from "@/lib/repositories/project-repository";
 
 // Home skeleton task 043 (§5.1): urutan section pasti tidak ditambah /
 // diubah. Konten final diisi tasks 044 Hero, 045 About Preview, 046
@@ -158,12 +161,37 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </ul>
         </div>
       </section>
-      {/* 4. Featured Works — task 047 */}
+      {/* 4. Featured Works — task 047. maksimal tiga Featured + ordering +
+          Featured label + rendered Featured + category + subcategory +
+          thumbnail + responsive. Reuse `ProjectCard`; modal task054 +
+          Featured rendered + revalidate + query + ordering + rendered. */}
       <section
         id="featured-works"
-        aria-label={dictionary.home.sections.featuredWorks}
+        aria-labelledby="featured-works-title"
         className="scroll-mt-24"
-      />
+      >
+        <div className="flex flex-col gap-8">
+          <h2
+            id="featured-works-title"
+            className="text-h2 font-semibold text-ink"
+          >
+            {dictionary.home.sections.featuredWorks}
+          </h2>
+          <ul className="grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {(await listPublishedProjects())
+              .filter((project) => project.featured)
+              .slice(0, MAX_FEATURED)
+              .map((project) => (
+                <li key={project.id}>
+                  <ProjectCard
+                    project={project}
+                    featuredLabel={dictionary.home.featuredWorks.featuredLabel}
+                  />
+                </li>
+              ))}
+          </ul>
+        </div>
+      </section>
       {/* 5. Contact — task 048 */}
       <section
         id="contact"

@@ -19,6 +19,9 @@
     "description": "[Short portfolio description]"
   },
   "home": {
+    "featuredWorks": {
+      "featuredLabel": "Featured"
+    },
     "expertise": {
       "graphicDesign": "Graphic Design",
       "uiUxDesign": "UI/UX Design",

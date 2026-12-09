@@ -19,6 +19,9 @@
     "description": "[Deskripsi singkat portfolio]"
   },
   "home": {
+    "featuredWorks": {
+      "featuredLabel": "Featured"
+    },
     "expertise": {
       "graphicDesign": "Graphic Design",
       "uiUxDesign": "UI/UX Design",
