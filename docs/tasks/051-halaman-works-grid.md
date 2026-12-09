@@ -19,9 +19,12 @@ kategori utama + subkategori dinamis (task 041); **satu gambar utama**;
       no-crop + flexible ratio; `listPublishedProjects`, `Published`,
       Featured + `createdAt`, ordering + max3 rendered; no extra;
       id + en.)*
-- [ ] Klik project → modal (task 054). *(reusable `ProjectCard`; click
-      trigger + rendered modal pending; one `thumbnail`, kartu + modal
-      same image; original ratio + no-crop modal pending.)*
+- [x] Klik project → modal (task 054). *(native `ProjectCard`
+      button + shared `ProjectModal`; rendered `Enter`, `Space`,
+      `Escape`, `close`, `focus-trap`, `focus-return`, `backdrop`,
+      `aria-labelledby`, `aria-describedby`, `aria-label`; one
+      `thumbnail`, kartu + modal same image; original ratio + no-crop;
+      `rendered` + responsive + i18n + no test value + no invented.)*
 
 ## Verifikasi
 

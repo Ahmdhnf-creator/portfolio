@@ -14,9 +14,12 @@ gambar sama kartu+modal; i18n; tidak menambah project.
 ## Kriteria penyelesaian
 
 - [x] Max 3 featured; label; konsisten; ordering (task 053).
-- [ ] Reuse kartu + modal task Works. *(shared `ProjectCard` for Works +
-      modal; modal trigger + final rendered modal pending task051 +
-      task054; no permanent modal added here)*
+- [x] Reuse kartu + modal task Works. *(shared `ProjectCard` for
+      Home + Works + `ProjectModal`; rendered click `Enter`, `Space`,
+      `Escape`, `close`, `focus-trap`, `focus-return`, `backdrop`;
+      rendered task054; one `thumbnail`, kartu + modal same image;
+      original ratio + no-crop; Home rendered Featured + rendered
+      checks.)*
 
 ## Verifikasi
 
@@ -49,8 +52,8 @@ gambar sama kartu+modal; i18n; tidak menambah project.
 - **Content rendered** `title`, `description`, `category.name`,
   `subCategory.name`, `thumbnail`. No year/tools/liveURL/GitHub. No
   rendered `[...]`. **Description `line-clamp-3`** affects rendered
-  card overflow not modal + full description pending modal + rendered
-  modal + original image modal preserved.
+  card overflow; modal shows full description + original image +
+  no-crop + rendered ratio preserved (task054).
 - **Single `thumbnail`.** `rendered` `Image` + `fill`, `sizes`,
   `object-contain`, `object-center`, `alt`, no extra images + no fake
   image + `[...]` placeholder + no rendered `src="[...]"`.
@@ -59,10 +62,13 @@ gambar sama kartu+modal; i18n; tidak menambah project.
   project + no test value + no hardcoded. **No rendered `[...]`.**
 - **No match `rendered`.** No search + no rendered search + no extra
   CTA + no rendered `View Works`.
-- **Modal + click + rendered Works** `rendered` `article` not click
-  trigger in task047; **task054** + rendered `Works` task051 +
-  shared `ProjectCard`; rendered `Featured` rendered checks actual +
-  query `rendered`.
+- **Modal + click + rendered Works.** `rendered` native full-card
+  button + shared `ProjectCard` + `ProjectModal`, rendered `Featured`
+  + `rendered` + query output + ordering preserved; `Enter`, `Space`,
+  `Escape`, `close`, `focus-trap`, `focus-return`, `backdrop`,
+  `aria-labelledby`, `aria-describedby`, `aria-label`, rendered
+  `thumbnail`, `title`, `category`, `subCategory`, `description`;
+  no extra. **Rendered test + rendered checks task054.**
 - **i18n + a11y** id + en `Featured`, `h1`, `h2`, `h3`, `h3`,
   `category`, `subCategory`, `title`, `description`, `alt`, no
   hardcoded + no rendered `[...]`. Category + subcategory value
