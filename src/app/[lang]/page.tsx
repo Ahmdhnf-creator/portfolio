@@ -187,6 +187,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <ProjectCard
                     project={project}
                     featuredLabel={dictionary.home.featuredWorks.featuredLabel}
+                    closeLabel={dictionary.works.modal.close}
                   />
                 </li>
               ))}

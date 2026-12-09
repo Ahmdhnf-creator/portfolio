@@ -71,6 +71,6 @@ export const config = {
      * Jalankan untuk semua path KECUALI: API routes, file internal Next,
      * dan aset metadata (favicon/sitemap/robots).
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpe?g|webp|avif|gif|svg)).*)",
   ],
 };

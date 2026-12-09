@@ -116,6 +116,9 @@
       "allSubCategories": "Semua subkategori",
       "apply": "Terapkan filter",
       "reset": "Reset"
+    },
+    "modal": {
+      "close": "Tutup"
     }
   },
   "footer": {

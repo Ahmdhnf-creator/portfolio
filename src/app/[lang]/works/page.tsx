@@ -124,6 +124,7 @@ async function WorksResults({ params, searchParams }: PageParams) {
             <ProjectCard
               project={project}
               featuredLabel={dictionary.home.featuredWorks.featuredLabel}
+              closeLabel={dictionary.works.modal.close}
             />
           </li>
         ))}

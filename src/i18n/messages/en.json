@@ -116,6 +116,9 @@
       "allSubCategories": "All subcategories",
       "apply": "Apply filters",
       "reset": "Reset"
+    },
+    "modal": {
+      "close": "Close"
     }
   },
   "footer": {

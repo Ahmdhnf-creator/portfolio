@@ -1,4 +1,9 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
+
+import { ProjectModal } from "@/components/ProjectModal";
 
 import type { PublishedProject } from "@/lib/repositories/project-repository";
 
@@ -9,15 +14,23 @@ import type { PublishedProject } from "@/lib/repositories/project-repository";
 export type ProjectCardProps = {
   project: PublishedProject;
   featuredLabel: string;
+  closeLabel: string;
 };
 
-function hasImage(value: string): boolean {
-  return value.trim() !== "" && value.trim() !== "[...]";
+function hasImage(value: string | null): boolean {
+  const trimmed = value?.trim() ?? "";
+  return trimmed !== "" && trimmed !== "[...]";
 }
 
-export function ProjectCard({ project, featuredLabel }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  featuredLabel,
+  closeLabel,
+}: ProjectCardProps) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-surface shadow-sm shadow-black/5">
+    <article className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-surface shadow-sm shadow-black/5">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-zinc-200 bg-zinc-50">
         {hasImage(project.thumbnail) ? (
           <Image
@@ -57,6 +70,18 @@ export function ProjectCard({ project, featuredLabel }: ProjectCardProps) {
           {project.description}
         </p>
       </div>
+      <button
+        type="button"
+        aria-label={project.title}
+        onClick={() => setOpen(true)}
+        className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
+      />
+      <ProjectModal
+        project={project}
+        open={open}
+        onClose={() => setOpen(false)}
+        closeLabel={closeLabel}
+      />
     </article>
   );
 }
