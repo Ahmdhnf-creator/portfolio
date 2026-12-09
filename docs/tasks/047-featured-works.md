@@ -14,7 +14,7 @@ gambar sama kartu+modal; i18n; tidak menambah project.
 ## Kriteria penyelesaian
 
 - [x] Max 3 featured; label; konsisten; ordering (task 053).
-- [x] Reuse kartu + modal task Works. *(shared `ProjectCard` for Works +
+- [ ] Reuse kartu + modal task Works. *(shared `ProjectCard` for Works +
       modal; modal trigger + final rendered modal pending task051 +
       task054; no permanent modal added here)*
 
