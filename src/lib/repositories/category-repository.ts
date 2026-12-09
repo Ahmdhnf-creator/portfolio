@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { Category } from "@/generated/prisma/client";
+import { cacheTag } from "next/cache";
+import type { Prisma, Category } from "@/generated/prisma/client";
 
 import {
   requireAdmin,
@@ -20,8 +21,26 @@ export type AdminMutationOptions = {
   getAuthenticatedAdminUid: GetAuthenticatedAdminUid;
 };
 
+// Kategori + subkategori dinamis source tunggal (task 041; PRD §5.3 +
+// §6.4 + §12.7). No `active` field; no `[...]`; no hardcoded.
+// `"use cache"` + `cacheTag`; admin trigger `revalidatePublicCategories`.
+export const CATEGORY_CACHE_TAG = "category-tree";
+export type CategoryTree = Prisma.CategoryGetPayload<{
+  include: { subCategories: true };
+}>;
+
 export async function listCategories(): Promise<CategoryRecord[]> {
   return prisma.category.findMany({ orderBy: { name: "asc" } });
+}
+
+export async function listCategoryTree(): Promise<CategoryTree[]> {
+  "use cache";
+  cacheTag(CATEGORY_CACHE_TAG);
+
+  return prisma.category.findMany({
+    include: { subCategories: { orderBy: { name: "asc" } } },
+    orderBy: { name: "asc" },
+  });
 }
 
 export async function findCategory(id: string): Promise<CategoryRecord | null> {
