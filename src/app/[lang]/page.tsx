@@ -123,12 +123,41 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Link>
         </div>
       </section>
-      {/* 3. Expertise — task 046 */}
+      {/* 3. Expertise — task 046. Empat bidang pasti; no extra + no
+          hardcoded; order + content from PRD + task006. */}
       <section
         id="expertise"
-        aria-label={dictionary.home.sections.expertise}
+        aria-labelledby="expertise-title"
         className="scroll-mt-24"
-      />
+      >
+        <div className="flex flex-col gap-8">
+          <h2 id="expertise-title" className="text-h2 font-semibold text-ink">
+            {dictionary.home.sections.expertise}
+          </h2>
+          <ul className="grid list-none gap-4 sm:grid-cols-2">
+            <li className="rounded-2xl border border-zinc-200 bg-surface p-5">
+              <p className="text-h3 font-medium text-ink">
+                {dictionary.home.expertise.graphicDesign}
+              </p>
+            </li>
+            <li className="rounded-2xl border border-zinc-200 bg-surface p-5">
+              <p className="text-h3 font-medium text-ink">
+                {dictionary.home.expertise.uiUxDesign}
+              </p>
+            </li>
+            <li className="rounded-2xl border border-zinc-200 bg-surface p-5">
+              <p className="text-h3 font-medium text-ink">
+                {dictionary.home.expertise.webDevelopment}
+              </p>
+            </li>
+            <li className="rounded-2xl border border-zinc-200 bg-surface p-5">
+              <p className="text-h3 font-medium text-ink">
+                {dictionary.home.expertise.appDevelopment}
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
       {/* 4. Featured Works — task 047 */}
       <section
         id="featured-works"

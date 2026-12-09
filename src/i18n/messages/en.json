@@ -19,6 +19,12 @@
     "description": "[Short portfolio description]"
   },
   "home": {
+    "expertise": {
+      "graphicDesign": "Graphic Design",
+      "uiUxDesign": "UI/UX Design",
+      "webDevelopment": "Web Development",
+      "appDevelopment": "App Development"
+    },
     "aboutPreview": {
       "intro": "[...]",
       "cta": "[...]"
