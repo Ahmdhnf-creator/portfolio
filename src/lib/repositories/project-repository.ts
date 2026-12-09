@@ -1,10 +1,10 @@
 import "server-only";
 
-import type { Project, ProjectStatus } from "@/generated/prisma/client";
+import type { Prisma, Project, ProjectStatus } from "@/generated/prisma/client";
 
 import { requireAdmin } from "../admin-authorization";
 import { prisma } from "../db";
-import { setProjectFeatured } from "../project-featured";
+import { setProjectFeatured, MAX_FEATURED } from "../project-featured";
 import {
   RepositoryNotFoundError,
   RepositoryValidationError,
@@ -37,6 +37,20 @@ export type ProjectUpdate = {
   thumbnail?: string;
   description?: string;
   status?: ProjectStatus;
+};
+
+// Public query (task 040): only Published + Featured max3 + ordering +
+// `categoryId`,`subCategoryId`,`createdAt`,`thumbnail`,`title`, etc.; no
+// search. `categoryId` + `subCategoryId` matching enforced DB + repo
+// writes; filters are independent AND; `undefined` = no filter + reset;
+// `""` invalid. Return `category` + `subCategory` for card + modal +
+// display kategori; one `thumbnail`, no extra image.
+export type PublishedProject = Prisma.ProjectGetPayload<{
+  include: { category: true; subCategory: true };
+}>;
+export type PublishedProjectFilters = {
+  categoryId?: string;
+  subCategoryId?: string;
 };
 
 const PROJECT_STATUSES = ["Draft", "Published", "Archived"] as const;
@@ -81,6 +95,50 @@ async function checkProjectReferences(
 export async function listProjects(): Promise<ProjectRecord[]> {
   return prisma.project.findMany({
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+  });
+}
+
+function optionalFilterId(value: unknown, field: string): string | undefined {
+  if (value === undefined) return undefined;
+  return requiredTrimmed(value, field);
+}
+
+// Query publik task040. `status=Published` HARDCODED; tidak ada caller
+// override. `featured` dulu then `createdAt` terbaru; query hasil konsisten
+// di filter + reset; no rendered task051. `findMany` filters `categoryId`,
+// `subCategoryId`. `take` tidak dipakai agar non-featured tetap return;
+// output Featured dibatasi `MAX_FEATURED` (server invariant + query
+// defense); no DB change + no silently `featured=false` + no auto-unfeature.
+export async function listPublishedProjects(
+  filters: PublishedProjectFilters = {},
+): Promise<PublishedProject[]> {
+  if (!filters || typeof filters !== "object") {
+    throw new RepositoryValidationError(
+      "PublishedProjectFilters wajib object.",
+    );
+  }
+
+  const categoryId = optionalFilterId(filters.categoryId, "categoryId");
+  const subCategoryId = optionalFilterId(
+    filters.subCategoryId,
+    "subCategoryId",
+  );
+
+  const projects = await prisma.project.findMany({
+    where: {
+      status: "Published",
+      ...(categoryId ? { categoryId } : {}),
+      ...(subCategoryId ? { subCategoryId } : {}),
+    },
+    include: { category: true, subCategory: true },
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+  });
+
+  let featuredCount = 0;
+  return projects.filter((project) => {
+    if (!project.featured) return true;
+    featuredCount++;
+    return featuredCount <= MAX_FEATURED;
   });
 }
 
