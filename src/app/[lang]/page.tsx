@@ -104,12 +104,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </div>
       </section>
-      {/* 2. About Preview — task 045 */}
+      {/* 2. About Preview — task 045. Pengenalan singkat + About; content
+          final task 004 + konten pending `[...]`; no invented. */}
       <section
         id="about-preview"
         aria-label={dictionary.home.sections.aboutPreview}
         className="scroll-mt-24"
-      />
+      >
+        <div className="flex max-w-3xl flex-col items-start gap-5">
+          <p className="text-lead text-muted">
+            {dictionary.home.aboutPreview.intro}
+          </p>
+          <Link
+            href={`/${lang}/about`}
+            className={buttonClasses("secondary", "md")}
+          >
+            {dictionary.home.aboutPreview.cta}
+          </Link>
+        </div>
+      </section>
       {/* 3. Expertise — task 046 */}
       <section
         id="expertise"
