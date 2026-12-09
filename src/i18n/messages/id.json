@@ -19,6 +19,9 @@
     "description": "[Deskripsi singkat portfolio]"
   },
   "home": {
+    "contact": {
+      "intro": "[...]"
+    },
     "featuredWorks": {
       "featuredLabel": "Featured"
     },

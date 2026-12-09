@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ProjectCard } from "@/components/ProjectCard";
+import { SocialLinks } from "@/components/SocialLinks";
 import { buttonClasses } from "@/components/ui";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
@@ -192,12 +193,42 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </ul>
         </div>
       </section>
-      {/* 5. Contact — task 048 */}
+      {/* 5. Contact — task 048. Kontak + sosial + Contact + no form;
+          Contact + social `[...]` pending pemilik task007. */}
       <section
         id="contact"
-        aria-label={dictionary.home.sections.contact}
+        aria-labelledby="contact-title"
         className="scroll-mt-24"
-      />
+      >
+        <div className="flex max-w-3xl flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <h2 id="contact-title" className="text-h2 font-semibold text-ink">
+              {dictionary.home.sections.contact}
+            </h2>
+            <p className="max-w-2xl text-lead text-muted">
+              {dictionary.home.contact.intro}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href={`/${lang}/contact`}
+              className={buttonClasses("primary", "md")}
+            >
+              {dictionary.nav.contact}
+            </Link>
+            <SocialLinks
+              label={dictionary.footer.socialLabel}
+              labels={{
+                email: dictionary.footer.email,
+                whatsapp: dictionary.footer.whatsapp,
+                instagram: dictionary.footer.instagram,
+                github: dictionary.footer.github,
+                linkedin: dictionary.footer.linkedin,
+              }}
+            />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
