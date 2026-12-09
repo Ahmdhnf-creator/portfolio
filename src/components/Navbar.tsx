@@ -9,6 +9,7 @@ import { buttonClasses } from "@/components/ui";
 import { type Locale, defaultLocale } from "@/i18n/config";
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
+import { CV_HREF } from "@/lib/cv";
 
 // Navbar Floating Capsule (PRD §4.1): sticky + mobile + CV + language
 // switch. Komponen self-contained seperti LanguageSwitch — cukup `locale`;
@@ -23,7 +24,6 @@ import id from "@/i18n/messages/id.json";
 // siap — begitu pemilik memberi file, cukup arahkan CV_HREF ke
 // `/assets/cv/...` (folder `public/`) / URL final & set `download` nama
 // bila perlu. Kriteria "Download CV berfungsi" = wiring siap; file menunggu.
-const CV_HREF = "[...]";
 
 const messages: Record<Locale, typeof en> = { en, id };
 
