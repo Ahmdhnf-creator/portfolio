@@ -107,9 +107,10 @@ export async function setProjectFeatured(
   // `DriverAdapterError`/`TransactionWriteConflict`: serialization
   // conflict. Retry only once; guard di evaluasi ulang dari data terbaru;
   // second conflict naik.
+  const trimmedProjectId = projectId.trim();
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      await attemptSetProjectFeatured(projectId, featured);
+      await attemptSetProjectFeatured(trimmedProjectId, featured);
       return;
     } catch (error) {
       if (attempt === 0 && isSerializationFailure(error)) continue;
