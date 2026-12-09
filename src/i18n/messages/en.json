@@ -121,6 +121,20 @@
       "close": "Close"
     }
   },
+  "adminLogin": {
+    "title": "Admin login",
+    "email": "Email",
+    "password": "Password",
+    "rememberMe": "Remember Me",
+    "forgotPassword": "Forgot Password",
+    "submit": "Login",
+    "errors": {
+      "form": "Please correct the errors below.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Password is required."
+    }
+  },
   "footer": {
     "name": "HANIF ABQARI",
     "tagline": "[...]",

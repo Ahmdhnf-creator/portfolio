@@ -121,6 +121,20 @@
       "close": "Tutup"
     }
   },
+  "adminLogin": {
+    "title": "Login Admin",
+    "email": "Email",
+    "password": "Password",
+    "rememberMe": "Remember Me",
+    "forgotPassword": "Forgot Password",
+    "submit": "Login",
+    "errors": {
+      "form": "Perbaiki error di bawah.",
+      "emailRequired": "Email wajib diisi.",
+      "emailInvalid": "Masukkan email yang valid.",
+      "passwordRequired": "Password wajib diisi."
+    }
+  },
   "footer": {
     "name": "HANIF ABQARI",
     "tagline": "[...]",
