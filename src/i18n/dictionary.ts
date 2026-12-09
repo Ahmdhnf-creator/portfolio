@@ -19,13 +19,19 @@ function mergeWithFallback(base: Dictionary, override: unknown): Dictionary {
   if (override && typeof override === "object") {
     for (const [key, value] of Object.entries(override)) {
       const baseValue = result[key];
-      result[key] =
+      if (Array.isArray(value)) {
+        result[key] = value;
+      } else if (
+        !Array.isArray(baseValue) &&
         baseValue &&
         typeof baseValue === "object" &&
         value &&
         typeof value === "object"
-          ? mergeWithFallback(baseValue as Dictionary, value)
-          : (value ?? baseValue);
+      ) {
+        result[key] = mergeWithFallback(baseValue as Dictionary, value);
+      } else {
+        result[key] = value ?? baseValue;
+      }
     }
   }
   return result as Dictionary;

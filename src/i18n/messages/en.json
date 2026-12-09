@@ -50,6 +50,63 @@
       "contact": "Contact"
     }
   },
+  "about": {
+    "metadata": {
+      "title": "[...]",
+      "description": "[...]"
+    },
+    "title": "[...]",
+    "personalIntroduction": {
+      "title": "Personal Introduction",
+      "body": "[...]"
+    },
+    "skills": {
+      "title": "Skills & Expertise",
+      "groups": [
+        {
+          "name": "Graphic Design",
+          "items": ["[...]", "[...]", "[...]"]
+        },
+        {
+          "name": "UI/UX Design",
+          "items": ["[...]", "[...]", "[...]"]
+        },
+        {
+          "name": "Web Development",
+          "items": ["[...]", "[...]", "[...]"]
+        },
+        {
+          "name": "App Development",
+          "items": ["[...]", "[...]", "[...]"]
+        }
+      ]
+    },
+    "tools": {
+      "title": "Tools & Technologies",
+      "groups": [
+        {
+          "name": "Design Tools",
+          "items": ["[...]", "[...]", "[...]"]
+        },
+        {
+          "name": "Programming Languages",
+          "items": ["[...]", "[...]", "[...]"]
+        },
+        {
+          "name": "Frameworks & Libraries",
+          "items": ["[...]", "[...]", "[...]"]
+        },
+        {
+          "name": "Development Tools",
+          "items": ["[...]", "[...]", "[...]"]
+        }
+      ]
+    },
+    "portrait": {
+      "alt": "[...]",
+      "pending": "[...]"
+    }
+  },
   "footer": {
     "tagline": "[...]",
     "copyright": "© [...] Hanif Abqari. [...]",
