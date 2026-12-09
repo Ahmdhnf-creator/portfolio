@@ -107,6 +107,17 @@
       "pending": "[...]"
     }
   },
+  "works": {
+    "filters": {
+      "label": "Filter project",
+      "category": "Kategori",
+      "subCategory": "Subkategori",
+      "allCategories": "Semua kategori",
+      "allSubCategories": "Semua subkategori",
+      "apply": "Terapkan filter",
+      "reset": "Reset"
+    }
+  },
   "footer": {
     "tagline": "[...]",
     "copyright": "© [...] Hanif Abqari. [...]",

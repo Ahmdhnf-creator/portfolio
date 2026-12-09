@@ -107,6 +107,17 @@
       "pending": "[...]"
     }
   },
+  "works": {
+    "filters": {
+      "label": "Filter projects",
+      "category": "Category",
+      "subCategory": "Subcategory",
+      "allCategories": "All categories",
+      "allSubCategories": "All subcategories",
+      "apply": "Apply filters",
+      "reset": "Reset"
+    }
+  },
   "footer": {
     "tagline": "[...]",
     "copyright": "© [...] Hanif Abqari. [...]",
