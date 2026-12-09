@@ -8,6 +8,7 @@ import {
   RepositoryNotFoundError,
   requiredTrimmed,
 } from "../repository-validation";
+import { revalidatePublicCategories } from "../revalidation";
 import type { AdminMutationOptions } from "./category-repository";
 
 // SubCategory repository (server-only; task 039 + task034/037). Dinamis;
@@ -67,9 +68,11 @@ export async function createSubCategory(
   const trimmedName = requiredTrimmed(name, "name");
   const trimmedCategoryId = requiredTrimmed(categoryId, "categoryId");
   await requireCategory(trimmedCategoryId);
-  return prisma.subCategory.create({
+  const created = await prisma.subCategory.create({
     data: { name: trimmedName, categoryId: trimmedCategoryId },
   });
+  revalidatePublicCategories(); // after success
+  return created;
 }
 
 export async function updateSubCategory(
@@ -95,10 +98,12 @@ export async function updateSubCategory(
 
   // On in-use move, PostgreSQL composite `ON UPDATE RESTRICT` rejects if
   // projects would become inconsistent; no auto `Cascade`, no auto-move.
-  return prisma.subCategory.update({
+  const updated = await prisma.subCategory.update({
     where: { id: trimmedId },
     data: { name: nextName, categoryId: nextCategoryId },
   });
+  revalidatePublicCategories(); // after success
+  return updated;
 }
 
 export async function deleteSubCategory(
@@ -109,5 +114,7 @@ export async function deleteSubCategory(
   const trimmedId = requiredTrimmed(id, "id");
   await findSubCategoryOrThrow(trimmedId);
   // `Restrict` if projects use it; empty only; no silently `SET NULL`.
-  return prisma.subCategory.delete({ where: { id: trimmedId } });
+  const deleted = await prisma.subCategory.delete({ where: { id: trimmedId } });
+  revalidatePublicCategories(); // after success
+  return deleted;
 }

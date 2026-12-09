@@ -12,6 +12,10 @@ import {
   RepositoryNotFoundError,
   requiredTrimmed,
 } from "../repository-validation";
+import {
+  CATEGORY_CACHE_TAG,
+  revalidatePublicCategories,
+} from "../revalidation";
 
 // Category repository (server-only; task 039). Public reads + Admin-
 // authorized mutations. Server validation + `Restrict` preserved; no
@@ -24,7 +28,7 @@ export type AdminMutationOptions = {
 // Kategori + subkategori dinamis source tunggal (task 041; PRD §5.3 +
 // §6.4 + §12.7). No `active` field; no `[...]`; no hardcoded.
 // `"use cache"` + `cacheTag`; admin trigger `revalidatePublicCategories`.
-export const CATEGORY_CACHE_TAG = "category-tree";
+export { CATEGORY_CACHE_TAG } from "../revalidation";
 export type CategoryTree = Prisma.CategoryGetPayload<{
   include: { subCategories: true };
 }>;
@@ -63,9 +67,11 @@ export async function createCategory(
   { getAuthenticatedAdminUid }: AdminMutationOptions,
 ): Promise<CategoryRecord> {
   await requireAdmin(getAuthenticatedAdminUid);
-  return prisma.category.create({
+  const created = await prisma.category.create({
     data: { name: requiredTrimmed(name, "name") },
   });
+  revalidatePublicCategories(); // after success
+  return created;
 }
 
 export async function updateCategory(
@@ -76,10 +82,12 @@ export async function updateCategory(
   await requireAdmin(getAuthenticatedAdminUid);
   const trimmedId = requiredTrimmed(id, "id");
   await findCategoryOrThrow(trimmedId);
-  return prisma.category.update({
+  const updated = await prisma.category.update({
     where: { id: trimmedId },
     data: { name: requiredTrimmed(name, "name") },
   });
+  revalidatePublicCategories(); // after success
+  return updated;
 }
 
 export async function deleteCategory(
@@ -91,5 +99,7 @@ export async function deleteCategory(
   await findCategoryOrThrow(trimmedId);
   // `Restrict`: FK rejects if SubCategory or Project still uses it;
   // repository doesn't catch + silently auto-move/auto-delete; no orphan.
-  return prisma.category.delete({ where: { id: trimmedId } });
+  const deleted = await prisma.category.delete({ where: { id: trimmedId } });
+  revalidatePublicCategories(); // after success
+  return deleted;
 }

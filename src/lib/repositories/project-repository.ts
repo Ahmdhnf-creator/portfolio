@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma, Project, ProjectStatus } from "@/generated/prisma/client";
+import { cacheTag } from "next/cache";
 
 import { requireAdmin } from "../admin-authorization";
 import { prisma } from "../db";
@@ -12,6 +13,7 @@ import {
   requireBoolean,
   requiredTrimmed,
 } from "../repository-validation";
+import { PUBLIC_PROJECT_CACHE_TAG, revalidateProjects } from "../revalidation";
 import type { AdminMutationOptions } from "./category-repository";
 
 // Project repository (server-only; task 039 + task035/037). Server
@@ -112,6 +114,9 @@ function optionalFilterId(value: unknown, field: string): string | undefined {
 export async function listPublishedProjects(
   filters: PublishedProjectFilters = {},
 ): Promise<PublishedProject[]> {
+  "use cache";
+  cacheTag(PUBLIC_PROJECT_CACHE_TAG);
+
   if (!filters || typeof filters !== "object") {
     throw new RepositoryValidationError(
       "PublishedProjectFilters wajib object.",
@@ -194,7 +199,10 @@ export async function createProject(
     },
   });
 
-  if (!featured) return created;
+  if (!featured) {
+    revalidateProjects(); // after success
+    return created;
+  }
 
   try {
     await setProjectFeatured(created.id, true);
@@ -203,6 +211,7 @@ export async function createProject(
     await prisma.project.delete({ where: { id: created.id } }).catch(() => {});
     throw error;
   }
+  revalidateProjects(); // after success
   return findProjectOrThrow(created.id);
 }
 
@@ -248,7 +257,7 @@ export async function updateProject(
 
   await checkProjectReferences(categoryId, subCategoryId);
 
-  return prisma.project.update({
+  const updated = await prisma.project.update({
     where: { id: trimmedId },
     data: {
       title,
@@ -260,6 +269,8 @@ export async function updateProject(
       // no `featured`, no `id`, no timestamps; no status shortcuts.
     },
   });
+  revalidateProjects(); // after success incl publish/archive/draft/restore
+  return updated;
 }
 
 export async function deleteProject(
@@ -269,7 +280,9 @@ export async function deleteProject(
   await requireAdmin(getAuthenticatedAdminUid);
   const trimmedId = requiredTrimmed(id, "id");
   await findProjectOrThrow(trimmedId);
-  return prisma.project.delete({ where: { id: trimmedId } }); // permanent
+  const deleted = await prisma.project.delete({ where: { id: trimmedId } }); // permanent
+  revalidateProjects(); // after success
+  return deleted;
 }
 
 export async function setProjectFeaturedAuthorized(
@@ -281,5 +294,7 @@ export async function setProjectFeaturedAuthorized(
   const trimmedId = requiredTrimmed(id, "id");
   await findProjectOrThrow(trimmedId);
   await setProjectFeatured(trimmedId, requireBoolean(featured, "featured"));
-  return findProjectOrThrow(trimmedId);
+  const updated = await findProjectOrThrow(trimmedId);
+  revalidateProjects(); // after success Featured true/false
+  return updated;
 }
