@@ -62,7 +62,7 @@ export function Footer({ locale }: FooterProps) {
             </svg>
           </div>
           <p className="text-display font-semibold tracking-tight text-ink">
-            HANIF ABQARI
+            {dictionary.footer.name}
           </p>
           <p className="max-w-xl text-lead text-muted">
             {dictionary.footer.tagline}
