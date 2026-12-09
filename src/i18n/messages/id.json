@@ -19,6 +19,13 @@
     "description": "[Deskripsi singkat portfolio]"
   },
   "home": {
+    "hero": {
+      "name": "Hanif Abqari",
+      "position": "Creative Designer & Developer",
+      "exploreMyWork": "Explore My Work",
+      "getInTouch": "Get in Touch",
+      "portraitAlt": "Foto portrait natural Hanif Abqari"
+    },
     "sections": {
       "hero": "Pembuka",
       "aboutPreview": "Pengenalan",

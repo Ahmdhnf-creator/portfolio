@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { buttonClasses } from "@/components/ui";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/i18n/metadata";
@@ -16,6 +19,13 @@ import { createPageMetadata } from "@/i18n/metadata";
 // `[...]` pending pemilik, bukan fakta diarang); canonical + hreflang
 // id/en + x-default `/id|en`, Open Graph + twitter basic. Pola
 // `createPageMetadata` siap untuk About/Works/Contact (049–051).
+// Foto portrait natural pending pemilik task 008. `[...]` = jangan render
+// `img src="[...]"`, jangan membuat foto palsu. Isi `/portrait.jpg`
+// (letak `public/portrait.jpg`) atau URL + remotePatterns final; tidak
+// mengubah `alt` / no-crop. CTA hanya Works + Contact.
+const PORTRAIT_SRC: string = "[...]";
+const hasPortrait = PORTRAIT_SRC.trim() !== "" && PORTRAIT_SRC !== "[...]";
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -40,12 +50,60 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <div className="flex flex-col gap-16 py-8 md:gap-24 md:py-12">
-      {/* 1. Hero — task 044 */}
+      {/* 1. Hero — task 044. Typography Focus + Creative Motion + natural
+          portrait + CTA Works + Contact. No extra CTA. */}
       <section
         id="hero"
         aria-label={dictionary.home.sections.hero}
         className="scroll-mt-24"
-      />
+      >
+        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="flex max-w-2xl flex-col items-start gap-6">
+            <h1 className="hero-reveal hero-reveal-delay-1 text-display font-semibold text-ink">
+              {dictionary.home.hero.name}
+            </h1>
+            <p className="hero-reveal hero-reveal-delay-2 text-h3 text-muted">
+              {dictionary.home.hero.position}
+            </p>
+            <div className="hero-reveal hero-reveal-delay-3 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href={`/${lang}/works`}
+                className={buttonClasses("primary", "md")}
+              >
+                {dictionary.home.hero.exploreMyWork}
+              </Link>
+              <Link
+                href={`/${lang}/contact`}
+                className={buttonClasses("secondary", "md")}
+              >
+                {dictionary.home.hero.getInTouch}
+              </Link>
+            </div>
+          </div>
+
+          <div className="hero-reveal hero-reveal-delay-4 relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50 shadow-xl shadow-black/5">
+            {hasPortrait ? (
+              <Image
+                src={PORTRAIT_SRC}
+                alt={dictionary.home.hero.portraitAlt}
+                fill
+                sizes="(min-width: 1024px) 32rem, (min-width: 640px) 32rem, 100vw"
+                className="object-contain object-center" // natural portrait, no crop
+                priority
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center p-8"
+              >
+                <span className="rounded-full border border-dashed border-zinc-300 px-4 py-2 text-sm font-medium text-muted">
+                  [...]
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
       {/* 2. About Preview — task 045 */}
       <section
         id="about-preview"

@@ -19,6 +19,13 @@
     "description": "[Short portfolio description]"
   },
   "home": {
+    "hero": {
+      "name": "Hanif Abqari",
+      "position": "Creative Designer & Developer",
+      "exploreMyWork": "Explore My Work",
+      "getInTouch": "Get in Touch",
+      "portraitAlt": "Natural portrait of Hanif Abqari"
+    },
     "sections": {
       "hero": "Hero",
       "aboutPreview": "About Preview",

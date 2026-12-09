@@ -52,3 +52,52 @@
     padding-inline: 2rem;
   }
 }
+
+/* Hero Creative Motion (task 044): reveal + staggered, small + balanced.
+   No layout shift guarding needed content readable; reduced-motion kills
+   animation + restores final visible state. */
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-reveal {
+  animation: hero-reveal 700ms ease-out both;
+}
+
+.hero-reveal-delay-1 {
+  animation-delay: 100ms;
+}
+
+.hero-reveal-delay-2 {
+  animation-delay: 180ms;
+}
+
+.hero-reveal-delay-3 {
+  animation-delay: 260ms;
+}
+
+.hero-reveal-delay-4 {
+  animation-delay: 340ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-reveal-delay-1,
+  .hero-reveal-delay-2,
+  .hero-reveal-delay-3,
+  .hero-reveal-delay-4 {
+    animation-delay: 0ms;
+  }
+}
