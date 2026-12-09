@@ -18,6 +18,15 @@
     "title": "[Judul Portfolio]",
     "description": "[Deskripsi singkat portfolio]"
   },
+  "home": {
+    "sections": {
+      "hero": "Pembuka",
+      "aboutPreview": "Pengenalan",
+      "expertise": "Keahlian",
+      "featuredWorks": "Karya Unggulan",
+      "contact": "Kontak"
+    }
+  },
   "footer": {
     "tagline": "[...]",
     "copyright": "© [...] Hanif Abqari. [...]",

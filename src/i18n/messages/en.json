@@ -18,6 +18,15 @@
     "title": "[Portfolio Title]",
     "description": "[Short portfolio description]"
   },
+  "home": {
+    "sections": {
+      "hero": "Hero",
+      "aboutPreview": "About Preview",
+      "expertise": "Expertise",
+      "featuredWorks": "Featured Works",
+      "contact": "Contact"
+    }
+  },
   "footer": {
     "tagline": "[...]",
     "copyright": "© [...] Hanif Abqari. [...]",
