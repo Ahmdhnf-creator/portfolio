@@ -96,15 +96,22 @@ function loginForm() {
 test("requestAdminLogin returns ok false when infrastructure rejects", async () => {
   reset();
   rejectAdminLookup = true;
+  const originalSupabaseUrl = process.env.SUPABASE_URL;
+  const originalSupabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+  const originalFetch = globalThis.fetch;
   process.env.SUPABASE_URL = "http://localhost";
   process.env.SUPABASE_ANON_KEY = "test";
-  const originalFetch = globalThis.fetch;
   globalThis.fetch = async () =>
     new Response(JSON.stringify({ access_token: "access" }), { status: 200 });
   try {
     expect(await requestAdminLogin(loginForm(), "id")).toEqual({ ok: false });
   } finally {
     globalThis.fetch = originalFetch;
+    if (originalSupabaseUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalSupabaseUrl;
+    if (originalSupabaseAnonKey === undefined)
+      delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = originalSupabaseAnonKey;
   }
 });
 
