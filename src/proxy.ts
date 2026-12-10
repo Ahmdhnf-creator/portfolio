@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
+  ADMIN_SESSION_COOKIE,
+  verifySupabaseAccessToken,
+} from "@/lib/supabase-session";
+
+import {
   LOCALE_COOKIE,
   defaultLocale,
   hasLocale,
@@ -44,7 +49,7 @@ function detectLocale(request: NextRequest): Locale {
 // Redirect setiap path tanpa prefix locale ke /{locale}{path}.
 // Redirect sementara (307, default) — hasil deteksi bervariasi per
 // pengunjung sehingga tidak boleh di-cache permanen.
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Locale dari prefix URL (/id/... atau /en/...). Bila ada, teruskan +
@@ -55,6 +60,27 @@ export function proxy(request: NextRequest) {
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
   if (matchedLocale) {
+    const adminPrefix = `/${matchedLocale}/admin`;
+    if (pathname === adminPrefix || pathname.startsWith(`${adminPrefix}/`)) {
+      const rest = pathname
+        .slice(adminPrefix.length)
+        .replace(/^\//, "")
+        .replace(/\/$/, "");
+      const isPublicAdminRoute = rest === "login" || rest === "forgot-password";
+      if (!isPublicAdminRoute) {
+        const sessionToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+        const authUid = sessionToken
+          ? await verifySupabaseAccessToken(sessionToken)
+          : null;
+        if (!authUid) {
+          const loginUrl = request.nextUrl.clone();
+          loginUrl.pathname = `${adminPrefix}/login`;
+          loginUrl.search = "";
+          return NextResponse.redirect(loginUrl);
+        }
+      }
+    }
+
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", matchedLocale);
     return NextResponse.next({ request: { headers: requestHeaders } });

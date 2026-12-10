@@ -39,6 +39,7 @@ export default async function AdminLoginPage({ params }: PageParams) {
       <AdminLoginForm
         labels={login}
         forgotPasswordHref={`/${lang}/admin/forgot-password`}
+        lang={lang}
       />
     </section>
   );

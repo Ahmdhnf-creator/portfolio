@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { Button, FormField, Input, Switch } from "@/components/ui";
 
+import { submitAdminLogin } from "@/app/[lang]/admin/login/actions";
+
 type FieldName = "email" | "password";
 
 type ValidationLabels = {
@@ -40,9 +42,11 @@ function validate(
 export function AdminLoginForm({
   labels,
   forgotPasswordHref,
+  lang,
 }: {
   labels: LoginLabels;
   forgotPasswordHref: string;
+  lang: string;
 }) {
   const [rememberMe, setRememberMe] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<
@@ -53,14 +57,22 @@ export function AdminLoginForm({
   return (
     <form
       noValidate
-      onSubmit={(event) => {
-        event.preventDefault(); // session verifier + OTP = task059/060; no data output.
-        const formData = new FormData(event.currentTarget);
+      onSubmit={async (event) => {
+        event.preventDefault(); // server session verifier + `requireAdmin`.
+        const form = event.currentTarget;
+        const formData = new FormData(form);
         const email = String(formData.get("email") ?? "");
         const password = String(formData.get("password") ?? "");
         const errors = validate(email, password, labels.errors);
         setFieldErrors(errors);
-        setFormError(Object.keys(errors).length > 0 ? labels.errors.form : "");
+        if (Object.keys(errors).length > 0) {
+          setFormError(labels.errors.form);
+          return;
+        }
+
+        setFormError("");
+        const result = await submitAdminLogin(formData, lang);
+        if (result?.ok === false) setFormError(labels.errors.form);
       }}
       className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-zinc-200 bg-surface p-5 shadow-sm shadow-black/5 sm:p-6"
     >
