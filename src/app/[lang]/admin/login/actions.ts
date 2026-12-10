@@ -2,12 +2,16 @@
 
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/db";
+import {
+  notifyLoginFailed,
+  notifyLoginSuccess,
+} from "@/lib/security-notifications";
 import {
   ADMIN_SESSION_COOKIE,
   verifySupabaseAccessToken,
@@ -180,6 +184,35 @@ async function hasValidRememberMeSession(): Promise<boolean> {
   return Boolean(admin);
 }
 
+async function loginSecurityContext(locale: string, email?: string) {
+  const requestHeaders = await headers();
+  const forwardedIp = requestHeaders.get("x-forwarded-for")?.split(",")[0];
+  const ip =
+    forwardedIp?.trim() ||
+    requestHeaders.get("x-real-ip")?.trim() ||
+    requestHeaders.get("cf-connecting-ip")?.trim() ||
+    null;
+  const location =
+    [
+      requestHeaders.get("x-vercel-ip-city"),
+      requestHeaders.get("x-vercel-ip-country-region"),
+      requestHeaders.get("x-vercel-ip-country"),
+      requestHeaders.get("x-location"),
+    ]
+      .map((value) => value?.trim())
+      .filter(Boolean)
+      .join(", ") || null;
+
+  return {
+    email: email ?? "",
+    timestamp: new Date(),
+    userAgent: requestHeaders.get("user-agent"),
+    ip,
+    location, // perkiraan lokasi `rendered`.
+    locale,
+  };
+}
+
 function adminRoot(locale: string): string {
   return `/${hasLocale(locale) ? locale : defaultLocale}/admin`;
 }
@@ -197,7 +230,10 @@ export async function requestAdminLogin(
   const password = String(rawPassword); // required + no trim + no print.
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false };
 
-  if (await hasValidRememberMeSession()) redirect(adminRoot(locale)); // OTP skipped + `rendered`.
+  if (await hasValidRememberMeSession()) {
+    await notifyLoginSuccess(await loginSecurityContext(locale, email));
+    redirect(adminRoot(locale)); // OTP skipped + no rendered.
+  }
 
   const since = new Date(Date.now() - OTP_REQUEST_WINDOW_MS);
   const recentRequests = await prisma.adminOtpChallenge.count({
@@ -358,6 +394,7 @@ export async function verifyAdminOtp(
 
   await prisma.adminOtpChallenge.delete({ where: { id: challengeId } }); // one-time.
   cookieStore.delete(ADMIN_PENDING_SESSION_COOKIE);
+  await notifyLoginSuccess(await loginSecurityContext(locale, challenge.email)); // `rendered`.
 
   const rememberMaxAgeSeconds = Math.floor(REMEMBER_ME_MAX_MS / 1000);
   const sessionMaxAge = rememberMe

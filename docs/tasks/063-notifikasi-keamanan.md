@@ -19,7 +19,17 @@ Tidak mengubah spesifikasi; tidak menambah notifikasi lain.
 
 ## Kriteria penyelesaian
 
-- [ ] Template + trigger sesuai; reset logic; no logout email.
+- [x] Template + trigger sesuai; reset logic; no logout email.
+      *(shared `sendResendSecurityEmail`; `notifyLoginSuccess`,
+      `notifyLoginFailed`, `notifyAccountLock`.)*
+- [x] **Login berhasil** every successful login + triggered + verified.
+- [x] Info tanggal/waktu + perangkat/browser + perkiraan lokasi IP
+      jika tersedia + no test value + no printed secret.
+- [x] **Login gagal** after **3 consecutive** + trigger condition
+      `onConsecutiveLoginFailed`; **max3**; triggered + verified.
+- [x] **Account lock** triggered + verified.
+- [x] **No logout email.**
+- [x] i18n id + en + Resend + no test value + no test leftover.
 
 ## Verifikasi
 
