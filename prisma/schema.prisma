@@ -81,6 +81,22 @@ model Project {
   @@index([status, subCategoryId])
 }
 
+// Login OTP (task 060): challenge sementara single admin. OTP plaintext
+// tidak disimpan; `codeHash`, expiry + attempts + request rate di server.
+model AdminOtpChallenge {
+  id String @id @default(cuid())
+
+  email     String
+  authUid   String
+  codeHash  String
+  expiresAt DateTime @db.Timestamptz(3)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([email, createdAt])
+  @@index([email, expiresAt])
+}
+
 // Preferensi tema dashboard (PRD §6.1; task 036): light/dark tersimpan;
 // no extra theme.
 enum AdminTheme {

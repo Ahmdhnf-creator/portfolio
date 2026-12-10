@@ -132,8 +132,13 @@
       "form": "Please correct the errors below.",
       "emailRequired": "Email is required.",
       "emailInvalid": "Enter a valid email address.",
-      "passwordRequired": "Password is required."
-    }
+      "passwordRequired": "Password is required.",
+      "otpRequired": "One-time code is required.",
+      "otpInvalid": "Enter a valid 6-digit code."
+    },
+    "otp": "One-time code",
+    "otpSent": "A 2-minute code has been sent.",
+    "otpSubmit": "Verify"
   },
   "footer": {
     "name": "HANIF ABQARI",

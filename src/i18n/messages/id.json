@@ -132,8 +132,13 @@
       "form": "Perbaiki error di bawah.",
       "emailRequired": "Email wajib diisi.",
       "emailInvalid": "Masukkan email yang valid.",
-      "passwordRequired": "Password wajib diisi."
-    }
+      "passwordRequired": "Password wajib diisi.",
+      "otpRequired": "Kode sekali pakai wajib diisi.",
+      "otpInvalid": "Masukkan kode 6 digit yang valid."
+    },
+    "otp": "Kode sekali pakai",
+    "otpSent": "Kode berlaku 2 menit telah dikirim.",
+    "otpSubmit": "Verifikasi"
   },
   "footer": {
     "name": "HANIF ABQARI",

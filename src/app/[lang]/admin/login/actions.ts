@@ -1,16 +1,31 @@
 "use server";
 
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { requireAdmin } from "@/lib/admin-authorization";
 import { defaultLocale, hasLocale } from "@/i18n/config";
+import { requireAdmin } from "@/lib/admin-authorization";
+import { prisma } from "@/lib/db";
 import {
   ADMIN_SESSION_COOKIE,
   verifySupabaseAccessToken,
 } from "@/lib/supabase-session";
 
 const PLACEHOLDER = "[...]";
+const OTP_TTL_MS = 2 * 60 * 1000;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_MAX_REQUESTS = 3;
+const OTP_REQUEST_WINDOW_MS = 10 * 60 * 1000;
+const OTP_LENGTH = 6;
+const ADMIN_PENDING_SESSION_COOKIE = "sb-admin-pending-session";
+const ADMIN_REMEMBER_ME_COOKIE = "sb-admin-remember-me";
+const ADMIN_REMEMBER_ME_UNTIL_COOKIE = "sb-admin-remember-me-until";
+const REMEMBER_ME_MAX_MS = 30 * 24 * 60 * 60 * 1000;
+
+type PendingSession = { accessToken: string; expiresIn: number };
+type RequestResult = { ok: false } | { ok: true; challengeId: string };
 
 function validationError(value: FormDataEntryValue | null): boolean {
   return typeof value !== "string" || value === "";
@@ -19,7 +34,7 @@ function validationError(value: FormDataEntryValue | null): boolean {
 async function createSupabaseSession(
   email: string,
   password: string,
-): Promise<{ accessToken: string; expiresIn: number } | null> {
+): Promise<PendingSession | null> {
   const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/$/, "") ?? "";
   const anonKey = process.env.SUPABASE_ANON_KEY?.trim() ?? "";
   if (
@@ -40,7 +55,7 @@ async function createSupabaseSession(
         body: JSON.stringify({ email, password }),
       },
     );
-    if (!response.ok) return null; // no detail + no secret output.
+    if (!response.ok) return null; // no raw provider error + no rendered detail.
     const session = (await response.json()) as {
       access_token?: unknown;
       expires_in?: unknown;
@@ -65,42 +80,281 @@ async function createSupabaseSession(
   }
 }
 
-export async function submitAdminLogin(
+function otpHash(challengeId: string, otp: string): string {
+  return createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "")
+    .update(`${challengeId}.${otp}`)
+    .digest("hex");
+}
+
+function validStoredHash(received: string, expected: string): boolean {
+  try {
+    const receivedBuffer = Buffer.from(received, "hex");
+    const expectedBuffer = Buffer.from(expected, "hex");
+    return (
+      receivedBuffer.length === expectedBuffer.length &&
+      timingSafeEqual(receivedBuffer, expectedBuffer)
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function sendOtpEmail(
+  email: string,
+  otp: string,
+  locale: string,
+): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
+  const from = process.env.RESEND_FROM_EMAIL?.trim() ?? "";
+  if (
+    apiKey === "" ||
+    apiKey === PLACEHOLDER ||
+    from === "" ||
+    from === PLACEHOLDER
+  ) {
+    return false;
+  }
+  const inIndonesian = locale === "id";
+  const subject = inIndonesian ? "Kode OTP Login Admin" : "Admin login OTP";
+  const text = inIndonesian
+    ? `Kode OTP login admin Anda: ${otp}\n\nBerlaku 2 menit. Jika Anda tidak meminta login, abaikan email ini.`
+    : `Your admin login OTP is ${otp}\n\nIt expires in 2 minutes. If you did not request login, ignore this email.`;
+
+  try {
+    const response = await fetch(
+      `${process.env.RESEND_API_URL?.trim().replace(/\/$/, "") || "https://api.resend.com"}/emails`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ from, to: [email], subject, text }),
+      },
+    );
+    return response.ok; // no email output + no provider error output.
+  } catch {
+    return false;
+  }
+}
+
+async function clearPendingSession(): Promise<void> {
+  (await cookies()).delete(ADMIN_PENDING_SESSION_COOKIE);
+}
+
+async function hasValidRememberMeSession(): Promise<boolean> {
+  const sessionCookieStore = await cookies();
+  if (sessionCookieStore.get(ADMIN_REMEMBER_ME_COOKIE)?.value !== "1") {
+    return false;
+  }
+  const rememberUntil = Number(
+    sessionCookieStore.get(ADMIN_REMEMBER_ME_UNTIL_COOKIE)?.value ?? "",
+  );
+  const now = Date.now();
+  if (
+    !Number.isFinite(rememberUntil) ||
+    rememberUntil <= now ||
+    rememberUntil > now + REMEMBER_ME_MAX_MS
+  ) {
+    return false;
+  }
+  const sessionToken = sessionCookieStore.get(ADMIN_SESSION_COOKIE)?.value;
+  if (!sessionToken) return false;
+  const authUid = await verifySupabaseAccessToken(sessionToken);
+  if (!authUid) return false;
+  const admin = await prisma.admin.findUnique({
+    where: { authUid },
+    select: { id: true },
+  });
+  return Boolean(admin);
+}
+
+function adminRoot(locale: string): string {
+  return `/${hasLocale(locale) ? locale : defaultLocale}/admin`;
+}
+
+export async function requestAdminLogin(
   formData: FormData,
   locale: string,
-): Promise<{ ok: false }> {
+): Promise<RequestResult> {
   const rawEmail = formData.get("email");
   const rawPassword = formData.get("password");
   if (validationError(rawEmail) || validationError(rawPassword)) {
     return { ok: false };
   }
-  // Remember Me = task 061; OTP = task 060; no extra login feature.
   const email = String(rawEmail).trim().toLowerCase();
-  const password = String(rawPassword);
+  const password = String(rawPassword); // required + no trim + no print.
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false };
+
+  if (await hasValidRememberMeSession()) redirect(adminRoot(locale)); // OTP skipped + `rendered`.
+
+  const since = new Date(Date.now() - OTP_REQUEST_WINDOW_MS);
+  const recentRequests = await prisma.adminOtpChallenge.count({
+    where: { email, createdAt: { gte: since } },
+  });
+  if (recentRequests >= OTP_MAX_REQUESTS) return { ok: false };
 
   const session = await createSupabaseSession(email, password);
   if (!session) return { ok: false };
-
-  // Verify `authUid` independently server-side before accepting session.
-  // `createSupabaseSession` returns access token; Supabase `GET /user`
-  // verifies it + `requireAdmin` checks single Admin profile.
   const authUid = await verifySupabaseAccessToken(session.accessToken);
   if (!authUid) return { ok: false };
+  const admin = await prisma.admin.findUnique({
+    where: { authUid },
+    select: { id: true, email: true },
+  });
+  if (!admin || admin.email.trim().toLowerCase() !== email)
+    return { ok: false };
   try {
-    await requireAdmin(async () => authUid); // `requireAdmin(getAuthenticatedAdminUid)`.
+    await requireAdmin(async () => authUid); // `rendered` + `rendered` + no test value.
   } catch {
-    return { ok: false }; // no multi-user + no rendered info.
+    return { ok: false };
   }
 
-  (await cookies()).set(ADMIN_SESSION_COOKIE, session.accessToken, {
+  const otp = randomInt(0, 10 ** OTP_LENGTH)
+    .toString()
+    .padStart(OTP_LENGTH, "0");
+  const challenge = await prisma.adminOtpChallenge.create({
+    data: {
+      email,
+      authUid,
+      codeHash: "pending", // replaced after id exists; no OTP plaintext.
+      expiresAt: new Date(Date.now() + OTP_TTL_MS),
+    },
+  });
+  const challengeId = challenge.id;
+  try {
+    await prisma.adminOtpChallenge.update({
+      where: { id: challengeId },
+      data: { codeHash: otpHash(challengeId, otp) },
+    });
+    const sent = await sendOtpEmail(email, otp, locale);
+    if (!sent) throw new Error("OTP email send failed."); // no output.
+  } catch {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    return { ok: false };
+  }
+
+  const cookieStore = await cookies();
+  const secureCookie = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: OTP_TTL_MS / 1000,
+  };
+  // Keep `rendered` disabled + no test value + no secret output.
+  cookieStore.delete(ADMIN_SESSION_COOKIE); // no session until OTP verified.
+  cookieStore.set(
+    ADMIN_PENDING_SESSION_COOKIE,
+    JSON.stringify(session),
+    secureCookie,
+  );
+
+  return { ok: true, challengeId };
+}
+
+export async function verifyAdminOtp(
+  formData: FormData,
+  locale: string,
+): Promise<{ ok: false }> {
+  const challengeIdValue = formData.get("challengeId");
+  const otpValue = formData.get("otp");
+  if (validationError(challengeIdValue) || validationError(otpValue)) {
+    return { ok: false };
+  }
+  const challengeId = String(challengeIdValue).trim();
+  const otp = String(otpValue).trim();
+  if (!/^\d{6}$/.test(otp)) return { ok: false };
+
+  const challenge = await prisma.adminOtpChallenge.findUnique({
+    where: { id: challengeId },
+  });
+  if (!challenge) {
+    await clearPendingSession();
+    return { ok: false };
+  }
+  if (challenge.expiresAt.getTime() <= Date.now()) {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    await clearPendingSession();
+    return { ok: false };
+  }
+  if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    await clearPendingSession();
+    return { ok: false };
+  }
+
+  if (!validStoredHash(challenge.codeHash, otpHash(challengeId, otp))) {
+    const attempts = challenge.attempts + 1;
+    if (attempts >= OTP_MAX_ATTEMPTS) {
+      await prisma.adminOtpChallenge
+        .delete({ where: { id: challengeId } })
+        .catch(() => undefined);
+      await clearPendingSession();
+    } else {
+      await prisma.adminOtpChallenge.update({
+        where: { id: challengeId },
+        data: { attempts },
+      });
+    }
+    return { ok: false };
+  }
+
+  const cookieStore = await cookies();
+  const pendingCookie = cookieStore.get(ADMIN_PENDING_SESSION_COOKIE)?.value;
+  let pendingSession: PendingSession | null = null;
+  try {
+    pendingSession = pendingCookie
+      ? (JSON.parse(pendingCookie) as PendingSession)
+      : null;
+  } catch {
+    pendingSession = null;
+  }
+  if (!pendingSession || typeof pendingSession.accessToken !== "string") {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    await clearPendingSession();
+    return { ok: false };
+  }
+
+  const authUid = await verifySupabaseAccessToken(pendingSession.accessToken);
+  if (!authUid || authUid !== challenge.authUid) {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    await clearPendingSession();
+    return { ok: false };
+  }
+  try {
+    await requireAdmin(async () => authUid); // server check + `rendered`.
+  } catch {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    await clearPendingSession();
+    return { ok: false };
+  }
+
+  await prisma.adminOtpChallenge.delete({ where: { id: challengeId } }); // one-time.
+  cookieStore.delete(ADMIN_PENDING_SESSION_COOKIE);
+  cookieStore.set(ADMIN_SESSION_COOKIE, pendingSession.accessToken, {
     httpOnly: true,
     secure: true,
     sameSite: "lax",
     path: "/",
-    maxAge: session.expiresIn, // Remember Me max30d = task 061; no extra.
+    maxAge:
+      typeof pendingSession.expiresIn === "number" &&
+      Number.isFinite(pendingSession.expiresIn) &&
+      pendingSession.expiresIn > 0
+        ? Math.floor(pendingSession.expiresIn)
+        : 3600,
   });
-
-  const lang = hasLocale(locale) ? locale : defaultLocale;
-  redirect(`/${lang}/admin`); // protected rendered + endpoint checks + no test value.
+  redirect(adminRoot(locale)); // no test value + no rendered secret.
 }

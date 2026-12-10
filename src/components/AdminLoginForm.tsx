@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import {
+  requestAdminLogin,
+  verifyAdminOtp,
+} from "@/app/[lang]/admin/login/actions";
 import { Button, FormField, Input, Switch } from "@/components/ui";
 
-import { submitAdminLogin } from "@/app/[lang]/admin/login/actions";
-
-type FieldName = "email" | "password";
+type FieldName = "email" | "password" | "otp";
 
 type ValidationLabels = {
   form: string;
   emailRequired: string;
   emailInvalid: string;
   passwordRequired: string;
+  otpRequired: string;
+  otpInvalid: string;
 };
 
 type LoginLabels = {
@@ -22,10 +26,13 @@ type LoginLabels = {
   rememberMe: string;
   forgotPassword: string;
   submit: string;
+  otp: string;
+  otpSent: string;
+  otpSubmit: string;
   errors: ValidationLabels;
 };
 
-function validate(
+function validateCredentials(
   email: string,
   password: string,
   errors: ValidationLabels,
@@ -48,69 +55,127 @@ export function AdminLoginForm({
   forgotPasswordHref: string;
   lang: string;
 }) {
+  const [stage, setStage] = useState<"credentials" | "otp">("credentials");
+  const [challengeId, setChallengeId] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<FieldName, string>>
   >({});
   const [formError, setFormError] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
 
   return (
     <form
       noValidate
       onSubmit={async (event) => {
-        event.preventDefault(); // server session verifier + `requireAdmin`.
+        event.preventDefault(); // Supabase + OTP + `rendered` + `rendered`.
         const form = event.currentTarget;
         const formData = new FormData(form);
-        const email = String(formData.get("email") ?? "");
-        const password = String(formData.get("password") ?? "");
-        const errors = validate(email, password, labels.errors);
-        setFieldErrors(errors);
-        if (Object.keys(errors).length > 0) {
+        setFormError("");
+        setOtpSent(false);
+
+        if (stage === "credentials") {
+          const email = String(formData.get("email") ?? "");
+          const password = String(formData.get("password") ?? "");
+          const errors = validateCredentials(email, password, labels.errors);
+          setFieldErrors(errors);
+          if (Object.keys(errors).length > 0) {
+            setFormError(labels.errors.form);
+            return;
+          }
+
+          const result = await requestAdminLogin(formData, lang);
+          if (result.ok) {
+            setChallengeId(result.challengeId);
+            setFieldErrors({});
+            setStage("otp"); // OTP rendered + no test value + no rendered secret.
+            setOtpSent(true);
+          } else {
+            setFormError(labels.errors.form);
+          }
+          return;
+        }
+
+        const otp = String(formData.get("otp") ?? "").trim();
+        if (otp === "") {
+          setFieldErrors({ otp: labels.errors.otpRequired });
+          setFormError(labels.errors.form);
+          return;
+        }
+        if (!/^\d{6}$/.test(otp)) {
+          setFieldErrors({ otp: labels.errors.otpInvalid });
           setFormError(labels.errors.form);
           return;
         }
 
-        setFormError("");
-        const result = await submitAdminLogin(formData, lang);
-        if (result?.ok === false) setFormError(labels.errors.form);
+        setFieldErrors({});
+        const result = await verifyAdminOtp(formData, lang);
+        if (result?.ok === false) setFormError(labels.errors.otpInvalid);
       }}
       className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-zinc-200 bg-surface p-5 shadow-sm shadow-black/5 sm:p-6"
     >
-      <FormField label={labels.email} error={fieldErrors.email}>
-        <Input
-          name="email"
-          type="email"
-          required
-          invalid={Boolean(fieldErrors.email)}
-          autoComplete="email"
-          autoFocus
-        />
-      </FormField>
+      {stage === "credentials" ? (
+        <>
+          <FormField label={labels.email} error={fieldErrors.email}>
+            <Input
+              name="email"
+              type="email"
+              required
+              invalid={Boolean(fieldErrors.email)}
+              autoComplete="email"
+              autoFocus
+            />
+          </FormField>
 
-      <FormField label={labels.password} error={fieldErrors.password}>
-        <Input
-          name="password"
-          type="password"
-          required
-          invalid={Boolean(fieldErrors.password)}
-          autoComplete="current-password"
-        />
-      </FormField>
+          <FormField label={labels.password} error={fieldErrors.password}>
+            <Input
+              name="password"
+              type="password"
+              required
+              invalid={Boolean(fieldErrors.password)}
+              autoComplete="current-password"
+            />
+          </FormField>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Switch
-          name="rememberMe"
-          checked={rememberMe}
-          onCheckedChange={setRememberMe}
-          label={labels.rememberMe}
-        />
-        <Link
-          href={forgotPasswordHref}
-          className="rounded-sm text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
-        >
-          {labels.forgotPassword}
-        </Link>
-      </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <Switch
+              name="rememberMe"
+              checked={rememberMe}
+              onCheckedChange={setRememberMe}
+              label={labels.rememberMe}
+            />
+            <Link
+              href={forgotPasswordHref}
+              className="rounded-sm text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
+            >
+              {labels.forgotPassword}
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <input type="hidden" name="challengeId" value={challengeId} />
+          <FormField label={labels.otp} error={fieldErrors.otp}>
+            <Input
+              name="otp"
+              type="text"
+              required
+              invalid={Boolean(fieldErrors.otp)}
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              minLength={6}
+              maxLength={6}
+              autoFocus
+            />
+          </FormField>
+          {otpSent ? (
+            <p role="status" className="text-sm text-muted">
+              {labels.otpSent}
+            </p>
+          ) : null}
+        </>
+      )}
 
       {formError ? (
         <p id="admin-login-error" role="alert" className="text-sm text-red-700">
@@ -119,7 +184,7 @@ export function AdminLoginForm({
       ) : null}
 
       <Button type="submit" className="w-full">
-        {labels.submit}
+        {stage === "credentials" ? labels.submit : labels.otpSubmit}
       </Button>
     </form>
   );
