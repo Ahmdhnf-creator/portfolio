@@ -38,6 +38,16 @@ limiting** mengikuti praktik §7.5; tidak mengubah aturan; tidak mengekspos.
   IP boundary + fixed window; key normalization.
 - **Persistence test** `admin-login-rate-limit.test.ts`: **9 pass**;
   transaction transitions; lock + expired + reset; IP; mocked Prisma.
+- **OTP challenge test** `admin-otp-challenge.test.ts`: **5 pass**;
+  per-email advisory lock + recheck; max3 inside transaction;
+  atomic attempts + delete + expiry recheck; mocked Prisma.
+- **Server-action test** `actions.test.ts`: **3 pass**;
+  infrastructure rejection `{ ok: false }`; Next.js `redirect` rethrow;
+  `requestAdminLogin`, `verifyAdminOtp`.
+- **Review fixes**: infrastructure rejection + `redirect` rethrow;
+  per-OTP `FOR UPDATE` atomicity; per-email OTP request serialization;
+  final OTP insert + cleanup. Reviewer reported no Critical; Important
+  findings 1-3 implemented. Actual PostgreSQL concurrency not run.
 - **Temporary rendered server-action test**: **6 pass**;
   `requestAdminLogin`, `verifyAdminOtp`, Remember Me, 3rd/5th,
   active lock + IP + reset + `notifyLoginSuccess`; scratch removed.

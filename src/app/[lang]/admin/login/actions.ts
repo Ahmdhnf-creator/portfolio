@@ -1,9 +1,15 @@
 "use server";
 
-import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import {
+  createHmac,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { requireAdmin } from "@/lib/admin-authorization";
@@ -13,6 +19,10 @@ import {
   recordFailedLoginAttempt,
   recordLoginSuccess,
 } from "@/lib/admin-login-rate-limit";
+import {
+  createAdminOtpChallenge,
+  recordIncorrectOtpAttempt,
+} from "@/lib/admin-otp-challenge";
 import { prisma } from "@/lib/db";
 import {
   notifyAccountLock,
@@ -251,7 +261,7 @@ function adminRoot(locale: string): string {
   return `/${hasLocale(locale) ? locale : defaultLocale}/admin`;
 }
 
-export async function requestAdminLogin(
+async function requestAdminLoginInner(
   formData: FormData,
   locale: string,
 ): Promise<RequestResult> {
@@ -292,12 +302,6 @@ export async function requestAdminLogin(
     redirect(adminRoot(locale)); // OTP skipped + no rendered.
   }
 
-  const since = new Date(Date.now() - OTP_REQUEST_WINDOW_MS);
-  const recentRequests = await prisma.adminOtpChallenge.count({
-    where: { email, createdAt: { gte: since } },
-  });
-  if (recentRequests >= OTP_MAX_REQUESTS) return { ok: false };
-
   const session = await createSupabaseSession(email, password);
   if (!session) {
     await registerFailedLogin(email, locale);
@@ -326,20 +330,19 @@ export async function requestAdminLogin(
   const otp = randomInt(0, 10 ** OTP_LENGTH)
     .toString()
     .padStart(OTP_LENGTH, "0");
-  const challenge = await prisma.adminOtpChallenge.create({
-    data: {
-      email,
-      authUid,
-      codeHash: "pending", // replaced after id exists; no OTP plaintext.
-      expiresAt: new Date(Date.now() + OTP_TTL_MS),
-    },
+  const challengeId = randomUUID();
+  const challengeCreated = await createAdminOtpChallenge({
+    id: challengeId,
+    email,
+    authUid,
+    codeHash: otpHash(challengeId, otp),
+    expiresAt: new Date(Date.now() + OTP_TTL_MS),
+    maxRequests: OTP_MAX_REQUESTS,
+    requestWindowMs: OTP_REQUEST_WINDOW_MS,
   });
-  const challengeId = challenge.id;
+  if (!challengeCreated) return { ok: false };
+
   try {
-    await prisma.adminOtpChallenge.update({
-      where: { id: challengeId },
-      data: { codeHash: otpHash(challengeId, otp) },
-    });
     const sent = await sendOtpEmail(email, otp, locale);
     if (!sent) throw new Error("OTP email send failed."); // no output.
   } catch {
@@ -368,7 +371,19 @@ export async function requestAdminLogin(
   return { ok: true, challengeId };
 }
 
-export async function verifyAdminOtp(
+export async function requestAdminLogin(
+  formData: FormData,
+  locale: string,
+): Promise<RequestResult> {
+  try {
+    return await requestAdminLoginInner(formData, locale);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return { ok: false }; // no raw provider/DB error output.
+  }
+}
+
+async function verifyAdminOtpInner(
   formData: FormData,
   locale: string,
 ): Promise<{ ok: false }> {
@@ -412,18 +427,11 @@ export async function verifyAdminOtp(
 
   if (!validStoredHash(challenge.codeHash, otpHash(challengeId, otp))) {
     await registerFailedLogin(challenge.email, locale);
-    const attempts = challenge.attempts + 1;
-    if (attempts >= OTP_MAX_ATTEMPTS) {
-      await prisma.adminOtpChallenge
-        .delete({ where: { id: challengeId } })
-        .catch(() => undefined);
-      await clearPendingSession();
-    } else {
-      await prisma.adminOtpChallenge.update({
-        where: { id: challengeId },
-        data: { attempts },
-      });
-    }
+    const { challengeRemoved } = await recordIncorrectOtpAttempt(
+      challengeId,
+      OTP_MAX_ATTEMPTS,
+    );
+    if (challengeRemoved) await clearPendingSession();
     return { ok: false };
   }
 
@@ -519,4 +527,16 @@ export async function verifyAdminOtp(
   }
 
   redirect(adminRoot(locale)); // no test value + no rendered secret.
+}
+
+export async function verifyAdminOtp(
+  formData: FormData,
+  locale: string,
+): Promise<{ ok: false }> {
+  try {
+    return await verifyAdminOtpInner(formData, locale);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return { ok: false }; // no raw provider/DB error output.
+  }
 }
