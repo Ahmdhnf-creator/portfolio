@@ -13,8 +13,42 @@ limiting** mengikuti praktik §7.5; tidak mengubah aturan; tidak mengekspos.
 
 ## Kriteria penyelesaian
 
-- [ ] Lock 15 min; IP rate limit; account rate limit; reset; unlock.
+- [x] **Lock 15 min** after **5 consecutive failed login attempts**;
+      `ACCOUNT_LOCK_DURATION_MS=900000`; automatic unlock at `lockedUntil`;
+      active lock is not extended.
+- [x] **IP rate limit** fixed **5 per 15 minutes per normalized IP**;
+      shared `unknown` key when IP unavailable; no IP output.
+- [x] **Account rate limit** max **5 consecutive failed login attempts**;
+      no test value + no test leftover + no secret.
+- [x] Failed count + lock **reset after login success** `recordLoginSuccess`;
+      expired lock starts consecutive count at **1** on next failure.
+- [x] **Unlock** automatic when `lockedUntil` has passed.
+- [x] Shared **Resend** trigger `notifyLoginFailed` at **3** +
+      `notifyAccountLock` at **5** + `lockedUntil`; no logout email.
+- [x] Additive `AdminLoginState`, `AdminLoginIpRateLimit`; atomic PostgreSQL
+      updates; `recordFailedLoginAttempt`, `recordLoginSuccess`,
+      `isAccountLocked`, `checkAndRecordIpRateLimit`.
 
 ## Verifikasi
 
 §13 5 failures→15 min lock; IP-based limit; reset.
+
+- **Policy test** `admin-login-rate-limit-policy.test.ts`: **9 pass**;
+  5th lock; 15m; 3rd notification; reset; expired + active lock;
+  IP boundary + fixed window; key normalization.
+- **Persistence test** `admin-login-rate-limit.test.ts`: **9 pass**;
+  transaction transitions; lock + expired + reset; IP; mocked Prisma.
+- **Temporary rendered server-action test**: **6 pass**;
+  `requestAdminLogin`, `verifyAdminOtp`, Remember Me, 3rd/5th,
+  active lock + IP + reset + `notifyLoginSuccess`; scratch removed.
+- `bun run verify`, `npm run verify` **pass**: lint + format + typecheck +
+  test + Prisma validate + generate + build + `✓ verify complete`.
+- `migrate diff` **only additive `AdminLoginState` + `AdminLoginIpRateLimit` +
+  unique index**; SQL match Prisma generated; no drop + no reset + no force +
+  no `migrate reset`, `db push`, `migrate reset --force`, `db push --force-reset`,
+  `db push --accept-data-loss`, `migrate deploy`.
+- `migrate status`: **migration pending** `20261210010000_admin_login_rate_limit`;
+  no production change.
+- **Isolated PostgreSQL execution not run**; no Docker/PostgreSQL +
+  no DB leftover; actual Resend not live + no test value + no printed secret.
+- Additive migration `20261210010000_admin_login_rate_limit`.

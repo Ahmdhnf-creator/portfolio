@@ -97,6 +97,24 @@ model AdminOtpChallenge {
   @@index([email, expiresAt])
 }
 
+// Failed admin login tracking + 15-minute lock (task 064); no credentials.
+model AdminLoginState {
+  id String @id @default(cuid())
+
+  email          String    @unique
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime? @db.Timestamptz(3)
+}
+
+// Fixed-window per-IP login rate limiting (task 064); no credentials.
+model AdminLoginIpRateLimit {
+  id String @id @default(cuid())
+
+  ip              String   @unique
+  windowStartedAt DateTime @db.Timestamptz(3)
+  attempts        Int      @default(0)
+}
+
 // Preferensi tema dashboard (PRD §6.1; task 036): light/dark tersimpan;
 // no extra theme.
 enum AdminTheme {
