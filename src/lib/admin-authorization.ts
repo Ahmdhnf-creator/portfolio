@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { prisma } from "./db";
 import {
@@ -46,6 +46,11 @@ export async function requireAdmin(
 }
 
 export async function getAuthenticatedAdminUid(): Promise<string | null> {
+  // Proxy verifies + removes client-supplied `x-auth-uid`, sets it only
+  // after Supabase server verification. Fallback verifies server session.
+  const injectedAuthUid = (await headers()).get("x-auth-uid");
+  if (injectedAuthUid?.trim()) return injectedAuthUid.trim();
+
   const sessionToken = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   if (!sessionToken) return null;
   return verifySupabaseAccessToken(sessionToken);

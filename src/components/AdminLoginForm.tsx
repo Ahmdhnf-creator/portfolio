@@ -155,6 +155,9 @@ export function AdminLoginForm({
       ) : (
         <>
           <input type="hidden" name="challengeId" value={challengeId} />
+          {rememberMe ? (
+            <input type="hidden" name="rememberMe" value="on" />
+          ) : null}
           <FormField label={labels.otp} error={fieldErrors.otp}>
             <Input
               name="otp"

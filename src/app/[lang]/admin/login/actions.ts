@@ -22,9 +22,14 @@ const OTP_LENGTH = 6;
 const ADMIN_PENDING_SESSION_COOKIE = "sb-admin-pending-session";
 const ADMIN_REMEMBER_ME_COOKIE = "sb-admin-remember-me";
 const ADMIN_REMEMBER_ME_UNTIL_COOKIE = "sb-admin-remember-me-until";
+const ADMIN_REFRESH_TOKEN_COOKIE = "sb-admin-refresh-token";
 const REMEMBER_ME_MAX_MS = 30 * 24 * 60 * 60 * 1000;
 
-type PendingSession = { accessToken: string; expiresIn: number };
+type PendingSession = {
+  accessToken: string;
+  expiresIn: number;
+  refreshToken?: string;
+};
 type RequestResult = { ok: false } | { ok: true; challengeId: string };
 
 function validationError(value: FormDataEntryValue | null): boolean {
@@ -59,6 +64,7 @@ async function createSupabaseSession(
     const session = (await response.json()) as {
       access_token?: unknown;
       expires_in?: unknown;
+      refresh_token?: unknown;
     };
     if (
       typeof session.access_token !== "string" ||
@@ -74,6 +80,11 @@ async function createSupabaseSession(
         session.expires_in > 0
           ? Math.floor(session.expires_in)
           : 3600,
+      refreshToken:
+        typeof session.refresh_token === "string" &&
+        session.refresh_token !== ""
+          ? session.refresh_token
+          : undefined,
     };
   } catch {
     return null;
@@ -307,6 +318,9 @@ export async function verifyAdminOtp(
   }
 
   const cookieStore = await cookies();
+  const rememberMe =
+    formData.get("rememberMe") === "on" ||
+    formData.get("rememberMe") === "true";
   const pendingCookie = cookieStore.get(ADMIN_PENDING_SESSION_COOKIE)?.value;
   let pendingSession: PendingSession | null = null;
   try {
@@ -344,17 +358,49 @@ export async function verifyAdminOtp(
 
   await prisma.adminOtpChallenge.delete({ where: { id: challengeId } }); // one-time.
   cookieStore.delete(ADMIN_PENDING_SESSION_COOKIE);
-  cookieStore.set(ADMIN_SESSION_COOKIE, pendingSession.accessToken, {
+
+  const rememberMaxAgeSeconds = Math.floor(REMEMBER_ME_MAX_MS / 1000);
+  const sessionMaxAge = rememberMe
+    ? rememberMaxAgeSeconds // login-time `rememberUntil`, no extension.
+    : typeof pendingSession.expiresIn === "number" &&
+        Number.isFinite(pendingSession.expiresIn) &&
+        pendingSession.expiresIn > 0
+      ? Math.floor(pendingSession.expiresIn)
+      : 3600;
+  const secureSessionCookie = {
     httpOnly: true,
     secure: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     path: "/",
-    maxAge:
-      typeof pendingSession.expiresIn === "number" &&
-      Number.isFinite(pendingSession.expiresIn) &&
-      pendingSession.expiresIn > 0
-        ? Math.floor(pendingSession.expiresIn)
-        : 3600,
+  };
+  cookieStore.set(ADMIN_SESSION_COOKIE, pendingSession.accessToken, {
+    ...secureSessionCookie,
+    maxAge: sessionMaxAge,
   });
+
+  if (pendingSession.refreshToken) {
+    cookieStore.set(ADMIN_REFRESH_TOKEN_COOKIE, pendingSession.refreshToken, {
+      ...secureSessionCookie,
+      maxAge: sessionMaxAge,
+    });
+  } else {
+    cookieStore.delete(ADMIN_REFRESH_TOKEN_COOKIE);
+  }
+
+  if (rememberMe) {
+    cookieStore.set(ADMIN_REMEMBER_ME_COOKIE, "1", {
+      ...secureSessionCookie,
+      maxAge: rememberMaxAgeSeconds,
+    });
+    cookieStore.set(
+      ADMIN_REMEMBER_ME_UNTIL_COOKIE,
+      String(Date.now() + REMEMBER_ME_MAX_MS),
+      { ...secureSessionCookie, maxAge: rememberMaxAgeSeconds },
+    );
+  } else {
+    cookieStore.delete(ADMIN_REMEMBER_ME_COOKIE);
+    cookieStore.delete(ADMIN_REMEMBER_ME_UNTIL_COOKIE);
+  }
+
   redirect(adminRoot(locale)); // no test value + no rendered secret.
 }

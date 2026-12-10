@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import {
   ADMIN_SESSION_COOKIE,
+  refreshSupabaseSession,
   verifySupabaseAccessToken,
+  type SupabaseSessionTokens,
 } from "@/lib/supabase-session";
 
 import {
@@ -61,31 +63,89 @@ export async function proxy(request: NextRequest) {
   );
   if (matchedLocale) {
     const adminPrefix = `/${matchedLocale}/admin`;
-    if (pathname === adminPrefix || pathname.startsWith(`${adminPrefix}/`)) {
-      const rest = pathname
-        .slice(adminPrefix.length)
-        .replace(/^\//, "")
-        .replace(/\/$/, "");
-      const isPublicAdminRoute = rest === "login" || rest === "forgot-password";
-      if (!isPublicAdminRoute) {
-        const sessionToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-        const authUid = sessionToken
-          ? await verifySupabaseAccessToken(sessionToken)
-          : null;
-        if (!authUid) {
-          const loginUrl = request.nextUrl.clone();
-          loginUrl.pathname = `${adminPrefix}/login`;
-          loginUrl.search = "";
-          return NextResponse.redirect(loginUrl);
-        }
-      }
-    }
+    const isAdminRoute =
+      pathname === adminPrefix || pathname.startsWith(`${adminPrefix}/`);
+    const rest = isAdminRoute
+      ? pathname.slice(adminPrefix.length).replace(/^\//, "").replace(/\/$/, "")
+      : "";
+    const isPublicAdminRoute = rest === "login" || rest === "forgot-password";
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", matchedLocale);
+    requestHeaders.delete("x-auth-uid"); // client can't inject admin identity.
+
+    if (isAdminRoute && !isPublicAdminRoute) {
+      const sessionToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+      let authUid = sessionToken
+        ? await verifySupabaseAccessToken(sessionToken)
+        : null;
+      let refreshedSession: SupabaseSessionTokens | null = null;
+
+      const rememberMe =
+        request.cookies.get("sb-admin-remember-me")?.value === "1";
+      const rememberUntil = Number(
+        request.cookies.get("sb-admin-remember-me-until")?.value ?? "",
+      );
+      const rememberMeMaxMs = 30 * 24 * 60 * 60 * 1000;
+      const rememberMeValid =
+        rememberMe &&
+        Number.isFinite(rememberUntil) &&
+        rememberUntil > Date.now() &&
+        rememberUntil <= Date.now() + rememberMeMaxMs;
+      const refreshToken = request.cookies.get("sb-admin-refresh-token")?.value;
+
+      if (!authUid && rememberMeValid && refreshToken) {
+        const candidate = await refreshSupabaseSession(refreshToken);
+        if (candidate) {
+          const refreshedAuthUid = await verifySupabaseAccessToken(
+            candidate.accessToken,
+          );
+          if (refreshedAuthUid) {
+            authUid = refreshedAuthUid;
+            refreshedSession = candidate;
+          }
+        }
+      }
+
+      if (!authUid) {
+        const loginUrl = request.nextUrl.clone();
+        loginUrl.pathname = `${adminPrefix}/login`;
+        loginUrl.search = "";
+        return NextResponse.redirect(loginUrl);
+      }
+
+      requestHeaders.set("x-auth-uid", authUid); // server-set only.
+      const response = NextResponse.next({
+        request: { headers: requestHeaders },
+      });
+      response.headers.set("x-locale", matchedLocale);
+
+      if (refreshedSession) {
+        const sessionCookie = {
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax" as const,
+          path: "/",
+        };
+        const sessionMaxAge = rememberMeValid
+          ? Math.max(0, Math.floor((rememberUntil - Date.now()) / 1000))
+          : refreshedSession.expiresIn;
+        response.cookies.set(
+          ADMIN_SESSION_COOKIE,
+          refreshedSession.accessToken,
+          { ...sessionCookie, maxAge: sessionMaxAge },
+        );
+        response.cookies.set(
+          "sb-admin-refresh-token",
+          refreshedSession.refreshToken ?? refreshToken!,
+          { ...sessionCookie, maxAge: sessionMaxAge },
+        );
+      }
+      return response;
+    }
+
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-
   const locale = detectLocale(request);
   request.nextUrl.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(request.nextUrl);

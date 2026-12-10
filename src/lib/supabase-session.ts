@@ -27,3 +27,59 @@ export async function verifySupabaseAccessToken(
     return null; // invalid/expired session + provider error -> unauthenticated.
   }
 }
+
+export type SupabaseSessionTokens = {
+  accessToken: string;
+  refreshToken?: string;
+  expiresIn: number;
+};
+
+export async function refreshSupabaseSession(
+  refreshToken: string,
+): Promise<SupabaseSessionTokens | null> {
+  const trimmedRefreshToken = refreshToken.trim();
+  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/$/, "") ?? "";
+  const anonKey = process.env.SUPABASE_ANON_KEY?.trim() ?? "";
+  if (trimmedRefreshToken === "" || supabaseUrl === "" || anonKey === "") {
+    return null;
+  }
+
+  try {
+    const response = await fetch(
+      `${supabaseUrl}/auth/v1/token?grant_type=refresh_token`,
+      {
+        method: "POST",
+        headers: { apikey: anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: trimmedRefreshToken }),
+      },
+    );
+    if (!response.ok) return null;
+    const session = (await response.json()) as {
+      access_token?: unknown;
+      refresh_token?: unknown;
+      expires_in?: unknown;
+    };
+    if (
+      typeof session.access_token !== "string" ||
+      session.access_token === ""
+    ) {
+      return null;
+    }
+    return {
+      accessToken: session.access_token,
+      refreshToken:
+        typeof session.refresh_token === "string" &&
+        session.refresh_token !== ""
+          ? session.refresh_token
+          : trimmedRefreshToken,
+      expiresIn:
+        typeof session.expires_in === "number" &&
+        Number.isFinite(session.expires_in) &&
+        session.expires_in > 0
+          ? Math.floor(session.expires_in)
+          : 3600,
+    };
+  } catch {
+    return null;
+  }
+}
