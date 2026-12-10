@@ -68,7 +68,10 @@ export async function proxy(request: NextRequest) {
     const rest = isAdminRoute
       ? pathname.slice(adminPrefix.length).replace(/^\//, "").replace(/\/$/, "")
       : "";
-    const isPublicAdminRoute = rest === "login" || rest === "forgot-password";
+    const isPublicAdminRoute =
+      rest === "login" ||
+      rest === "forgot-password" ||
+      rest === "reset-password";
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", matchedLocale);

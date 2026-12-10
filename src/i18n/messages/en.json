@@ -140,6 +140,32 @@
     "otpSent": "A 2-minute code has been sent.",
     "otpSubmit": "Verify"
   },
+  "adminForgotPassword": {
+    "title": "Forgot Password",
+    "email": "Email",
+    "submit": "Send reset link",
+    "sent": "If an account exists, a timed single-use reset link has been sent.",
+    "backToLogin": "Back to login",
+    "errors": {
+      "form": "Please correct the errors below.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address."
+    }
+  },
+  "adminResetPassword": {
+    "title": "Reset Password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Reset password",
+    "backToLogin": "Back to login",
+    "invalidLink": "This reset link is invalid, expired, or already used.",
+    "errors": {
+      "form": "Please correct the errors below.",
+      "passwordRequired": "New password is required.",
+      "passwordMismatch": "Passwords must match.",
+      "invalidLink": "This reset link is invalid, expired, or already used."
+    }
+  },
   "footer": {
     "name": "HANIF ABQARI",
     "tagline": "[...]",

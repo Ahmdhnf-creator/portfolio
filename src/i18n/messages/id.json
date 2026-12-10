@@ -140,6 +140,32 @@
     "otpSent": "Kode berlaku 2 menit telah dikirim.",
     "otpSubmit": "Verifikasi"
   },
+  "adminForgotPassword": {
+    "title": "Forgot Password",
+    "email": "Email",
+    "submit": "Kirim tautan reset",
+    "sent": "Jika akun tersedia, tautan reset sekali pakai berlaku terbatas telah dikirim.",
+    "backToLogin": "Kembali ke login",
+    "errors": {
+      "form": "Perbaiki error di bawah.",
+      "emailRequired": "Email wajib diisi.",
+      "emailInvalid": "Masukkan email yang valid."
+    }
+  },
+  "adminResetPassword": {
+    "title": "Reset Password",
+    "newPassword": "Password baru",
+    "confirmPassword": "Konfirmasi password baru",
+    "submit": "Reset password",
+    "backToLogin": "Kembali ke login",
+    "invalidLink": "Tautan reset tidak valid, kedaluwarsa, atau sudah digunakan.",
+    "errors": {
+      "form": "Perbaiki error di bawah.",
+      "passwordRequired": "Password baru wajib diisi.",
+      "passwordMismatch": "Password harus sama.",
+      "invalidLink": "Tautan reset tidak valid, kedaluwarsa, atau sudah digunakan."
+    }
+  },
   "footer": {
     "name": "HANIF ABQARI",
     "tagline": "[...]",
