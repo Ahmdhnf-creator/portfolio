@@ -121,6 +121,12 @@
       "close": "Tutup"
     }
   },
+  "adminLogout": {
+    "title": "Keluar dari Dashboard?",
+    "message": "Apakah kamu yakin ingin keluar dari Dashboard Admin?",
+    "cancel": "Batal",
+    "logout": "Logout"
+  },
   "adminLogin": {
     "title": "Login Admin",
     "email": "Email",

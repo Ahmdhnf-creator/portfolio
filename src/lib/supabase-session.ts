@@ -34,6 +34,26 @@ export type SupabaseSessionTokens = {
   expiresIn: number;
 };
 
+export async function revokeSupabaseSession(
+  accessToken: string,
+): Promise<boolean> {
+  const trimmedToken = accessToken.trim();
+  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/$/, "") ?? "";
+  const anonKey = process.env.SUPABASE_ANON_KEY?.trim() ?? "";
+  if (trimmedToken === "" || supabaseUrl === "" || anonKey === "") return false;
+
+  try {
+    const response = await fetch(`${supabaseUrl}/auth/v1/logout?scope=local`, {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: `Bearer ${trimmedToken}` },
+      cache: "no-store",
+    });
+    return response.ok; // no raw provider error + no token output.
+  } catch {
+    return false;
+  }
+}
+
 export async function refreshSupabaseSession(
   refreshToken: string,
 ): Promise<SupabaseSessionTokens | null> {

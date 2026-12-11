@@ -32,6 +32,7 @@ mock.module("next/navigation", () => ({
   },
 }));
 mock.module("@/lib/admin-authorization", () => ({
+  getAuthenticatedAdminUid: async () => "auth-id",
   requireAdmin: async () => ({}),
 }));
 mock.module("@/lib/supabase-session", () => ({

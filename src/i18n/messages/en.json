@@ -121,6 +121,12 @@
       "close": "Close"
     }
   },
+  "adminLogout": {
+    "title": "Leave Dashboard?",
+    "message": "Are you sure you want to leave the Admin Dashboard?",
+    "cancel": "Cancel",
+    "logout": "Logout"
+  },
   "adminLogin": {
     "title": "Admin login",
     "email": "Email",
