@@ -1,12 +1,21 @@
 import "server-only";
 
 import { hasLocale } from "@/i18n/config";
+import {
+  advanceFailedLoginAttempt,
+  type ConsecutiveFailureState,
+  type FailedLoginTransition,
+} from "@/lib/admin-login-rate-limit-policy";
 
 const PLACEHOLDER = "[...]";
 
-export const FAILED_LOGIN_NOTIFICATION_THRESHOLD = 3;
-export const FAILED_LOGIN_LOCK_THRESHOLD = 5;
-export const ACCOUNT_LOCK_DURATION_MS = 15 * 60 * 1000;
+export {
+  ACCOUNT_LOCK_DURATION_MS,
+  FAILED_LOGIN_LOCK_THRESHOLD,
+  FAILED_LOGIN_NOTIFICATION_THRESHOLD,
+  onLoginSucceeded,
+} from "@/lib/admin-login-rate-limit-policy";
+export type { ConsecutiveFailureState, FailedLoginTransition };
 
 export type SecurityNotificationType =
   "loginSuccess" | "loginFailed" | "accountLock";
@@ -159,31 +168,9 @@ export function notifyAccountLock(context: SecurityNotificationContext) {
   return sendResendSecurityEmail("accountLock", context); // `rendered`.
 }
 
-// Single-admin rendered login attempt + OTP rendered + `rendered`.
-export type ConsecutiveFailureState = { consecutiveFailures: number };
-export type FailedLoginTransition = ConsecutiveFailureState & {
-  sendLoginFailed: boolean;
-  sendAccountLock: boolean;
-  lockedUntil?: Date;
-};
-
 export function onConsecutiveLoginFailed(
   state: ConsecutiveFailureState,
   now: Date = new Date(),
 ): FailedLoginTransition {
-  const consecutiveFailures = Math.max(0, state.consecutiveFailures) + 1;
-  const sendAccountLock = consecutiveFailures === FAILED_LOGIN_LOCK_THRESHOLD;
-  return {
-    consecutiveFailures,
-    sendLoginFailed:
-      consecutiveFailures === FAILED_LOGIN_NOTIFICATION_THRESHOLD,
-    sendAccountLock,
-    ...(sendAccountLock
-      ? { lockedUntil: new Date(now.getTime() + ACCOUNT_LOCK_DURATION_MS) }
-      : {}),
-  };
-}
-
-export function onLoginSucceeded(): ConsecutiveFailureState {
-  return { consecutiveFailures: 0 }; // count reset + no logout email.
+  return advanceFailedLoginAttempt(state, now);
 }

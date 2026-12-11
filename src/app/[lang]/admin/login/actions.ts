@@ -1,14 +1,31 @@
 "use server";
 
-import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import {
+  createHmac,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { requireAdmin } from "@/lib/admin-authorization";
+import {
+  checkAndRecordIpRateLimit,
+  isAccountLocked,
+  recordFailedLoginAttempt,
+  recordLoginSuccess,
+} from "@/lib/admin-login-rate-limit";
+import {
+  createAdminOtpChallenge,
+  recordIncorrectOtpAttempt,
+} from "@/lib/admin-otp-challenge";
 import { prisma } from "@/lib/db";
 import {
+  notifyAccountLock,
   notifyLoginFailed,
   notifyLoginSuccess,
 } from "@/lib/security-notifications";
@@ -157,10 +174,10 @@ async function clearPendingSession(): Promise<void> {
   (await cookies()).delete(ADMIN_PENDING_SESSION_COOKIE);
 }
 
-async function hasValidRememberMeSession(): Promise<boolean> {
+async function getRememberMeAdminEmail(): Promise<string | null> {
   const sessionCookieStore = await cookies();
   if (sessionCookieStore.get(ADMIN_REMEMBER_ME_COOKIE)?.value !== "1") {
-    return false;
+    return null;
   }
   const rememberUntil = Number(
     sessionCookieStore.get(ADMIN_REMEMBER_ME_UNTIL_COOKIE)?.value ?? "",
@@ -171,17 +188,17 @@ async function hasValidRememberMeSession(): Promise<boolean> {
     rememberUntil <= now ||
     rememberUntil > now + REMEMBER_ME_MAX_MS
   ) {
-    return false;
+    return null;
   }
   const sessionToken = sessionCookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!sessionToken) return false;
+  if (!sessionToken) return null;
   const authUid = await verifySupabaseAccessToken(sessionToken);
-  if (!authUid) return false;
+  if (!authUid) return null;
   const admin = await prisma.admin.findUnique({
     where: { authUid },
-    select: { id: true },
+    select: { email: true },
   });
-  return Boolean(admin);
+  return admin?.email.trim().toLowerCase() || null;
 }
 
 async function loginSecurityContext(locale: string, email?: string) {
@@ -213,11 +230,38 @@ async function loginSecurityContext(locale: string, email?: string) {
   };
 }
 
+async function registerFailedLogin(
+  email: string,
+  locale: string,
+): Promise<void> {
+  try {
+    const failedAt = new Date();
+    const transition = await recordFailedLoginAttempt(email, failedAt);
+    if (!transition.sendLoginFailed && !transition.sendAccountLock) return;
+
+    const context = await loginSecurityContext(locale, email);
+    const securityContext = {
+      ...context,
+      timestamp: failedAt,
+      consecutiveFailures: transition.consecutiveFailures,
+    };
+    if (transition.sendLoginFailed) await notifyLoginFailed(securityContext);
+    if (transition.sendAccountLock) {
+      await notifyAccountLock({
+        ...securityContext,
+        lockedUntil: transition.lockedUntil ?? undefined,
+      });
+    }
+  } catch {
+    // Login remains rejected; no raw provider/DB error is exposed.
+  }
+}
+
 function adminRoot(locale: string): string {
   return `/${hasLocale(locale) ? locale : defaultLocale}/admin`;
 }
 
-export async function requestAdminLogin(
+async function requestAdminLoginInner(
   formData: FormData,
   locale: string,
 ): Promise<RequestResult> {
@@ -230,50 +274,75 @@ export async function requestAdminLogin(
   const password = String(rawPassword); // required + no trim + no print.
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false };
 
-  if (await hasValidRememberMeSession()) {
-    await notifyLoginSuccess(await loginSecurityContext(locale, email));
+  const requestContext = await loginSecurityContext(locale, email);
+  if (
+    !(await checkAndRecordIpRateLimit(requestContext.ip).catch(() => false))
+  ) {
+    return { ok: false };
+  }
+  if (await isAccountLocked(email).catch(() => true)) return { ok: false };
+
+  const rememberMeAdminEmail = await getRememberMeAdminEmail().catch(
+    () => null,
+  );
+  if (rememberMeAdminEmail) {
+    if (await isAccountLocked(rememberMeAdminEmail).catch(() => true)) {
+      return { ok: false };
+    }
+    try {
+      await recordLoginSuccess(rememberMeAdminEmail);
+    } catch {
+      return { ok: false };
+    }
+    await notifyLoginSuccess({
+      ...requestContext,
+      email: rememberMeAdminEmail,
+      timestamp: new Date(),
+    });
     redirect(adminRoot(locale)); // OTP skipped + no rendered.
   }
 
-  const since = new Date(Date.now() - OTP_REQUEST_WINDOW_MS);
-  const recentRequests = await prisma.adminOtpChallenge.count({
-    where: { email, createdAt: { gte: since } },
-  });
-  if (recentRequests >= OTP_MAX_REQUESTS) return { ok: false };
-
   const session = await createSupabaseSession(email, password);
-  if (!session) return { ok: false };
+  if (!session) {
+    await registerFailedLogin(email, locale);
+    return { ok: false };
+  }
   const authUid = await verifySupabaseAccessToken(session.accessToken);
-  if (!authUid) return { ok: false };
+  if (!authUid) {
+    await registerFailedLogin(email, locale);
+    return { ok: false };
+  }
   const admin = await prisma.admin.findUnique({
     where: { authUid },
     select: { id: true, email: true },
   });
-  if (!admin || admin.email.trim().toLowerCase() !== email)
+  if (!admin || admin.email.trim().toLowerCase() !== email) {
+    await registerFailedLogin(email, locale);
     return { ok: false };
+  }
   try {
-    await requireAdmin(async () => authUid); // `rendered` + `rendered` + no test value.
+    await requireAdmin(async () => authUid); // server check + no test value.
   } catch {
+    await registerFailedLogin(email, locale);
     return { ok: false };
   }
 
   const otp = randomInt(0, 10 ** OTP_LENGTH)
     .toString()
     .padStart(OTP_LENGTH, "0");
-  const challenge = await prisma.adminOtpChallenge.create({
-    data: {
-      email,
-      authUid,
-      codeHash: "pending", // replaced after id exists; no OTP plaintext.
-      expiresAt: new Date(Date.now() + OTP_TTL_MS),
-    },
+  const challengeId = randomUUID();
+  const challengeCreated = await createAdminOtpChallenge({
+    id: challengeId,
+    email,
+    authUid,
+    codeHash: otpHash(challengeId, otp),
+    expiresAt: new Date(Date.now() + OTP_TTL_MS),
+    maxRequests: OTP_MAX_REQUESTS,
+    requestWindowMs: OTP_REQUEST_WINDOW_MS,
   });
-  const challengeId = challenge.id;
+  if (!challengeCreated) return { ok: false };
+
   try {
-    await prisma.adminOtpChallenge.update({
-      where: { id: challengeId },
-      data: { codeHash: otpHash(challengeId, otp) },
-    });
     const sent = await sendOtpEmail(email, otp, locale);
     if (!sent) throw new Error("OTP email send failed."); // no output.
   } catch {
@@ -302,7 +371,19 @@ export async function requestAdminLogin(
   return { ok: true, challengeId };
 }
 
-export async function verifyAdminOtp(
+export async function requestAdminLogin(
+  formData: FormData,
+  locale: string,
+): Promise<RequestResult> {
+  try {
+    return await requestAdminLoginInner(formData, locale);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return { ok: false }; // no raw provider/DB error output.
+  }
+}
+
+async function verifyAdminOtpInner(
   formData: FormData,
   locale: string,
 ): Promise<{ ok: false }> {
@@ -322,6 +403,13 @@ export async function verifyAdminOtp(
     await clearPendingSession();
     return { ok: false };
   }
+  if (await isAccountLocked(challenge.email).catch(() => true)) {
+    await prisma.adminOtpChallenge
+      .delete({ where: { id: challengeId } })
+      .catch(() => undefined);
+    await clearPendingSession();
+    return { ok: false };
+  }
   if (challenge.expiresAt.getTime() <= Date.now()) {
     await prisma.adminOtpChallenge
       .delete({ where: { id: challengeId } })
@@ -338,18 +426,12 @@ export async function verifyAdminOtp(
   }
 
   if (!validStoredHash(challenge.codeHash, otpHash(challengeId, otp))) {
-    const attempts = challenge.attempts + 1;
-    if (attempts >= OTP_MAX_ATTEMPTS) {
-      await prisma.adminOtpChallenge
-        .delete({ where: { id: challengeId } })
-        .catch(() => undefined);
-      await clearPendingSession();
-    } else {
-      await prisma.adminOtpChallenge.update({
-        where: { id: challengeId },
-        data: { attempts },
-      });
-    }
+    await registerFailedLogin(challenge.email, locale);
+    const { challengeRemoved } = await recordIncorrectOtpAttempt(
+      challengeId,
+      OTP_MAX_ATTEMPTS,
+    );
+    if (challengeRemoved) await clearPendingSession();
     return { ok: false };
   }
 
@@ -394,7 +476,12 @@ export async function verifyAdminOtp(
 
   await prisma.adminOtpChallenge.delete({ where: { id: challengeId } }); // one-time.
   cookieStore.delete(ADMIN_PENDING_SESSION_COOKIE);
-  await notifyLoginSuccess(await loginSecurityContext(locale, challenge.email)); // `rendered`.
+  try {
+    await recordLoginSuccess(challenge.email); // consecutive failures + lock reset.
+  } catch {
+    return { ok: false };
+  }
+  await notifyLoginSuccess(await loginSecurityContext(locale, challenge.email));
 
   const rememberMaxAgeSeconds = Math.floor(REMEMBER_ME_MAX_MS / 1000);
   const sessionMaxAge = rememberMe
@@ -440,4 +527,16 @@ export async function verifyAdminOtp(
   }
 
   redirect(adminRoot(locale)); // no test value + no rendered secret.
+}
+
+export async function verifyAdminOtp(
+  formData: FormData,
+  locale: string,
+): Promise<{ ok: false }> {
+  try {
+    return await verifyAdminOtpInner(formData, locale);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return { ok: false }; // no raw provider/DB error output.
+  }
 }
