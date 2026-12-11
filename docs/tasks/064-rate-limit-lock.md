@@ -33,6 +33,8 @@ limiting** mengikuti praktik §7.5; tidak mengubah aturan; tidak mengekspos.
 
 §13 5 failures→15 min lock; IP-based limit; reset.
 
+### Repo tests
+
 - **Policy test** `admin-login-rate-limit-policy.test.ts`: **9 pass**;
   5th lock; 15m; 3rd notification; reset; expired + active lock;
   IP boundary + fixed window; key normalization.
@@ -47,18 +49,42 @@ limiting** mengikuti praktik §7.5; tidak mengubah aturan; tidak mengekspos.
 - **Review fixes**: infrastructure rejection + `redirect` rethrow;
   per-OTP `FOR UPDATE` atomicity; per-email OTP request serialization;
   final OTP insert + cleanup. Reviewer reported no Critical; Important
-  findings 1-3 implemented. Actual PostgreSQL concurrency not run.
+  findings 1-3 implemented.
 - **Temporary rendered server-action test**: **6 pass**;
   `requestAdminLogin`, `verifyAdminOtp`, Remember Me, 3rd/5th,
   active lock + IP + reset + `notifyLoginSuccess`; scratch removed.
-- `bun run verify`, `npm run verify` **pass**: lint + format + typecheck +
-  test + Prisma validate + generate + build + `✓ verify complete`.
-- `migrate diff` **only additive `AdminLoginState` + `AdminLoginIpRateLimit` +
-  unique index**; SQL match Prisma generated; no drop + no reset + no force +
-  no `migrate reset`, `db push`, `migrate reset --force`, `db push --force-reset`,
-  `db push --accept-data-loss`, `migrate deploy`.
-- `migrate status`: **migration pending** `20261210010000_admin_login_rate_limit`;
-  no production change.
-- **Isolated PostgreSQL execution not run**; no Docker/PostgreSQL +
-  no DB leftover; actual Resend not live + no test value + no printed secret.
+- **Temporary rendered output test**: **18 expects pass**;
+  `loginSuccess`, `loginFailed`, `accountLock`, id+en, rendered fields +
+  `lockedUntil`, no logout; **mocked transport**; scratch removed.
+
+### Full verification
+
+- `bun run verify`, `npm run verify` **pass** in original + test checkout:
+  lint + format + typecheck + test + Prisma + build + `✓ verify complete`.
+- **Actual isolated PostgreSQL checkout** `portfolio-rendered-test`,
+  project kosong + bukan production + RLS:
+  - `migrate deploy`: **all 6 migration applied**, incl.
+    `20261210010000_admin_login_rate_limit`.
+  - `migrate diff`: **`-- This is an empty migration.`**
+  - `migrate status`: **`Database schema is up to date!`**
+  - **Concurrent per-OTP incorrect:** **1 removed + 4 not removed**;
+    challenge absent.
+  - **Concurrent OTP requests per email:** **3 created + 2 rejected**;
+    total3; max3 per10m.
+  - **Concurrent per-IP:** **5 allowed + 5 rejected**; attempts10;
+    max5 per15m.
+  - **Concurrent per-account:** ordered `[1,2,3,4,5]`; one failed-login
+    at **3** + one account lock at **5**; `lockedUntil` +15m; no extension;
+    expired lock + active lock + reset after login success + expired→1.
+  - `DATABASE_URL`, `DIRECT_URL` `SELECT 1` pass.
+  - generated test data `rendered-*` cleanup + scratch removal + no test
+    leftover.
+- **Original checkout `migrate diff`:** only additive `AdminLoginState` +
+  `AdminLoginIpRateLimit` + unique index; **original `migrate status`
+  pending** `20261210010000_admin_login_rate_limit`; **not applied
+  production**; no production change + no test value + no printed secret.
+- **No** `migrate reset`, `db push`, `migrate reset --force`,
+  `db push --force-reset`, `db push --accept-data-loss`, `migrate dev`,
+  force + data-loss; `migrate deploy` **test checkout only + persetujuan**.
+- **Actual Resend not live.**
 - Additive migration `20261210010000_admin_login_rate_limit`.

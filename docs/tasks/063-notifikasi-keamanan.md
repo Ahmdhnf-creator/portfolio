@@ -41,7 +41,14 @@ Tidak mengubah spesifikasi; tidak menambah notifikasi lain.
 
 - Login failed sends on `consecutiveFailures=3`; account lock on `5`;
   locked for **15 minutes**; count resets after login success.
-- `migrate diff` only additive Task064 tables; `migrate status` reports
-  `20261210010000_admin_login_rate_limit` pending; no production change.
-- **Actual Resend not live** + **isolated PostgreSQL not run**; no test value +
-  no test leftover + no printed secret.
+- `migrate diff`: original checkout only additive Task064 tables; **test
+  checkout `migrate diff` `-- This is an empty migration.`** after
+  `migrate deploy`; no production change.
+- `migrate status`: original checkout `20261210010000_admin_login_rate_limit`
+  pending; **test checkout `Database schema is up to date!`**.
+- **Actual isolated PostgreSQL migration + concurrency test passed** in test
+  checkout; production not applied.
+- **Rendered output passed** id+en + login success + failed + locked + no logout
+  with mocked transport.
+- **Actual Resend not live** + no test value + no test leftover + no printed
+  secret.
