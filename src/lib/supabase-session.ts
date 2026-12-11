@@ -34,8 +34,11 @@ export type SupabaseSessionTokens = {
   expiresIn: number;
 };
 
+export type RevokeSupabaseSessionScope = "local" | "others";
+
 export async function revokeSupabaseSession(
   accessToken: string,
+  scope: RevokeSupabaseSessionScope = "local",
 ): Promise<boolean> {
   const trimmedToken = accessToken.trim();
   const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/$/, "") ?? "";
@@ -43,11 +46,14 @@ export async function revokeSupabaseSession(
   if (trimmedToken === "" || supabaseUrl === "" || anonKey === "") return false;
 
   try {
-    const response = await fetch(`${supabaseUrl}/auth/v1/logout?scope=local`, {
-      method: "POST",
-      headers: { apikey: anonKey, Authorization: `Bearer ${trimmedToken}` },
-      cache: "no-store",
-    });
+    const response = await fetch(
+      `${supabaseUrl}/auth/v1/logout?scope=${scope}`,
+      {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: `Bearer ${trimmedToken}` },
+        cache: "no-store",
+      },
+    );
     return response.ok; // no raw provider error + no token output.
   } catch {
     return false;

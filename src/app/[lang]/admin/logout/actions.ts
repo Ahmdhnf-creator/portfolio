@@ -8,6 +8,11 @@ import {
   getAuthenticatedAdminUid,
   requireAdmin,
 } from "@/lib/admin-authorization";
+import { sessionIdFromAccessToken } from "@/lib/admin-session";
+import {
+  deactivateDeviceLogin,
+  deactivateOtherDeviceLogin,
+} from "@/lib/device-tracking";
 import {
   ADMIN_SESSION_COOKIE,
   revokeSupabaseSession,
@@ -31,16 +36,73 @@ export async function logoutAdmin(locale: string): Promise<void> {
   const sessionToken = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
 
   if (sessionToken) {
+    let adminId: string | null = null;
     try {
-      await requireAdmin(getAuthenticatedAdminUid);
+      adminId = await requireAdmin(getAuthenticatedAdminUid);
     } catch {
       /* still clear local session */
     }
     await revokeSupabaseSession(sessionToken).catch(() => false);
+    if (adminId) {
+      await deactivateDeviceLogin(
+        adminId,
+        sessionIdFromAccessToken(sessionToken),
+      ).catch(() => undefined); /* still clear local session + revoke remote */
+    }
   }
 
   for (const name of LOGOUT_SESSION_COOKIES) cookieStore.delete(name);
 
   const safeLocale = hasLocale(locale) ? locale : defaultLocale;
   redirect(`/${safeLocale}/admin/login`); // no logout email.
+}
+
+export async function logoutAdminDevice(
+  sessionId: string,
+): Promise<{ ok: boolean }> {
+  const targetSessionId = typeof sessionId === "string" ? sessionId.trim() : "";
+  if (targetSessionId === "") return { ok: false };
+
+  let adminId: string;
+  try {
+    adminId = await requireAdmin(getAuthenticatedAdminUid); // server check.
+  } catch {
+    return { ok: false }; // no raw provider/DB error output.
+  }
+
+  try {
+    return { ok: await deactivateDeviceLogin(adminId, targetSessionId) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function logoutAdminOtherSessions(): Promise<{ ok: boolean }> {
+  const sessionToken = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
+  if (!sessionToken) return { ok: false };
+
+  const currentSessionId = sessionIdFromAccessToken(sessionToken);
+  if (!currentSessionId) return { ok: false };
+
+  let adminId: string;
+  try {
+    adminId = await requireAdmin(getAuthenticatedAdminUid); // server check.
+  } catch {
+    return { ok: false }; // no raw provider/DB error output.
+  }
+
+  let revoked = false;
+  try {
+    revoked = await revokeSupabaseSession(sessionToken, "others");
+  } catch {
+    revoked = false;
+  }
+  if (!revoked) return { ok: false };
+
+  try {
+    await deactivateOtherDeviceLogin(adminId, currentSessionId);
+  } catch {
+    return { ok: false }; // remote revoked; local device sync failed.
+  }
+  return { ok: true };
 }

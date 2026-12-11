@@ -6,6 +6,13 @@ let rejectAdminLookup = false;
 let rejectOtpLookup = false;
 let redirectError: unknown = null;
 let findUniqueImplementation: (() => Promise<unknown>) | null = null;
+let otpChallengeFindUniqueImplementation: (() => Promise<unknown>) | null =
+  null;
+let pendingSessionCookie: string | undefined;
+let recordedDeviceInput: unknown = null;
+let deactivatedAllDeviceInput: unknown = null;
+let accountLockOnFailure = false;
+let requestHeaders = new Headers();
 
 const cookieStore = {
   get(name: string) {
@@ -13,7 +20,12 @@ const cookieStore = {
     if (name === "sb-admin-remember-me-until" && rememberMe) {
       return { value: String(Date.now() + 60_000) };
     }
-    if (name === "sb-admin-session" && rememberMe) return { value: "access" };
+    if (name === "sb-admin-session" && rememberMe) {
+      return { value: inMemoryJwt({ session_id: "remember-session-id" }) };
+    }
+    if (name === "sb-admin-pending-session" && pendingSessionCookie) {
+      return { value: pendingSessionCookie };
+    }
     return undefined;
   },
   set() {},
@@ -22,7 +34,7 @@ const cookieStore = {
 
 mock.module("server-only", () => ({}));
 mock.module("next/headers", () => ({
-  headers: async () => new Headers(),
+  headers: async () => requestHeaders,
   cookies: async () => cookieStore,
 }));
 mock.module("next/navigation", () => ({
@@ -33,7 +45,16 @@ mock.module("next/navigation", () => ({
 }));
 mock.module("@/lib/admin-authorization", () => ({
   getAuthenticatedAdminUid: async () => "auth-id",
-  requireAdmin: async () => ({}),
+  requireAdmin: async () => "admin-db-id",
+}));
+mock.module("@/lib/device-tracking", () => ({
+  deactivateAllDeviceSessions: async (adminId: string) => {
+    deactivatedAllDeviceInput = { adminId };
+  },
+  isSessionRevoked: async () => false,
+  recordDeviceLogin: async (input: unknown) => {
+    recordedDeviceInput = input;
+  },
 }));
 mock.module("@/lib/supabase-session", () => ({
   ADMIN_SESSION_COOKIE: "sb-admin-session",
@@ -43,9 +64,9 @@ mock.module("@/lib/admin-login-rate-limit", () => ({
   checkAndRecordIpRateLimit: async () => true,
   isAccountLocked: async () => false,
   recordFailedLoginAttempt: async () => ({
-    consecutiveFailures: 1,
+    consecutiveFailures: accountLockOnFailure ? 5 : 1,
     sendLoginFailed: false,
-    sendAccountLock: false,
+    sendAccountLock: accountLockOnFailure,
   }),
   recordLoginSuccess: async () => {},
 }));
@@ -64,20 +85,34 @@ mock.module("@/lib/db", () => ({
       findUnique: async () => {
         if (findUniqueImplementation) return findUniqueImplementation();
         if (rejectAdminLookup) throw new Error("database unavailable");
-        return rememberMe ? { email: "admin@example.invalid" } : null;
+        return rememberMe
+          ? { id: "admin-db-id", email: "admin@example.invalid" }
+          : null;
       },
     },
     adminOtpChallenge: {
       count: async () => 0,
       findUnique: async () => {
         if (rejectOtpLookup) throw new Error("database unavailable");
+        if (otpChallengeFindUniqueImplementation) {
+          return otpChallengeFindUniqueImplementation();
+        }
         return null;
       },
+      delete: async () => null,
     },
   },
 }));
 
 const { requestAdminLogin, verifyAdminOtp } = await import("./actions");
+
+function inMemoryJwt(payload: Record<string, unknown>): string {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256" })).toString(
+    "base64url",
+  );
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${header}.${body}.not-a-real-signature`;
+}
 
 function reset() {
   rememberMe = false;
@@ -85,6 +120,12 @@ function reset() {
   rejectOtpLookup = false;
   redirectError = null;
   findUniqueImplementation = null;
+  otpChallengeFindUniqueImplementation = null;
+  pendingSessionCookie = undefined;
+  recordedDeviceInput = null;
+  deactivatedAllDeviceInput = null;
+  accountLockOnFailure = false;
+  requestHeaders = new Headers();
 }
 
 function loginForm() {
@@ -132,6 +173,30 @@ test("requestAdminLogin rethrows Next.js redirect", async () => {
   }
 });
 
+test("fifth consecutive failed login lock deactivates all admin sessions", async () => {
+  reset();
+  accountLockOnFailure = true;
+  findUniqueImplementation = async () => ({
+    id: "admin-db-id",
+    email: "admin@example.invalid",
+  });
+  const originalSupabaseUrl = process.env.SUPABASE_URL;
+  const originalSupabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+  process.env.SUPABASE_URL = "";
+  process.env.SUPABASE_ANON_KEY = "";
+  try {
+    expect(await requestAdminLogin(loginForm(), "id")).toEqual({ ok: false });
+  } finally {
+    if (originalSupabaseUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalSupabaseUrl;
+    if (originalSupabaseAnonKey === undefined)
+      delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = originalSupabaseAnonKey;
+  }
+
+  expect(deactivatedAllDeviceInput).toEqual({ adminId: "admin-db-id" });
+});
+
 test("verifyAdminOtp returns ok false when infrastructure rejects", async () => {
   reset();
   rejectOtpLookup = true;
@@ -140,4 +205,97 @@ test("verifyAdminOtp returns ok false when infrastructure rejects", async () => 
   data.set("otp", "000000");
 
   expect(await verifyAdminOtp(data, "id")).toEqual({ ok: false });
+});
+
+test("verifyAdminOtp records verified session device without client token leak", async () => {
+  reset();
+  const { createHmac } = await import("node:crypto");
+  const challengeId = "challenge";
+  const otp = "000000";
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  const codeHash = createHmac("sha256", secret)
+    .update(`${challengeId}.${otp}`)
+    .digest("hex");
+  otpChallengeFindUniqueImplementation = async () => ({
+    id: challengeId,
+    email: "admin@example.invalid",
+    authUid: "auth-id",
+    codeHash,
+    expiresAt: new Date(Date.now() + 60_000),
+    attempts: 0,
+    createdAt: new Date(),
+  });
+  const header = Buffer.from(JSON.stringify({ alg: "HS256" })).toString(
+    "base64url",
+  );
+  const body = Buffer.from(
+    JSON.stringify({ session_id: "session-id" }),
+  ).toString("base64url");
+  pendingSessionCookie = JSON.stringify({
+    accessToken: `${header}.${body}.not-a-real-signature`,
+    expiresIn: 3600,
+  });
+  requestHeaders.set(
+    "user-agent",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36",
+  );
+  requestHeaders.set("x-forwarded-for", "192.0.2.1, 192.0.2.2");
+  requestHeaders.set("x-vercel-ip-city", "Jakarta");
+  requestHeaders.set("x-vercel-ip-country-region", "JK");
+  requestHeaders.set("x-vercel-ip-country", "ID");
+  const error = Object.assign(new Error("redirect"), {
+    digest: "NEXT_REDIRECT;push;/id/admin;307;",
+  });
+  redirectError = error;
+  const data = new FormData();
+  data.set("challengeId", challengeId);
+  data.set("otp", otp);
+
+  try {
+    await verifyAdminOtp(data, "id");
+    throw new Error("expected redirect");
+  } catch (caught) {
+    expect(caught).toBe(error);
+  }
+
+  expect(recordedDeviceInput).toEqual({
+    adminId: "admin-db-id",
+    sessionId: "session-id",
+    userAgent:
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36",
+    ip: "192.0.2.1",
+    location: "Jakarta, JK, ID",
+  });
+  expect(JSON.stringify(recordedDeviceInput)).not.toContain(
+    "not-a-real-signature",
+  );
+  expect(JSON.stringify(recordedDeviceInput)).not.toContain("accessToken");
+  expect(JSON.stringify(recordedDeviceInput)).not.toContain("refreshToken");
+});
+
+test("requestAdminLogin remember-me updates current verified device session", async () => {
+  reset();
+  rememberMe = true;
+  const error = Object.assign(new Error("redirect"), {
+    digest: "NEXT_REDIRECT;push;/id/admin;307;",
+  });
+  redirectError = error;
+  requestHeaders.set("user-agent", "Mozilla/5.0 Macintosh Firefox/120.0");
+  requestHeaders.set("x-real-ip", "192.0.2.3");
+  requestHeaders.set("x-location", "Jakarta, ID");
+
+  try {
+    await requestAdminLogin(loginForm(), "id");
+    throw new Error("expected redirect");
+  } catch (caught) {
+    expect(caught).toBe(error);
+  }
+
+  expect(recordedDeviceInput).toEqual({
+    adminId: "admin-db-id",
+    sessionId: "remember-session-id",
+    userAgent: "Mozilla/5.0 Macintosh Firefox/120.0",
+    ip: "192.0.2.3",
+    location: "Jakarta, ID",
+  });
 });
