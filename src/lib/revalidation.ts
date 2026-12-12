@@ -24,4 +24,5 @@ export function revalidateProjects(): void {
   revalidateTag(PUBLIC_PROJECT_CACHE_TAG, { expire: 0 });
   revalidatePath("/[lang]", "page");
   revalidatePath("/[lang]/works", "page");
+  revalidatePath("/[lang]/admin", "page");
 }

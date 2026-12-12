@@ -142,6 +142,20 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "adminDashboard": {
+    "title": "Dashboard",
+    "totalProjects": "Total Projects",
+    "published": "Published",
+    "draft": "Draft",
+    "archived": "Archived",
+    "recentProjects": "Recent Projects",
+    "noRecentProjects": "No recent projects.",
+    "statuses": {
+      "Published": "Published",
+      "Draft": "Draft",
+      "Archived": "Archived"
+    }
+  },
   "adminLogin": {
     "title": "Admin login",
     "email": "Email",

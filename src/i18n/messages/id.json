@@ -142,6 +142,20 @@
     "light": "Terang",
     "dark": "Gelap"
   },
+  "adminDashboard": {
+    "title": "Dashboard",
+    "totalProjects": "Total Proyek",
+    "published": "Dipublikasikan",
+    "draft": "Draf",
+    "archived": "Diarsipkan",
+    "recentProjects": "Project Terbaru",
+    "noRecentProjects": "Belum ada project.",
+    "statuses": {
+      "Published": "Dipublikasikan",
+      "Draft": "Draf",
+      "Archived": "Diarsipkan"
+    }
+  },
   "adminLogin": {
     "title": "Login Admin",
     "email": "Email",
