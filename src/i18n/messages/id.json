@@ -189,6 +189,24 @@
     "failure": "Aksi gagal. Coba lagi.",
     "dismiss": "Tutup"
   },
+  "adminProjects": {
+    "title": "Proyek",
+    "name": "Nama",
+    "status": "Status",
+    "category": "Kategori",
+    "subCategory": "Subkategori",
+    "description": "Deskripsi",
+    "createdAt": "Dibuat",
+    "updatedAt": "Diperbarui",
+    "featured": "Featured",
+    "notFeatured": "Bukan Featured",
+    "noProjects": "Belum ada project.",
+    "statuses": {
+      "Draft": "Draf",
+      "Published": "Dipublikasikan",
+      "Archived": "Diarsipkan"
+    }
+  },
   "adminProfile": {
     "title": "Pengaturan Profil",
     "name": "Nama admin",

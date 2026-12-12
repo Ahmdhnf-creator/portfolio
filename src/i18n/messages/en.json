@@ -189,6 +189,24 @@
     "failure": "Action failed. Please try again.",
     "dismiss": "Dismiss"
   },
+  "adminProjects": {
+    "title": "Projects",
+    "name": "Name",
+    "status": "Status",
+    "category": "Category",
+    "subCategory": "Subcategory",
+    "description": "Description",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at",
+    "featured": "Featured",
+    "notFeatured": "Not Featured",
+    "noProjects": "No projects found.",
+    "statuses": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Archived": "Archived"
+    }
+  },
   "adminProfile": {
     "title": "Profile Settings",
     "name": "Admin name",

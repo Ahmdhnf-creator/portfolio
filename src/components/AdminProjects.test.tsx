@@ -1,0 +1,211 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { renderToStaticMarkup } from "react-dom/server";
+
+import en from "@/i18n/messages/en.json";
+import id from "@/i18n/messages/id.json";
+
+import { AdminProjects } from "./AdminProjects";
+
+const sampleProjects = [
+  {
+    id: "draft-id",
+    title: "Draft title",
+    categoryId: "category-id",
+    subCategoryId: null,
+    thumbnail: "[...]",
+    description: "Draft description",
+    status: "Draft" as const,
+    featured: false,
+    createdAt: new Date("2026-12-12T00:00:00.000Z"),
+    updatedAt: new Date("2026-12-12T01:00:00.000Z"),
+    category: { id: "category-id", name: "Category name" },
+    subCategory: null,
+  },
+  {
+    id: "published-id",
+    title: "Published title",
+    categoryId: "category-id",
+    subCategoryId: "sub-category-id",
+    thumbnail: "",
+    description: "Published description",
+    status: "Published" as const,
+    featured: true,
+    createdAt: new Date("2026-12-11T00:00:00.000Z"),
+    updatedAt: new Date("2026-12-11T01:00:00.000Z"),
+    category: { id: "category-id", name: "Category name" },
+    subCategory: {
+      id: "sub-category-id",
+      name: "SubCategory name",
+      categoryId: "category-id",
+    },
+  },
+  {
+    id: "archived-id",
+    title: "Archived title",
+    categoryId: "category-id",
+    subCategoryId: "sub-category-id",
+    thumbnail: null,
+    description: "Archived description",
+    status: "Archived" as const,
+    featured: false,
+    createdAt: new Date("2026-12-10T00:00:00.000Z"),
+    updatedAt: new Date("2026-12-10T01:00:00.000Z"),
+    category: { id: "category-id", name: "Category name" },
+    subCategory: {
+      id: "sub-category-id",
+      name: "SubCategory name",
+      categoryId: "category-id",
+    },
+  },
+].map((project) => ({ ...project, thumbnail: project.thumbnail ?? "" }));
+
+test("rendered project list + detail + all statuses + core fields + `aria` + keyboard + responsive + i18n + no search + placeholder hidden", () => {
+  for (const [locale, messages] of [
+    ["id", id],
+    ["en", en],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale={locale}
+        labels={messages.adminProjects}
+        projects={sampleProjects}
+      />,
+    );
+
+    assert.match(html, /aria-labelledby="admin-projects-title"/);
+    assert.match(html, /id="admin-projects-title"/);
+    assert.match(html, /<summary/);
+    assert.match(html, /<details/);
+    assert.match(html, /<dl/);
+    assert.match(html, /<dt/);
+    assert.match(html, /<dd/);
+    assert.match(html, /Draft title/);
+    assert.match(html, /Published title/);
+    assert.match(html, /Archived title/);
+    assert.match(html, /Draft description/);
+    assert.match(html, /Published description/);
+    assert.match(html, /Archived description/);
+    assert.match(html, /Category name/);
+    assert.match(html, /SubCategory name/);
+    assert.match(html, new RegExp(messages.adminProjects.title));
+    assert.match(html, new RegExp(messages.adminProjects.name));
+    assert.match(html, new RegExp(messages.adminProjects.status));
+    assert.match(html, new RegExp(messages.adminProjects.category));
+    assert.match(html, new RegExp(messages.adminProjects.subCategory));
+    assert.match(html, new RegExp(messages.adminProjects.description));
+    assert.match(html, new RegExp(messages.adminProjects.createdAt));
+    assert.match(html, new RegExp(messages.adminProjects.updatedAt));
+    assert.match(html, new RegExp(messages.adminProjects.featured));
+    assert.match(html, new RegExp(messages.adminProjects.statuses.Draft));
+    assert.match(html, new RegExp(messages.adminProjects.statuses.Published));
+    assert.match(html, new RegExp(messages.adminProjects.statuses.Archived));
+    assert.match(html, /w-full/);
+    assert.match(html, /sm:flex-row/);
+    assert.match(html, /lg:grid-cols-2/);
+    assert.match(html, /focus-visible/);
+    assert.doesNotMatch(
+      html,
+      /name="search"|name="q"|name="query"|name="name-search"/i,
+    );
+    assert.doesNotMatch(html, /search project|cari nama|cari project/i);
+    assert.doesNotMatch(
+      html,
+      /\[\.\.\.\]|rendered|test value|\[Portfolio Title\]/i,
+    );
+    assert.doesNotMatch(html, /src="\[\.\.\.\]"|src=""/);
+  }
+});
+
+test('rendered project name hides `[...]`, `""`, blank, `null`, unavailable output', () => {
+  for (const title of ["[...]", "", "   ", null]) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale="en"
+        labels={en.adminProjects}
+        projects={[
+          {
+            ...sampleProjects[0],
+            title: title as string,
+          },
+        ]}
+      />,
+    );
+
+    assert.doesNotMatch(html, /\[\.\.\.\]/);
+    assert.doesNotMatch(html, /<dd[^>]*>\s*<\/dd>/);
+    assert.doesNotMatch(html, /<span[^>]*min-w-0[^>]*>\s*<\/span>/);
+  }
+});
+
+test("rendered project list hides unavailable category output", () => {
+  const html = renderToStaticMarkup(
+    <AdminProjects
+      locale="en"
+      labels={en.adminProjects}
+      projects={[
+        {
+          ...sampleProjects[0],
+          category: null as never,
+        },
+      ]}
+    />,
+  );
+
+  assert.doesNotMatch(html, /\[\.\.\.\]|Category name/i);
+});
+
+test('rendered project list hides `[...]`, `""`, blank, `null`, invalid + unavailable timestamps', () => {
+  for (const timestamp of ["[...]", "", "   ", null, new Date("invalid")]) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale="en"
+        labels={en.adminProjects}
+        projects={[
+          {
+            ...sampleProjects[0],
+            createdAt: timestamp as Date,
+            updatedAt: timestamp as Date,
+          },
+        ]}
+      />,
+    );
+
+    assert.doesNotMatch(html, /\[\.\.\.\]/);
+    assert.doesNotMatch(html, /<time[^>]*>\s*<\/time>/);
+    assert.doesNotMatch(html, /<dd[^>]*>\s*<\/dd>/);
+  }
+});
+
+test('rendered project list hides `[...]`, `""`, blank, `null`, unavailable Featured output', () => {
+  for (const featured of ["[...]", "", "   ", null]) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale="en"
+        labels={en.adminProjects}
+        projects={[
+          {
+            ...sampleProjects[0],
+            featured: featured as unknown as boolean,
+          },
+        ]}
+      />,
+    );
+
+    assert.doesNotMatch(html, /\[\.\.\.\]/);
+    assert.doesNotMatch(html, /<dd[^>]*>\s*(Featured|Not Featured)\s*<\/dd>/i);
+    assert.doesNotMatch(html, /<dd[^>]*>\s*<\/dd>/);
+  }
+});
+
+test("rendered project list accurate empty + optional hidden + no invented + no test value", () => {
+  const html = renderToStaticMarkup(
+    <AdminProjects locale="en" labels={en.adminProjects} projects={[]} />,
+  );
+  assert.match(html, new RegExp(en.adminProjects.noProjects));
+  assert.doesNotMatch(
+    html,
+    /Draft title|Published title|Archived title|\[\.\.\.\]/i,
+  );
+});

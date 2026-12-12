@@ -3,7 +3,7 @@ import "server-only";
 import type { Prisma, Project, ProjectStatus } from "@/generated/prisma/client";
 import { cacheTag } from "next/cache";
 
-import { requireAdmin } from "../admin-authorization";
+import { getAuthenticatedAdminUid, requireAdmin } from "../admin-authorization";
 import { prisma } from "../db";
 import { setProjectFeatured, MAX_FEATURED } from "../project-featured";
 import {
@@ -48,6 +48,9 @@ export type ProjectUpdate = {
 // `""` invalid. Return `category` + `subCategory` for card + modal +
 // display kategori; one `thumbnail`, no extra image.
 export type PublishedProject = Prisma.ProjectGetPayload<{
+  include: { category: true; subCategory: true };
+}>;
+export type AdminProject = Prisma.ProjectGetPayload<{
   include: { category: true; subCategory: true };
 }>;
 export type PublishedProjectFilters = {
@@ -98,6 +101,14 @@ export async function listProjects(): Promise<ProjectRecord[]> {
   return prisma.project.findMany({
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
   });
+}
+
+export async function listAdminProjects(): Promise<AdminProject[]> {
+  await requireAdmin(getAuthenticatedAdminUid); // server check; all statuses.
+  return prisma.project.findMany({
+    include: { category: true, subCategory: true },
+    orderBy: [{ createdAt: "desc" }],
+  }); // no name search + no status filter.
 }
 
 function optionalFilterId(value: unknown, field: string): string | undefined {
