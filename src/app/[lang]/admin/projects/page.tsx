@@ -7,6 +7,7 @@ import { getAdminLanguage } from "@/lib/admin-language";
 import { listAdminProjects } from "@/lib/repositories/project-repository";
 
 import { deleteProjectAction } from "./[id]/delete/actions";
+import { setProjectStatusAction } from "./[id]/status/actions";
 
 type PageParams = { params: Promise<{ lang: string }> };
 
@@ -28,6 +29,7 @@ export default async function AdminProjectsPage({ params }: PageParams) {
       deleteLabels={dictionary.adminDeleteProject}
       feedback={dictionary.adminFeedback}
       deleteAction={deleteProjectAction}
+      statusAction={setProjectStatusAction}
     />
   );
 }

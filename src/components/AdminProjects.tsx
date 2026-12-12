@@ -8,12 +8,15 @@ import {
   AdminDeleteProject,
   type AdminDeleteProjectLabels,
 } from "@/components/AdminDeleteProject";
+import { AdminProjectStatus } from "@/components/AdminProjectStatus";
 import { buttonClasses } from "@/components/ui";
+import type { ProjectCreateStatus } from "@/lib/create-project-validation";
 
 export type AdminProjectsLabels = {
   title: string;
   create: string;
   edit: string;
+  changeStatus: string;
   name: string;
   status: string;
   category: string;
@@ -65,6 +68,7 @@ export function AdminProjects({
   deleteLabels,
   feedback,
   deleteAction,
+  statusAction,
 }: {
   locale: Locale;
   labels: AdminProjectsLabels;
@@ -72,6 +76,10 @@ export function AdminProjects({
   deleteLabels?: AdminDeleteProjectLabels;
   feedback?: Pick<AdminFeedbackMessages, "success" | "failure">;
   deleteAction?: (projectId: string) => Promise<{ ok: boolean }>;
+  statusAction?: (
+    projectId: string,
+    status: ProjectCreateStatus,
+  ) => Promise<{ ok: boolean }>;
 }) {
   const createLabel = renderedValue(labels.create);
   return (
@@ -121,6 +129,14 @@ export function AdminProjects({
               ? `/${locale}/admin/projects/${project.id}/edit`
               : null;
             const renderedProjectId = renderedValue(project.id);
+            const changeStatusLabel = renderedValue(labels.changeStatus);
+            const canChangeStatus = Boolean(
+              renderedProjectId &&
+              statusAction &&
+              feedback &&
+              changeStatusLabel &&
+              statusLabel,
+            );
             const canDelete = Boolean(
               renderedProjectId &&
               deleteLabels &&
@@ -237,8 +253,23 @@ export function AdminProjects({
                       </div>
                     ) : null}
                   </dl>
-                  {(editLabel && editHref) || canDelete ? (
+                  {(editLabel && editHref) || canDelete || canChangeStatus ? (
                     <div className="mt-4 flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
+                      {canChangeStatus &&
+                      statusAction &&
+                      feedback &&
+                      changeStatusLabel ? (
+                        <AdminProjectStatus
+                          projectId={project.id}
+                          status={project.status}
+                          labels={{
+                            changeStatus: changeStatusLabel,
+                            statuses: labels.statuses,
+                          }}
+                          feedback={feedback}
+                          action={statusAction}
+                        />
+                      ) : null}
                       {editLabel && editHref ? (
                         <Link
                           href={editHref}

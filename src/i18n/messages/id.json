@@ -236,6 +236,7 @@
     "title": "Proyek",
     "create": "Buat Project",
     "edit": "Edit Project",
+    "changeStatus": "Ubah status",
     "name": "Nama",
     "status": "Status",
     "category": "Kategori",

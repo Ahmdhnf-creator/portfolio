@@ -236,6 +236,7 @@
     "title": "Projects",
     "create": "Create Project",
     "edit": "Edit Project",
+    "changeStatus": "Change status",
     "name": "Name",
     "status": "Status",
     "category": "Category",

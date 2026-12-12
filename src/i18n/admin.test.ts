@@ -83,6 +83,7 @@ test("admin + shared rendered keys are complete id + en", () => {
     "adminProjects.title",
     "adminProjects.create",
     "adminProjects.edit",
+    "adminProjects.changeStatus",
     "adminProjects.name",
     "adminProjects.status",
     "adminProjects.category",
