@@ -9,7 +9,7 @@ import { buttonClasses } from "@/components/ui";
 import { type Locale, defaultLocale } from "@/i18n/config";
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
-import { CV_HREF } from "@/lib/cv";
+import { CV_HREF, hasCvFile } from "@/lib/cv";
 
 // Navbar Floating Capsule (PRD §4.1): sticky + mobile + CV + language
 // switch. Komponen self-contained seperti LanguageSwitch — cukup `locale`;
@@ -103,16 +103,17 @@ export function Navbar({ locale }: NavbarProps) {
     });
   }
 
-  const cvButton = (onNavigate: () => void, className = "") => (
-    <a
-      href={CV_HREF}
-      download
-      onClick={onNavigate}
-      className={buttonClasses("primary", "sm", className)}
-    >
-      {dictionary.nav.downloadCv}
-    </a>
-  );
+  const cvButton = (onNavigate: () => void, className = "") =>
+    hasCvFile() ? (
+      <a
+        href={CV_HREF}
+        download
+        onClick={onNavigate}
+        className={buttonClasses("primary", "sm", className)}
+      >
+        {dictionary.nav.downloadCv}
+      </a>
+    ) : null; // placeholder `[...]` = tidak ada link rusak (task 096).
 
   const noop = () => {};
   const close = () => setOpenPathname(null);

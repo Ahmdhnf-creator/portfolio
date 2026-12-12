@@ -6,7 +6,7 @@ import { buttonClasses } from "@/components/ui";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/i18n/metadata";
-import { CV_HREF } from "@/lib/cv";
+import { CV_HREF, hasCvFile } from "@/lib/cv";
 
 type PageParams = { params: Promise<{ lang: string }> };
 
@@ -42,13 +42,15 @@ export default async function ContactPage({ params }: PageParams) {
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <a
-            href={CV_HREF}
-            download
-            className={buttonClasses("primary", "md", "w-full sm:w-auto")}
-          >
-            {dictionary.nav.downloadCv}
-          </a>
+          {hasCvFile() ? (
+            <a
+              href={CV_HREF}
+              download
+              className={buttonClasses("primary", "md", "w-full sm:w-auto")}
+            >
+              {dictionary.nav.downloadCv}
+            </a>
+          ) : null}
           <SocialLinks
             label={dictionary.footer.socialLabel}
             labels={{

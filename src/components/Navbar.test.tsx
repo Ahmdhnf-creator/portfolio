@@ -28,6 +28,9 @@ test("responsive navbar: desktop inline md:flex hidden mobile, hamburger md:hidd
   assert.match(html, /href="#main-content"/);
   assert.match(html, /sr-only[^"]*focus:not-sr-only/);
   assert.ok(html.includes("Skip to content"));
+  // 096: CV pending `[...]` — no broken download link rendered.
+  assert.doesNotMatch(html, /href="\[\.\.\.\]"/);
+  assert.doesNotMatch(html, /Download CV/);
 });
 
 test("responsive navbar id locale renders id prefix links", () => {
