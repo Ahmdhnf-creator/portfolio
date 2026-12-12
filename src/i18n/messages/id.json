@@ -365,5 +365,10 @@
     "message": "Halaman yang Anda cari tidak ada atau sudah dipindahkan.",
     "backHome": "Kembali ke Beranda",
     "viewWorks": "Lihat Karya"
+  },
+  "errorPage": {
+    "title": "Terjadi kesalahan",
+    "message": "Terjadi kesalahan tak terduga. Silakan coba lagi.",
+    "retry": "Coba lagi"
   }
 }

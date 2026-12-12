@@ -365,5 +365,10 @@
     "message": "The page you're looking for doesn't exist or has been moved.",
     "backHome": "Back to Home",
     "viewWorks": "View Works"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
   }
 }
