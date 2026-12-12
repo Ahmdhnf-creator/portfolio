@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { ToastProvider } from "@/components/ui";
+
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
 
@@ -14,11 +16,13 @@ test("rendered profile email id + en + verification + current + new + `aria` + r
     ["en", en],
   ] as const) {
     const html = renderToStaticMarkup(
-      <AdminProfileEmail
-        email="admin@example.invalid"
-        labels={messages.adminProfile}
-        action={async () => ({ ok: true })}
-      />,
+      <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+        <AdminProfileEmail
+          email="admin@example.invalid"
+          labels={messages.adminProfile}
+          action={async () => ({ ok: true })}
+        />
+      </ToastProvider>,
     );
 
     assert.match(html, /aria-labelledby="admin-profile-email-title"/);

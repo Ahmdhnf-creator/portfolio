@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { ToastProvider } from "@/components/ui";
+
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
 
@@ -10,32 +12,33 @@ import { AdminProfilePhoto } from "./AdminProfilePhoto";
 
 const labels = en.adminProfile;
 
+function renderedPhoto(
+  photo: string | null,
+  messages: typeof en | typeof id = en,
+): string {
+  return renderToStaticMarkup(
+    <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+      <AdminProfilePhoto
+        photo={photo}
+        labels={messages.adminProfile}
+        action={async () => {}}
+        feedback={messages.adminFeedback}
+      />
+    </ToastProvider>,
+  );
+}
+
 test("rendered profile photo id + en + optional photo + keyboard + `aria` + responsive + no placeholder", () => {
   for (const [, messages] of [
     ["id", id],
     ["en", en],
   ] as const) {
-    const withPhoto = renderToStaticMarkup(
-      <AdminProfilePhoto
-        photo="https://example.invalid/photo.jpg"
-        labels={messages.adminProfile}
-        action={async () => {}}
-      />,
+    const withPhoto = renderedPhoto(
+      "https://example.invalid/photo.jpg",
+      messages,
     );
-    const withoutPhoto = renderToStaticMarkup(
-      <AdminProfilePhoto
-        photo={null}
-        labels={messages.adminProfile}
-        action={async () => {}}
-      />,
-    );
-    const pendingPhoto = renderToStaticMarkup(
-      <AdminProfilePhoto
-        photo="[...]"
-        labels={messages.adminProfile}
-        action={async () => {}}
-      />,
-    );
+    const withoutPhoto = renderedPhoto(null, messages);
+    const pendingPhoto = renderedPhoto("[...]", messages);
 
     assert.match(withPhoto, /<img/);
     assert.match(withPhoto, /src="https:\/\/example\.invalid\/photo\.jpg"/);
@@ -58,13 +61,7 @@ test("rendered profile photo id + en + optional photo + keyboard + `aria` + resp
 
 test("rendered profile photo hides blank + placeholder + invalid + empty URL", () => {
   for (const photo of ["", " ", null, "[...]", "not-a-url"]) {
-    const html = renderToStaticMarkup(
-      <AdminProfilePhoto
-        photo={photo}
-        labels={labels}
-        action={async () => {}}
-      />,
-    );
+    const html = renderedPhoto(photo, { ...en, adminProfile: labels });
     assert.doesNotMatch(html, /<img/);
     assert.doesNotMatch(html, /src="\[\.\.\.\]"|src=""/);
   }

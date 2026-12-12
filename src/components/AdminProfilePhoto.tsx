@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 
+import {
+  runAdminMutation,
+  type AdminFeedbackMessages,
+} from "@/components/AdminFeedback";
+import { useToast } from "@/components/ui";
+
 export type AdminProfilePhotoLabels = {
   photo: string;
   photoAlt: string;
@@ -27,12 +33,15 @@ export function AdminProfilePhoto({
   photo,
   labels,
   action,
+  feedback,
 }: {
   photo: string | null;
   labels: AdminProfilePhotoLabels;
   action: (formData: FormData) => void | Promise<void>;
+  feedback: Pick<AdminFeedbackMessages, "success" | "failure">;
 }) {
   const src = photoSrc(photo);
+  const show = useToast().show;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const visibleSrc = src !== null && failedSrc !== src ? src : null;
 
@@ -56,7 +65,14 @@ export function AdminProfilePhoto({
         />
       ) : null}
       <form
-        action={action}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const formData = new FormData(form);
+          if (await runAdminMutation(() => action(formData), show, feedback)) {
+            form.reset();
+          }
+        }}
         className="flex w-full flex-col gap-3 sm:flex-row sm:items-end"
       >
         <div className="flex w-full flex-1 flex-col gap-1.5">

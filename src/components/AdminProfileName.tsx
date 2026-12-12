@@ -1,3 +1,11 @@
+"use client";
+
+import {
+  runAdminMutation,
+  type AdminFeedbackMessages,
+} from "@/components/AdminFeedback";
+import { useToast } from "@/components/ui";
+
 export type AdminProfileNameLabels = {
   title: string;
   name: string;
@@ -8,11 +16,15 @@ export function AdminProfileName({
   name,
   labels,
   action,
+  feedback,
 }: {
   name: string;
   labels: AdminProfileNameLabels;
   action: (formData: FormData) => void | Promise<void>;
+  feedback: Pick<AdminFeedbackMessages, "success" | "failure">;
 }) {
+  const show = useToast().show;
+
   return (
     <section
       aria-labelledby="admin-profile-title"
@@ -25,7 +37,11 @@ export function AdminProfileName({
         {labels.title}
       </h1>
       <form
-        action={action}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          await runAdminMutation(() => action(formData), show, feedback);
+        }}
         className="flex w-full max-w-2xl flex-col gap-4 sm:flex-row sm:items-end"
       >
         <div className="flex w-full flex-1 flex-col gap-1.5">

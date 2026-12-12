@@ -73,6 +73,7 @@ async function SiteShell({
         labels={dictionary.adminSidebar}
         logoutLabels={dictionary.adminLogout}
         themeLabels={dictionary.adminTheme}
+        feedbackLabels={dictionary.adminFeedback}
       >
         {children}
       </AdminLayout>

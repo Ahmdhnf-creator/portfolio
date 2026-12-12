@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import { ADMIN_FEEDBACK_DURATION_MS } from "@/components/AdminFeedback";
+import { useToast } from "@/components/ui";
+
 export type AdminChangePasswordLabels = {
   title: string;
   currentPassword: string;
@@ -30,6 +33,7 @@ export function AdminChangePassword({
   const [feedback, setFeedback] = useState<"idle" | "sent" | "invalid">("idle");
   const [errorLabel, setErrorLabel] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const show = useToast().show;
 
   return (
     <section
@@ -56,21 +60,36 @@ export function AdminChangePassword({
             if (result.ok) {
               setFeedback("sent");
               form.reset();
+              show({
+                message: labels.passwordUpdated,
+                tone: "success",
+                durationMs: ADMIN_FEEDBACK_DURATION_MS,
+              });
             } else {
-              setFeedback("invalid");
-              setErrorLabel(
+              const message =
                 result.reason === "currentPassword"
                   ? labels.currentPasswordIncorrect
                   : result.reason === "mismatch"
                     ? labels.passwordMismatch
                     : result.reason === "required"
                       ? labels.passwordRequired
-                      : labels.passwordInvalid,
-              );
+                      : labels.passwordInvalid;
+              setFeedback("invalid");
+              setErrorLabel(message);
+              show({
+                message,
+                tone: "error",
+                durationMs: ADMIN_FEEDBACK_DURATION_MS,
+              });
             }
           } catch {
             setFeedback("invalid");
             setErrorLabel(labels.passwordInvalid); // no raw error output.
+            show({
+              message: labels.passwordInvalid,
+              tone: "error",
+              durationMs: ADMIN_FEEDBACK_DURATION_MS,
+            });
           } finally {
             setBusy(false);
           }

@@ -35,6 +35,7 @@ function renderAdminLayout(
       labels={messages.adminSidebar}
       logoutLabels={messages.adminLogout}
       themeLabels={messages.adminTheme}
+      feedbackLabels={messages.adminFeedback}
     >
       <div>Content</div>
     </AdminLayout>,

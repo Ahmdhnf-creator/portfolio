@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 import { logoutAdmin } from "@/app/[lang]/admin/logout/actions";
-import { ConfirmDialog } from "@/components/ui";
+import {
+  ADMIN_FEEDBACK_DURATION_MS,
+  type AdminFeedbackMessages,
+} from "@/components/AdminFeedback";
+import { ConfirmDialog, useToast } from "@/components/ui";
 
 export type AdminLogoutLabels = {
   logout: string;
@@ -15,12 +20,15 @@ export type AdminLogoutLabels = {
 export function AdminLogout({
   locale,
   labels,
+  feedback,
 }: {
   locale: string;
   labels: AdminLogoutLabels;
+  feedback: Pick<AdminFeedbackMessages, "success" | "failure">;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const show = useToast().show;
 
   return (
     <>
@@ -46,6 +54,25 @@ export function AdminLogout({
           setBusy(true);
           try {
             await logoutAdmin(locale);
+            show({
+              message: feedback.success,
+              tone: "success",
+              durationMs: ADMIN_FEEDBACK_DURATION_MS,
+            });
+          } catch (error) {
+            if (isRedirectError(error)) {
+              show({
+                message: feedback.success,
+                tone: "success",
+                durationMs: ADMIN_FEEDBACK_DURATION_MS,
+              });
+              throw error; // Next.js navigation; no raw error output.
+            }
+            show({
+              message: feedback.failure,
+              tone: "error",
+              durationMs: ADMIN_FEEDBACK_DURATION_MS,
+            }); // no raw provider/DB error output.
           } finally {
             setBusy(false);
           }

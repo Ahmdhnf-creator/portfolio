@@ -184,6 +184,11 @@
     "noDevices": "Belum ada perangkat.",
     "failed": "Perangkat tidak dapat di-logout. Coba lagi."
   },
+  "adminFeedback": {
+    "success": "Aksi berhasil.",
+    "failure": "Aksi gagal. Coba lagi.",
+    "dismiss": "Tutup"
+  },
   "adminProfile": {
     "title": "Pengaturan Profil",
     "name": "Nama admin",

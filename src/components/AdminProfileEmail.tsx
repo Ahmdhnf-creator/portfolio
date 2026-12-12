@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import { ADMIN_FEEDBACK_DURATION_MS } from "@/components/AdminFeedback";
+import { useToast } from "@/components/ui";
+
 export type AdminProfileEmailLabels = {
   email: string;
   currentEmail: string;
@@ -25,6 +28,7 @@ export function AdminProfileEmail({
 }) {
   const [feedback, setFeedback] = useState<"idle" | "sent" | "invalid">("idle");
   const [busy, setBusy] = useState(false);
+  const show = useToast().show;
 
   return (
     <section
@@ -49,15 +53,32 @@ export function AdminProfileEmail({
           setFeedback("idle");
           try {
             const result = await action(new FormData(event.currentTarget));
-            setFeedback(
-              !result.ok
-                ? "invalid"
-                : result.verificationSent === false
-                  ? "idle"
-                  : "sent",
-            );
+            const nextFeedback = !result.ok
+              ? "invalid"
+              : result.verificationSent === false
+                ? "idle"
+                : "sent";
+            setFeedback(nextFeedback);
+            if (nextFeedback === "sent") {
+              show({
+                message: labels.emailVerificationSent,
+                tone: "success",
+                durationMs: ADMIN_FEEDBACK_DURATION_MS,
+              });
+            } else if (nextFeedback === "invalid") {
+              show({
+                message: labels.emailInvalid,
+                tone: "error",
+                durationMs: ADMIN_FEEDBACK_DURATION_MS,
+              });
+            }
           } catch {
             setFeedback("invalid"); // no raw provider error output.
+            show({
+              message: labels.emailInvalid,
+              tone: "error",
+              durationMs: ADMIN_FEEDBACK_DURATION_MS,
+            });
           } finally {
             setBusy(false);
           }

@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { ToastProvider } from "@/components/ui";
+
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
 
@@ -14,10 +16,12 @@ test("rendered change password id + en + current required + new + confirm + `ari
     ["en", en],
   ] as const) {
     const html = renderToStaticMarkup(
-      <AdminChangePassword
-        labels={messages.adminPassword}
-        action={async () => ({ ok: true })}
-      />,
+      <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+        <AdminChangePassword
+          labels={messages.adminPassword}
+          action={async () => ({ ok: true })}
+        />
+      </ToastProvider>,
     );
 
     assert.match(html, /aria-labelledby="admin-change-password-title"/);

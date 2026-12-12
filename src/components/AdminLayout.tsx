@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { setAdminLanguage } from "@/app/[lang]/admin/language-actions";
+import type { AdminFeedbackMessages } from "@/components/AdminFeedback";
 import { AdminLogout, type AdminLogoutLabels } from "@/components/AdminLogout";
 import {
   AdminThemeToggle,
   type AdminThemeToggleLabels,
 } from "@/components/AdminThemeToggle";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ToastProvider } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { AdminTheme } from "@/lib/admin-theme";
 
@@ -27,6 +29,7 @@ export function AdminLayout({
   labels,
   logoutLabels,
   themeLabels,
+  feedbackLabels,
   children,
 }: {
   locale: Locale;
@@ -34,6 +37,7 @@ export function AdminLayout({
   labels: AdminSidebarLabels;
   logoutLabels: AdminLogoutLabels;
   themeLabels: AdminThemeToggleLabels;
+  feedbackLabels: AdminFeedbackMessages;
   children: ReactNode;
 }) {
   const adminRoot = `/${locale}/admin`;
@@ -44,50 +48,60 @@ export function AdminLayout({
     <div
       className={`${theme === "dark" ? "dark " : ""}min-h-screen bg-surface text-ink dark:bg-zinc-950 dark:text-zinc-100 md:grid md:grid-cols-[15rem_minmax(0,1fr)]`}
     >
-      <aside className="flex min-h-48 flex-col border-b border-zinc-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:min-h-0 md:border-b-0 md:border-r md:p-6 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mb-4 flex flex-col gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
-          <AdminThemeToggle theme={theme} labels={themeLabels} />
-          <div className="flex justify-center">
-            <LanguageSwitch locale={locale} onSelect={setAdminLanguage} />
+      <ToastProvider closeLabel={feedbackLabels.dismiss}>
+        <aside className="flex min-h-48 flex-col border-b border-zinc-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:min-h-0 md:border-b-0 md:border-r md:p-6 dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="mb-4 flex flex-col gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+            <AdminThemeToggle
+              theme={theme}
+              labels={themeLabels}
+              feedback={feedbackLabels}
+            />
+            <div className="flex justify-center">
+              <LanguageSwitch locale={locale} onSelect={setAdminLanguage} />
+            </div>
           </div>
-        </div>
-        <nav aria-label={labels.menu} className="flex flex-1 flex-col">
-          <ul className="flex flex-1 list-none flex-col gap-1">
-            <li>
-              <Link href={adminRoot} className={linkClasses}>
-                {labels.dashboard}
-              </Link>
-            </li>
-            <li>
-              <Link href={`${adminRoot}/projects`} className={linkClasses}>
-                {labels.projects}
-              </Link>
-            </li>
-            <li>
-              <Link href={`${adminRoot}/categories`} className={linkClasses}>
-                {labels.categories}
-              </Link>
-            </li>
-            <li>
-              <Link href={`${adminRoot}/archive`} className={linkClasses}>
-                {labels.archive}
-              </Link>
-            </li>
-            <li>
-              <Link href={`/${locale}`} className={linkClasses}>
-                {labels.viewPortfolio}
-              </Link>
-            </li>
-            <li className="mt-auto border-t border-zinc-200 pt-4">
-              <AdminLogout
-                locale={locale}
-                labels={{ ...logoutLabels, logout: labels.logout }}
-              />
-            </li>
-          </ul>
-        </nav>
-      </aside>
-      <main className="min-w-0 p-4 md:p-8">{children}</main>
+          <nav aria-label={labels.menu} className="flex flex-1 flex-col">
+            <ul className="flex flex-1 list-none flex-col gap-1">
+              <li>
+                <Link href={adminRoot} className={linkClasses}>
+                  {labels.dashboard}
+                </Link>
+              </li>
+              <li>
+                <Link href={`${adminRoot}/projects`} className={linkClasses}>
+                  {labels.projects}
+                </Link>
+              </li>
+              <li>
+                <Link href={`${adminRoot}/categories`} className={linkClasses}>
+                  {labels.categories}
+                </Link>
+              </li>
+              <li>
+                <Link href={`${adminRoot}/archive`} className={linkClasses}>
+                  {labels.archive}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}`} className={linkClasses}>
+                  {labels.viewPortfolio}
+                </Link>
+              </li>
+              <li className="mt-auto border-t border-zinc-200 pt-4">
+                <AdminLogout
+                  locale={locale}
+                  labels={{ ...logoutLabels, logout: labels.logout }}
+                  feedback={{
+                    success: feedbackLabels.success,
+                    failure: feedbackLabels.failure,
+                  }}
+                />
+              </li>
+            </ul>
+          </nav>
+        </aside>
+        <main className="min-w-0 p-4 md:p-8">{children}</main>
+      </ToastProvider>
     </div>
   );
 }

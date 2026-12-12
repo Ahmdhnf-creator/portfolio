@@ -40,6 +40,7 @@ export default async function ForgotPasswordPage({ params }: PageParams) {
         labels={labels}
         lang={lang}
         loginHref={`/${lang}/admin/login`}
+        feedback={dictionary.adminFeedback}
       />
     </section>
   );

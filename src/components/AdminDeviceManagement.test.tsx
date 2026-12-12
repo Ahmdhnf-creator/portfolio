@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
+import { ToastProvider } from "@/components/ui";
+
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
 
@@ -14,7 +16,7 @@ import { AdminDeviceManagement } from "./AdminDeviceManagement";
 function renderWithRouter(children: ReactNode): string {
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={{ refresh() {} } as never}>
-      {children}
+      <ToastProvider closeLabel="Dismiss">{children}</ToastProvider>
     </AppRouterContext.Provider>,
   );
 }
@@ -69,6 +71,7 @@ test("rendered device list id + en + fields + current + logout one + logout all 
         labels={messages.adminDevices}
         devices={sampleDevices}
         logoutOtherAction={async () => {}}
+        feedback={messages.adminFeedback}
       />,
     );
 
@@ -114,6 +117,7 @@ test("rendered device list accurate empty + optional + placeholder + unavailable
       labels={en.adminDevices}
       devices={[]}
       logoutOtherAction={async () => {}}
+      feedback={en.adminFeedback}
     />,
   );
   assert.match(empty, new RegExp(en.adminDevices.noDevices));

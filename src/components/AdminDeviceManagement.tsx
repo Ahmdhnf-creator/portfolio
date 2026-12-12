@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import {
+  runAdminMutation,
+  type AdminFeedbackMessages,
+} from "@/components/AdminFeedback";
+import { useToast } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 
 export type AdminDeviceManagementLabels = {
@@ -53,13 +58,16 @@ export function AdminDeviceManagement({
   labels,
   devices,
   logoutOtherAction,
+  feedback,
 }: {
   locale: Locale;
   labels: AdminDeviceManagementLabels;
   devices: AdminDeviceView[];
   logoutOtherAction: () => Promise<unknown>;
+  feedback: Pick<AdminFeedbackMessages, "success" | "failure">;
 }) {
   const router = useRouter();
+  const show = useToast().show;
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const hasOtherSessions = devices.some((device) => !device.isCurrent);
@@ -69,18 +77,9 @@ export function AdminDeviceManagement({
     setBusy(key);
     setFailed(false);
     try {
-      const result = await action();
-      if (
-        result &&
-        typeof result === "object" &&
-        "ok" in result &&
-        result.ok === false
-      ) {
-        throw new Error("not ok"); // no raw output.
-      }
-      router.refresh();
-    } catch {
-      setFailed(true); // rendered safe message only.
+      const ok = await runAdminMutation(action, show, feedback);
+      setFailed(!ok); // rendered safe message only.
+      if (ok) router.refresh();
     } finally {
       setBusy(null);
     }

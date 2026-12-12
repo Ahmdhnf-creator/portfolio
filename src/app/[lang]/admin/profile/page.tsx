@@ -78,6 +78,7 @@ export default async function AdminProfilePage({ params }: PageParams) {
         name={admin.name}
         labels={dictionary.adminProfile}
         action={updateAdminName}
+        feedback={dictionary.adminFeedback}
       />
       <AdminProfileEmail
         email={admin.email}
@@ -88,6 +89,7 @@ export default async function AdminProfilePage({ params }: PageParams) {
         photo={admin.photo}
         labels={dictionary.adminProfile}
         action={uploadAdminPhoto}
+        feedback={dictionary.adminFeedback}
       />
       <AdminChangePassword
         labels={dictionary.adminPassword}
@@ -98,6 +100,7 @@ export default async function AdminProfilePage({ params }: PageParams) {
         labels={dictionary.adminDevices}
         devices={renderedDevices}
         logoutOtherAction={logoutAdminOtherSessions}
+        feedback={dictionary.adminFeedback}
       />
     </div>
   );

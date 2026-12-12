@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { ToastProvider } from "@/components/ui";
+
 // @ts-expect-error Bun test runtime; Bun test type declarations are not installed.
 import { mock } from "bun:test";
 
@@ -24,14 +26,19 @@ const labels = {
   light: "Light",
   dark: "Dark",
 };
+const feedback = { success: "Success", failure: "Failure" };
+
+function renderedThemeToggle(theme: "light" | "dark"): string {
+  return renderToStaticMarkup(
+    <ToastProvider closeLabel="Dismiss">
+      <AdminThemeToggle theme={theme} labels={labels} feedback={feedback} />
+    </ToastProvider>,
+  );
+}
 
 test("admin theme toggle renders light + dark + saved state + keyboard + aria + responsive", () => {
-  const light = renderToStaticMarkup(
-    <AdminThemeToggle theme="light" labels={labels} />,
-  );
-  const dark = renderToStaticMarkup(
-    <AdminThemeToggle theme="dark" labels={labels} />,
-  );
+  const light = renderedThemeToggle("light");
+  const dark = renderedThemeToggle("dark");
 
   assert.match(light, /type="button"/);
   assert.match(light, /aria-pressed="false"/);

@@ -184,6 +184,11 @@
     "noDevices": "No devices found.",
     "failed": "Device could not be logged out. Please try again."
   },
+  "adminFeedback": {
+    "success": "Action completed successfully.",
+    "failure": "Action failed. Please try again.",
+    "dismiss": "Dismiss"
+  },
   "adminProfile": {
     "title": "Profile Settings",
     "name": "Admin name",
