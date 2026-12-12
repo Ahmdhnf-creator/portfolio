@@ -6,6 +6,8 @@ import { getDictionary } from "@/i18n/dictionary";
 import { getAdminLanguage } from "@/lib/admin-language";
 import { listAdminProjects } from "@/lib/repositories/project-repository";
 
+import { deleteProjectAction } from "./[id]/delete/actions";
+
 type PageParams = { params: Promise<{ lang: string }> };
 
 export default async function AdminProjectsPage({ params }: PageParams) {
@@ -23,6 +25,9 @@ export default async function AdminProjectsPage({ params }: PageParams) {
       locale={renderLocale}
       labels={dictionary.adminProjects}
       projects={projects}
+      deleteLabels={dictionary.adminDeleteProject}
+      feedback={dictionary.adminFeedback}
+      deleteAction={deleteProjectAction}
     />
   );
 }

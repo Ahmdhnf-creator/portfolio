@@ -18,7 +18,8 @@ mock.module("@/lib/admin-authorization", () => ({
   },
 }));
 
-const { uploadThumbnail } = await import("./upload-thumbnail");
+const { uploadThumbnail, deleteStoredThumbnail } =
+  await import("./upload-thumbnail");
 
 const originalSupabaseUrl = process.env.SUPABASE_URL;
 const originalServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -132,6 +133,82 @@ test('uploadThumbnail rejects `[...]`, `""`, blank, `null`, unavailable + malfor
       await rejects(imageFile());
       process.env.SUPABASE_URL = "http://localhost";
     }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("deleteStoredThumbnail deletes only own public project object + DELETE + headers + no secret in URL", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    requestUrl = String(url);
+    requestInit = init;
+    if (providerThrows) throw new Error("provider detail");
+    return new Response(null, { status: providerRejects ? 500 : 200 });
+  };
+
+  try {
+    const url =
+      "http://localhost/storage/v1/object/public/admin-photos/projects/admin-db-id/abc.png";
+    expect(await deleteStoredThumbnail(url)).toBe(true);
+    expect(requestUrl).toBe(
+      "http://localhost/storage/v1/object/admin-photos/projects/admin-db-id/abc.png",
+    );
+    expect(requestUrl).not.toContain("server-key");
+    expect(requestInit?.method).toBe("DELETE");
+    expect(requestInit?.cache).toBe("no-store");
+    const headers = requestInit?.headers as Record<string, string>;
+    expect(headers.apikey).toBe("server-key");
+    expect(headers.Authorization).toBe("Bearer server-key");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('deleteStoredThumbnail skips `[...]`, `""`, blank, `null`, unavailable + external + non-project + provider/env failure without throwing', async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = async () => {
+    fetchCalls++;
+    if (providerThrows) throw new Error("provider detail");
+    return new Response(null, { status: providerRejects ? 500 : 200 });
+  };
+
+  try {
+    for (const value of [
+      "[...]",
+      "",
+      "   ",
+      null,
+      undefined,
+      "unavailable",
+      "null",
+      "not-a-url",
+      "https://example.com/storage/v1/object/public/admin-photos/projects/admin-db-id/abc.png",
+      "http://localhost/storage/v1/object/public/other-bucket/projects/admin-db-id/abc.png",
+      "http://localhost/storage/v1/object/public/admin-photos/admin-db-id/photo.jpg",
+      "http://localhost/storage/v1/object/public/admin-photos/",
+    ]) {
+      fetchCalls = 0;
+      expect(await deleteStoredThumbnail(value as string)).toBe(false);
+      expect(fetchCalls).toBe(0);
+    }
+
+    const valid =
+      "http://localhost/storage/v1/object/public/admin-photos/projects/admin-db-id/abc.png";
+    providerRejects = true;
+    expect(await deleteStoredThumbnail(valid)).toBe(false);
+    providerRejects = false;
+
+    providerThrows = true;
+    expect(await deleteStoredThumbnail(valid)).toBe(false);
+    providerThrows = false;
+
+    process.env.SUPABASE_URL = "[...]";
+    fetchCalls = 0;
+    expect(await deleteStoredThumbnail(valid)).toBe(false);
+    expect(fetchCalls).toBe(0);
+    process.env.SUPABASE_URL = "http://localhost";
   } finally {
     globalThis.fetch = originalFetch;
   }

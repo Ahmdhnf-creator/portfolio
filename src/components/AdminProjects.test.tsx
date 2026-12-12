@@ -254,6 +254,45 @@ test("rendered Projects Edit action id + en + keyboard + responsive + no hardcod
   }
 });
 
+test("rendered Projects Delete action + exact dialog id + en + keyboard + responsive", async () => {
+  const { AppRouterContext } =
+    await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const { ToastProvider } = await import("@/components/ui");
+
+  for (const [locale, messages] of [
+    ["id", id],
+    ["en", en],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <AppRouterContext.Provider value={{ refresh() {} } as never}>
+        <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+          <AdminProjects
+            locale={locale}
+            labels={messages.adminProjects}
+            projects={sampleProjects.slice(0, 1)}
+            deleteLabels={messages.adminDeleteProject}
+            feedback={messages.adminFeedback}
+            deleteAction={async () => ({ ok: true })}
+          />
+        </ToastProvider>
+      </AppRouterContext.Provider>,
+    );
+    assert.ok(html.includes(messages.adminDeleteProject.action));
+    assert.ok(html.includes(messages.adminDeleteProject.title));
+    assert.ok(html.includes(messages.adminDeleteProject.message));
+    assert.ok(html.includes(messages.adminDeleteProject.cancel));
+    assert.ok(html.includes(messages.adminDeleteProject.confirm));
+    assert.match(html, /<dialog/);
+    assert.match(html, /focus-visible/);
+    assert.match(html, /w-full/);
+    assert.match(html, /sm:w-auto/);
+    assert.doesNotMatch(
+      html,
+      /\[\.\.\.\]|test value|test leftover|printed secret/i,
+    );
+  }
+});
+
 test('rendered project status hides `[...]`, `""`, blank, `null`, unavailable, invalid output (no empty wrappers)', () => {
   for (const status of ["[...]", "", "   ", null, "unavailable", "Deleted"]) {
     const html = renderToStaticMarkup(

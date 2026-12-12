@@ -3,6 +3,11 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 
 import type { AdminProject } from "@/lib/repositories/project-repository";
+import type { AdminFeedbackMessages } from "@/components/AdminFeedback";
+import {
+  AdminDeleteProject,
+  type AdminDeleteProjectLabels,
+} from "@/components/AdminDeleteProject";
 import { buttonClasses } from "@/components/ui";
 
 export type AdminProjectsLabels = {
@@ -57,10 +62,16 @@ export function AdminProjects({
   locale,
   labels,
   projects,
+  deleteLabels,
+  feedback,
+  deleteAction,
 }: {
   locale: Locale;
   labels: AdminProjectsLabels;
   projects: AdminProject[];
+  deleteLabels?: AdminDeleteProjectLabels;
+  feedback?: Pick<AdminFeedbackMessages, "success" | "failure">;
+  deleteAction?: (projectId: string) => Promise<{ ok: boolean }>;
 }) {
   const createLabel = renderedValue(labels.create);
   return (
@@ -109,6 +120,18 @@ export function AdminProjects({
             const editHref = renderedValue(project.id)
               ? `/${locale}/admin/projects/${project.id}/edit`
               : null;
+            const renderedProjectId = renderedValue(project.id);
+            const canDelete = Boolean(
+              renderedProjectId &&
+              deleteLabels &&
+              feedback &&
+              deleteAction &&
+              renderedValue(deleteLabels.action) &&
+              renderedValue(deleteLabels.title) &&
+              renderedValue(deleteLabels.message) &&
+              renderedValue(deleteLabels.cancel) &&
+              renderedValue(deleteLabels.confirm),
+            );
             return (
               <li key={project.id} className="w-full">
                 <details className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-5">
@@ -214,18 +237,28 @@ export function AdminProjects({
                       </div>
                     ) : null}
                   </dl>
-                  {editLabel && editHref ? (
-                    <div className="mt-4 flex w-full sm:justify-end">
-                      <Link
-                        href={editHref}
-                        className={buttonClasses(
-                          "secondary",
-                          "md",
-                          "w-full sm:w-auto",
-                        )}
-                      >
-                        {editLabel}
-                      </Link>
+                  {(editLabel && editHref) || canDelete ? (
+                    <div className="mt-4 flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
+                      {editLabel && editHref ? (
+                        <Link
+                          href={editHref}
+                          className={buttonClasses(
+                            "secondary",
+                            "md",
+                            "w-full sm:w-auto",
+                          )}
+                        >
+                          {editLabel}
+                        </Link>
+                      ) : null}
+                      {canDelete && deleteLabels && feedback && deleteAction ? (
+                        <AdminDeleteProject
+                          projectId={project.id}
+                          labels={deleteLabels}
+                          feedback={feedback}
+                          action={deleteAction}
+                        />
+                      ) : null}
                     </div>
                   ) : null}
                 </details>

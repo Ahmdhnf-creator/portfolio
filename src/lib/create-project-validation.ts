@@ -34,6 +34,13 @@ function pendingOrUnavailable(value: string): boolean {
   );
 }
 
+export function validProjectId(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmedValue = value.trim();
+  if (trimmedValue === "" || pendingOrUnavailable(trimmedValue)) return null;
+  return trimmedValue;
+}
+
 function invalidRequiredText(formData: FormData, field: string): boolean {
   const value = text(formData, field);
   return value === "" || pendingOrUnavailable(value);

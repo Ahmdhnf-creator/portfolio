@@ -225,6 +225,13 @@
     "title": "Edit Project",
     "submit": "Save Project"
   },
+  "adminDeleteProject": {
+    "action": "Delete",
+    "title": "Delete Project?",
+    "message": "Are you sure you want to delete this project?",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
   "adminProjects": {
     "title": "Projects",
     "create": "Create Project",

@@ -65,3 +65,51 @@ export async function uploadThumbnail(file: File): Promise<UploadedThumbnail> {
     key,
   };
 }
+
+// Best-effort cleanup of a thumbnail uploaded by `uploadThumbnail`.
+// shortcut: DB row is deleted first; a failed storage delete only orphans
+// the object. Upgrade to a retryable cleanup job if orphans must never remain.
+export async function deleteStoredThumbnail(
+  url: string | null,
+): Promise<boolean> {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  const normalized = trimmed.toLowerCase();
+  if (
+    trimmed === "" ||
+    trimmed === "[...]" ||
+    normalized === "null" ||
+    normalized === "unavailable"
+  )
+    return false;
+
+  const supabaseUrl = readRequiredEnv("SUPABASE_URL").replace(/\/$/, "");
+  const serviceRoleKey = readRequiredEnv("SUPABASE_SERVICE_ROLE_KEY");
+  if (supabaseUrl === "" || serviceRoleKey === "") return false;
+
+  const publicPrefix = `${supabaseUrl}/storage/v1/object/public/${PROJECT_THUMBNAIL_BUCKET}/`;
+  if (!trimmed.startsWith(publicPrefix)) return false;
+  const key = trimmed.slice(publicPrefix.length);
+  if (key === "" || !key.startsWith("projects/")) return false;
+  const encodedKey = key
+    .split("/")
+    .map((segment) => encodeURIComponent(decodeURIComponent(segment)))
+    .join("/");
+
+  try {
+    const response = await fetch(
+      `${supabaseUrl}/storage/v1/object/${PROJECT_THUMBNAIL_BUCKET}/${encodedKey}`,
+      {
+        method: "DELETE",
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+        },
+        cache: "no-store",
+      },
+    );
+    return response.ok; // no raw provider error output.
+  } catch {
+    return false;
+  }
+}

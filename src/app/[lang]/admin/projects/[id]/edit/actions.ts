@@ -5,6 +5,7 @@ import {
   requireAdmin,
 } from "@/lib/admin-authorization";
 import {
+  validProjectId,
   validateCreateProjectFormData,
   type ProjectCreateStatus,
 } from "@/lib/create-project-validation";
@@ -17,20 +18,6 @@ import { uploadThumbnail } from "@/lib/upload-thumbnail";
 function trimmed(formData: FormData, field: string): string {
   const value = formData.get(field);
   return typeof value === "string" ? value.trim() : "";
-}
-
-function validProjectId(id: unknown): string | null {
-  if (typeof id !== "string") return null;
-  const trimmedId = id.trim();
-  const normalized = trimmedId.toLowerCase();
-  if (
-    trimmedId === "" ||
-    trimmedId === "[...]" ||
-    normalized === "null" ||
-    normalized === "unavailable"
-  )
-    return null;
-  return trimmedId;
 }
 
 export async function updateProjectAction(

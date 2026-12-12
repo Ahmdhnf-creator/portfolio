@@ -225,6 +225,13 @@
     "title": "Edit Project",
     "submit": "Simpan Project"
   },
+  "adminDeleteProject": {
+    "action": "Hapus",
+    "title": "Hapus Project?",
+    "message": "Apakah kamu yakin ingin menghapus project ini?",
+    "cancel": "Batal",
+    "confirm": "Hapus"
+  },
   "adminProjects": {
     "title": "Proyek",
     "create": "Buat Project",
