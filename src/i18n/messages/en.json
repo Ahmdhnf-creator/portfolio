@@ -168,6 +168,22 @@
     "passwordRequired": "All password fields are required.",
     "passwordInvalid": "Password could not be changed. Please try again."
   },
+  "adminDevices": {
+    "title": "Device Management",
+    "name": "Device name",
+    "browser": "Browser",
+    "os": "Operating system",
+    "ip": "IP",
+    "location": "Approximate location",
+    "lastLoginAt": "Last login",
+    "active": "Active",
+    "inactive": "Inactive",
+    "current": "Current device",
+    "logout": "Logout",
+    "logoutAllOther": "Logout from all other devices",
+    "noDevices": "No devices found.",
+    "failed": "Device could not be logged out. Please try again."
+  },
   "adminProfile": {
     "title": "Profile Settings",
     "name": "Admin name",

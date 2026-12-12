@@ -1,5 +1,10 @@
 import { notFound } from "next/navigation";
 
+import {
+  logoutAdmin,
+  logoutAdminDevice,
+  logoutAdminOtherSessions,
+} from "@/app/[lang]/admin/logout/actions";
 import { updateAdminName } from "@/app/[lang]/admin/profile/actions";
 import {
   requestAdminEmailChange,
@@ -8,6 +13,10 @@ import {
 import { changeAdminPassword } from "@/app/[lang]/admin/profile/password-actions";
 import { uploadAdminPhoto } from "@/app/[lang]/admin/profile/photo-actions";
 import { AdminChangePassword } from "@/components/AdminChangePassword";
+import {
+  AdminDeviceManagement,
+  type AdminDeviceView,
+} from "@/components/AdminDeviceManagement";
 import { AdminProfileEmail } from "@/components/AdminProfileEmail";
 import { AdminProfileName } from "@/components/AdminProfileName";
 import { AdminProfilePhoto } from "@/components/AdminProfilePhoto";
@@ -19,6 +28,7 @@ import {
   requireAdmin,
 } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/db";
+import { listAdminDeviceSessions } from "@/lib/repositories/admin-device-repository";
 
 type PageParams = { params: Promise<{ lang: string }> };
 
@@ -37,6 +47,23 @@ export default async function AdminProfilePage({ params }: PageParams) {
     }),
   ]);
   if (!admin) notFound();
+
+  const renderedDevices: AdminDeviceView[] = (
+    await listAdminDeviceSessions()
+  ).map((device) => ({
+    id: device.id,
+    name: device.name,
+    browser: device.browser,
+    os: device.os,
+    ip: device.ip,
+    location: device.location,
+    lastLoginAt: device.lastLoginAt,
+    isActive: device.isActive,
+    isCurrent: device.isCurrent,
+    logoutAction: device.isCurrent
+      ? logoutAdmin.bind(null, renderLocale)
+      : logoutAdminDevice.bind(null, device.sessionId), // server closure; no session id rendered.
+  }));
 
   async function submitAdminEmailChange(
     formData: FormData,
@@ -65,6 +92,12 @@ export default async function AdminProfilePage({ params }: PageParams) {
       <AdminChangePassword
         labels={dictionary.adminPassword}
         action={changeAdminPassword}
+      />
+      <AdminDeviceManagement
+        locale={renderLocale}
+        labels={dictionary.adminDevices}
+        devices={renderedDevices}
+        logoutOtherAction={logoutAdminOtherSessions}
       />
     </div>
   );

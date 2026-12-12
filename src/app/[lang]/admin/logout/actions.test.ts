@@ -12,6 +12,7 @@ let authorizationRejects = false;
 let deactivatedDeviceInput: unknown = null;
 let deactivatedOtherDeviceInput: unknown = null;
 let deactivateDeviceResult = true;
+let revalidatedPaths: unknown[] = [];
 
 class RedirectSignal extends Error {
   constructor(readonly destination: string) {
@@ -20,6 +21,11 @@ class RedirectSignal extends Error {
 }
 
 mock.module("server-only", () => ({}));
+mock.module("next/cache", () => ({
+  revalidatePath(...args: unknown[]) {
+    revalidatedPaths.push(args);
+  },
+}));
 mock.module("next/headers", () => ({
   cookies: async () => ({
     get(name: string) {
@@ -113,6 +119,7 @@ function reset() {
   deactivatedDeviceInput = null;
   deactivatedOtherDeviceInput = null;
   deactivateDeviceResult = true;
+  revalidatedPaths = [];
 }
 
 test("logout checks admin + revokes current session + clears cookies + no email + redirects", async () => {
@@ -163,6 +170,8 @@ test("logoutAdminDevice revokes only target session for current admin", async ()
     adminId: "admin-db-id",
     sessionId: "target-session-id",
   });
+  expect(revalidatedPaths).toContainEqual(["/[lang]/admin/profile", "page"]);
+  expect(revalidatedPaths).toContainEqual(["/[lang]/admin", "page"]);
   expect(revokedToken).toBe("");
   expect(revocationScope).toBe("local");
   expect(deletedCookies).toEqual([]);

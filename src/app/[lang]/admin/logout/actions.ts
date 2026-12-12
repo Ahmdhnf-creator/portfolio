@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -71,7 +72,12 @@ export async function logoutAdminDevice(
   }
 
   try {
-    return { ok: await deactivateDeviceLogin(adminId, targetSessionId) };
+    if (!(await deactivateDeviceLogin(adminId, targetSessionId))) {
+      return { ok: false };
+    }
+    revalidatePath("/[lang]/admin/profile", "page");
+    revalidatePath("/[lang]/admin", "page");
+    return { ok: true };
   } catch {
     return { ok: false };
   }
@@ -101,6 +107,8 @@ export async function logoutAdminOtherSessions(): Promise<{ ok: boolean }> {
 
   try {
     await deactivateOtherDeviceLogin(adminId, currentSessionId);
+    revalidatePath("/[lang]/admin/profile", "page");
+    revalidatePath("/[lang]/admin", "page");
   } catch {
     return { ok: false }; // remote revoked; local device sync failed.
   }

@@ -168,6 +168,22 @@
     "passwordRequired": "Semua field password wajib diisi.",
     "passwordInvalid": "Password tidak dapat diubah. Coba lagi."
   },
+  "adminDevices": {
+    "title": "Manajemen Perangkat",
+    "name": "Nama perangkat",
+    "browser": "Browser",
+    "os": "Sistem operasi",
+    "ip": "IP",
+    "location": "Perkiraan lokasi",
+    "lastLoginAt": "Login terakhir",
+    "active": "Aktif",
+    "inactive": "Tidak aktif",
+    "current": "Perangkat saat ini",
+    "logout": "Logout",
+    "logoutAllOther": "Logout dari semua perangkat lain",
+    "noDevices": "Belum ada perangkat.",
+    "failed": "Perangkat tidak dapat di-logout. Coba lagi."
+  },
   "adminProfile": {
     "title": "Pengaturan Profil",
     "name": "Nama admin",
