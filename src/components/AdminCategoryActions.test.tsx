@@ -16,6 +16,7 @@ import {
   AdminCategoryRename,
   AdminSubCategoryCreate,
   AdminSubCategoryDelete,
+  AdminSubCategoryMove,
   AdminSubCategoryRename,
 } from "./AdminCategoryActions";
 
@@ -136,5 +137,41 @@ test("rendered subcategory create+rename+delete dialog id + en + required + keyb
     assert.ok(deleteHtml.includes(labels.subCategoryDialog.cancel));
     assert.ok(deleteHtml.includes(labels.subCategoryDialog.confirm));
     assert.match(deleteHtml, /<dialog/);
+  }
+});
+
+test("rendered subcategory move select id + en + current selected + targets + keyboard + responsive", () => {
+  for (const messages of [en, id]) {
+    const html = wrapped(
+      <AdminSubCategoryMove
+        subCategoryId="sub-id"
+        currentCategoryId="category-id"
+        categories={[
+          { id: "category-id", name: "Category name" },
+          { id: "other-id", name: "Other Category" },
+        ]}
+        labels={messages.adminCategories}
+        feedback={messages.adminFeedback}
+        action={async () => ({ ok: true })}
+      />,
+      messages.adminFeedback.dismiss,
+    );
+    assert.match(html, /<select/);
+    assert.ok(
+      html.includes(`aria-label="${messages.adminCategories.moveSubCategory}"`),
+    );
+    assert.ok(html.includes("Category name"));
+    assert.ok(html.includes("Other Category"));
+    assert.match(
+      html,
+      /value="category-id"[^>]*selected|selected[^>]*value="category-id"/,
+    );
+    assert.match(html, /value="other-id"/);
+    assert.match(html, /focus-visible/);
+    assert.match(html, /w-full/);
+    assert.doesNotMatch(
+      html,
+      /\[\.\.\.\]|test value|test leftover|printed secret/i,
+    );
   }
 });

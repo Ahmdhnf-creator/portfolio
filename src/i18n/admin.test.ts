@@ -113,6 +113,7 @@ test("admin + shared rendered keys are complete id + en", () => {
     "adminCategories.errors.subCategoryNameRequired",
     "adminCategories.subCategoryName",
     "adminCategories.createSubCategory",
+    "adminCategories.moveSubCategory",
     "adminCategories.subCategoryDialog.title",
     "adminCategories.subCategoryDialog.message",
     "adminCategories.subCategoryDialog.cancel",

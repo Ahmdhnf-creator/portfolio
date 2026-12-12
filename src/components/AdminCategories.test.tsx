@@ -40,6 +40,7 @@ async function renderWithActions(
           createSubCategoryAction={async () => ({ ok: true })}
           updateSubCategoryAction={async () => ({ ok: true })}
           deleteSubCategoryAction={async () => ({ ok: true })}
+          moveSubCategoryAction={async () => ({ ok: true })}
         />
       </ToastProvider>
     </AppRouterContext.Provider>,
@@ -63,6 +64,10 @@ test("rendered categories list + detail + subcategory names + CRUD forms id + en
     assert.ok(html.includes(messages.adminCategories.delete));
     assert.ok(html.includes(messages.adminCategories.createSubCategory));
     assert.ok(html.includes(messages.adminCategories.subCategoryDialog.title));
+    assert.ok(
+      html.includes(`aria-label="${messages.adminCategories.moveSubCategory}"`),
+    );
+    assert.match(html, /value="other-id"/);
     assert.match(html, /<details/);
     assert.match(html, /<summary/);
     assert.match(html, /focus-visible/);

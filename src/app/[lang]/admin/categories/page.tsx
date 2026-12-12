@@ -11,6 +11,7 @@ import {
   createSubCategoryAction,
   deleteCategoryAction,
   deleteSubCategoryAction,
+  moveSubCategoryAction,
   updateCategoryAction,
   updateSubCategoryAction,
 } from "./actions";
@@ -38,6 +39,7 @@ export default async function AdminCategoriesPage({ params }: PageParams) {
       createSubCategoryAction={createSubCategoryAction}
       updateSubCategoryAction={updateSubCategoryAction}
       deleteSubCategoryAction={deleteSubCategoryAction}
+      moveSubCategoryAction={moveSubCategoryAction}
     />
   );
 }

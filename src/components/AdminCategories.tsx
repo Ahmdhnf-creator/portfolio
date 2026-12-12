@@ -5,6 +5,7 @@ import {
   AdminCategoryRename,
   AdminSubCategoryCreate,
   AdminSubCategoryDelete,
+  AdminSubCategoryMove,
   AdminSubCategoryRename,
   type AdminCategoryActionsLabels,
 } from "@/components/AdminCategoryActions";
@@ -45,6 +46,7 @@ export function AdminCategories({
   createSubCategoryAction,
   updateSubCategoryAction,
   deleteSubCategoryAction,
+  moveSubCategoryAction,
 }: {
   labels: AdminCategoriesLabels;
   categories: AdminCategoryItem[];
@@ -64,6 +66,10 @@ export function AdminCategories({
     formData: FormData,
   ) => Promise<{ ok: boolean }>;
   deleteSubCategoryAction?: (subCategoryId: string) => Promise<{ ok: boolean }>;
+  moveSubCategoryAction?: (
+    subCategoryId: string,
+    targetCategoryId: string,
+  ) => Promise<{ ok: boolean }>;
 }) {
   const renderedCategories = categories
     .map((category) => ({
@@ -142,6 +148,18 @@ export function AdminCategories({
                                 labels={labels}
                                 feedback={feedback}
                                 action={updateSubCategoryAction}
+                              />
+                            ) : null}
+                            {moveSubCategoryAction && feedback ? (
+                              <AdminSubCategoryMove
+                                subCategoryId={subCategory.id}
+                                currentCategoryId={category.id}
+                                categories={renderedCategories.map(
+                                  ({ id, name }) => ({ id, name }),
+                                )}
+                                labels={labels}
+                                feedback={feedback}
+                                action={moveSubCategoryAction}
                               />
                             ) : null}
                             {deleteSubCategoryAction && feedback ? (

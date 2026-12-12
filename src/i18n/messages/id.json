@@ -274,6 +274,7 @@
     },
     "subCategoryName": "Nama subkategori",
     "createSubCategory": "Tambah Subkategori",
+    "moveSubCategory": "Pindah subkategori",
     "subCategoryDialog": {
       "title": "Hapus Subkategori?",
       "message": "Apakah kamu yakin ingin menghapus subkategori ini?",

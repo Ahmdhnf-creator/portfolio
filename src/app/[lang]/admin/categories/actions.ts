@@ -13,6 +13,7 @@ import {
 import {
   createSubCategory,
   deleteSubCategory,
+  findSubCategory,
   updateSubCategory,
 } from "@/lib/repositories/subcategory-repository";
 
@@ -127,6 +128,34 @@ export async function deleteSubCategoryAction(
     if (!trimmedId) return { ok: false };
     // `Restrict` in repo/DB rejects while projects still use it.
     await deleteSubCategory(trimmedId, { getAuthenticatedAdminUid });
+    return { ok: true };
+  } catch {
+    return { ok: false }; // no raw provider/DB error output.
+  }
+}
+
+export async function moveSubCategoryAction(
+  subCategoryId: string,
+  targetCategoryId: string,
+): Promise<{ ok: boolean }> {
+  try {
+    await requireAdmin(getAuthenticatedAdminUid); // server check.
+    const trimmedId = validProjectId(subCategoryId);
+    const trimmedTargetId = validProjectId(targetCategoryId);
+    if (!trimmedId || !trimmedTargetId) return { ok: false };
+
+    const current = await findSubCategory(trimmedId);
+    if (!current) return { ok: false };
+    if (current.categoryId === trimmedTargetId) return { ok: true }; // no-op.
+
+    // Move only (`categoryId`); name preserved. Composite FK `ON UPDATE
+    // RESTRICT` rejects while projects still reference the old pair, so
+    // related projects stay consistent (move projects first, task 010).
+    await updateSubCategory(
+      trimmedId,
+      { categoryId: trimmedTargetId },
+      { getAuthenticatedAdminUid },
+    ); // repo revalidates public categories + projects (filter sync).
     return { ok: true };
   } catch {
     return { ok: false }; // no raw provider/DB error output.

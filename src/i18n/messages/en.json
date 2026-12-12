@@ -274,6 +274,7 @@
     },
     "subCategoryName": "Subcategory name",
     "createSubCategory": "Create Subcategory",
+    "moveSubCategory": "Move subcategory",
     "subCategoryDialog": {
       "title": "Delete Subcategory?",
       "message": "Are you sure you want to delete this subcategory?",

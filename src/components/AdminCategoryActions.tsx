@@ -13,6 +13,7 @@ import {
   ConfirmDialog,
   FormField,
   Input,
+  Select,
   useToast,
 } from "@/components/ui";
 
@@ -29,6 +30,7 @@ export type AdminCategoryActionsLabels = {
   };
   subCategoryName: string;
   createSubCategory: string;
+  moveSubCategory: string;
   subCategoryDialog: {
     title: string;
     message: string;
@@ -454,5 +456,66 @@ export function AdminSubCategoryDelete({
         }}
       />
     </>
+  );
+}
+
+export function AdminSubCategoryMove({
+  subCategoryId,
+  currentCategoryId,
+  categories,
+  labels,
+  feedback,
+  action,
+}: {
+  subCategoryId: string;
+  currentCategoryId: string;
+  categories: Array<{ id: string; name: string }>;
+  labels: AdminCategoryActionsLabels;
+  feedback: Feedback;
+  action: (
+    subCategoryId: string,
+    targetCategoryId: string,
+  ) => Promise<{ ok: boolean }>;
+}) {
+  const [currentCategory, setCurrentCategory] = useState(currentCategoryId);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const show = useToast().show;
+
+  return (
+    <Select
+      aria-label={labels.moveSubCategory}
+      value={currentCategory}
+      disabled={busy}
+      className="w-full sm:w-auto"
+      onChange={async (event) => {
+        const nextCategoryId = event.target.value;
+        if (busy || nextCategoryId === currentCategory || nextCategoryId === "")
+          return;
+        const previousCategoryId = currentCategory;
+        setCurrentCategory(nextCategoryId);
+        setBusy(true);
+        try {
+          const ok = await runAdminMutation(
+            () => action(subCategoryId, nextCategoryId),
+            show,
+            feedback,
+          );
+          if (ok) {
+            router.refresh();
+          } else {
+            setCurrentCategory(previousCategoryId);
+          }
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {categories.map((category) => (
+        <option key={category.id} value={category.id}>
+          {category.name}
+        </option>
+      ))}
+    </Select>
   );
 }
