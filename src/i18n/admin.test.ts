@@ -223,6 +223,8 @@ test("admin + shared rendered keys are complete id + en", () => {
     "errorPage.title",
     "errorPage.message",
     "errorPage.retry",
+    "nav.skipToContent",
+    "adminSidebar.skipToContent",
     "language.label",
     "language.names.id",
     "language.names.en",

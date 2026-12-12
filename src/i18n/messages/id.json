@@ -5,7 +5,8 @@
     "works": "Karya",
     "contact": "Kontak",
     "downloadCv": "Unduh CV",
-    "menu": "Menu"
+    "menu": "Menu",
+    "skipToContent": "Lewati ke konten"
   },
   "language": {
     "label": "Bahasa",
@@ -134,7 +135,8 @@
     "categories": "Kategori",
     "archive": "Arsip",
     "viewPortfolio": "Lihat Portofolio",
-    "logout": "Logout"
+    "logout": "Logout",
+    "skipToContent": "Lewati ke konten"
   },
   "adminTheme": {
     "label": "Tema",

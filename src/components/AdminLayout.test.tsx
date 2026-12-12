@@ -42,6 +42,20 @@ function renderAdminLayout(
   );
 }
 
+test("095 a11y: skip link targets admin main landmark (id + en)", () => {
+  for (const [locale, messages] of [
+    ["en", en],
+    ["id", id],
+  ] as const) {
+    const html = renderAdminLayout(locale, messages);
+    assert.match(html, /href="#admin-main-content"/);
+    assert.ok(html.includes(messages.adminSidebar.skipToContent));
+    assert.match(html, /id="admin-main-content"[^>]*tabindex="-1"/);
+    // Skip link is visually hidden until focused.
+    assert.match(html, /sr-only[^"]*focus:not-sr-only/);
+  }
+});
+
 test("admin layout applies light + dark + no flash + public isolation + rendered theme", () => {
   const light = renderAdminLayout("en", en, "light");
   const dark = renderAdminLayout("en", en, "dark");

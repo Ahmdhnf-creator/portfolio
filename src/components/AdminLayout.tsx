@@ -20,6 +20,7 @@ export type AdminSidebarLabels = {
   archive: string;
   viewPortfolio: string;
   logout: string;
+  skipToContent: string;
 };
 
 export function AdminLayout({
@@ -48,6 +49,12 @@ export function AdminLayout({
       className={`${theme === "dark" ? "dark " : ""}min-h-screen bg-surface text-ink dark:bg-zinc-950 dark:text-zinc-100 md:grid md:grid-cols-[15rem_minmax(0,1fr)]`}
     >
       <ToastProvider closeLabel={feedbackLabels.dismiss}>
+        <a
+          href="#admin-main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none"
+        >
+          {labels.skipToContent}
+        </a>
         <aside className="flex min-h-48 flex-col border-b border-zinc-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:min-h-0 md:border-b-0 md:border-r md:p-6 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="mb-4 flex flex-col gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
             <AdminThemeToggle
@@ -99,7 +106,13 @@ export function AdminLayout({
             </ul>
           </nav>
         </aside>
-        <main className="min-w-0 p-4 md:p-8">{children}</main>
+        <main
+          id="admin-main-content"
+          tabIndex={-1}
+          className="min-w-0 p-4 focus:outline-none md:p-8"
+        >
+          {children}
+        </main>
       </ToastProvider>
     </div>
   );

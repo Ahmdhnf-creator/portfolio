@@ -87,7 +87,11 @@ async function SiteShell({
           overflow agar sticky bekerja relatif terhadap scroll body. */}
       <Navbar locale={locale} />
       {/* Shell responsif publik (§9.2): container + tipografi global. */}
-      <main className="page-container flex flex-1 flex-col py-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="page-container flex flex-1 flex-col py-10 focus:outline-none"
+      >
         {children}
       </main>
       {/* Footer Creative (§5.5, task 029): identitas + tagline + tautan

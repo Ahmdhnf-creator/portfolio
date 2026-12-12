@@ -119,6 +119,12 @@ export function Navbar({ locale }: NavbarProps) {
 
   return (
     <header className="sticky top-4 z-40">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none"
+      >
+        {dictionary.nav.skipToContent}
+      </a>
       <div className="page-container">
         <nav
           aria-label={dictionary.nav.menu}

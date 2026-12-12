@@ -5,7 +5,8 @@
     "works": "Works",
     "contact": "Contact",
     "downloadCv": "Download CV",
-    "menu": "Menu"
+    "menu": "Menu",
+    "skipToContent": "Skip to content"
   },
   "language": {
     "label": "Language",
@@ -134,7 +135,8 @@
     "categories": "Categories",
     "archive": "Archive",
     "viewPortfolio": "View Portfolio",
-    "logout": "Logout"
+    "logout": "Logout",
+    "skipToContent": "Skip to content"
   },
   "adminTheme": {
     "label": "Theme",
