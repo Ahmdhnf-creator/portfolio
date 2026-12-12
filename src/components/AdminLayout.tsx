@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { setAdminLanguage } from "@/app/[lang]/admin/language-actions";
 import { AdminLogout, type AdminLogoutLabels } from "@/components/AdminLogout";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import type { Locale } from "@/i18n/config";
 
 export type AdminSidebarLabels = {
@@ -32,6 +34,9 @@ export function AdminLayout({
   return (
     <div className="min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="flex min-h-48 flex-col border-b border-zinc-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:min-h-0 md:border-b-0 md:border-r md:p-6">
+        <div className="mb-4 flex justify-center border-b border-zinc-200 pb-4">
+          <LanguageSwitch locale={locale} onSelect={setAdminLanguage} />
+        </div>
         <nav aria-label={labels.menu} className="flex flex-1 flex-col">
           <ul className="flex flex-1 list-none flex-col gap-1">
             <li>
