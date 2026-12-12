@@ -13,6 +13,7 @@ let recordedDeviceInput: unknown = null;
 let deactivatedAllDeviceInput: unknown = null;
 let accountLockOnFailure = false;
 let requestHeaders = new Headers();
+let cookieSets: Array<{ name: string; options: unknown }> = [];
 
 const cookieStore = {
   get(name: string) {
@@ -28,7 +29,9 @@ const cookieStore = {
     }
     return undefined;
   },
-  set() {},
+  set(name: string, _value: string, options: unknown) {
+    cookieSets.push({ name, options });
+  },
   delete() {},
 };
 
@@ -126,6 +129,7 @@ function reset() {
   deactivatedAllDeviceInput = null;
   accountLockOnFailure = false;
   requestHeaders = new Headers();
+  cookieSets = [];
 }
 
 function loginForm() {
@@ -271,6 +275,18 @@ test("verifyAdminOtp records verified session device without client token leak",
   );
   expect(JSON.stringify(recordedDeviceInput)).not.toContain("accessToken");
   expect(JSON.stringify(recordedDeviceInput)).not.toContain("refreshToken");
+
+  // Task 091: session cookie flags — httpOnly + Secure + SameSite=Lax + Path=/.
+  expect(cookieSets.length).toBeGreaterThan(0);
+  for (const cookie of cookieSets) {
+    expect(cookie.options).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+    });
+  }
+  expect(cookieSets.map((cookie) => cookie.name)).toContain("sb-admin-session");
 });
 
 test("requestAdminLogin remember-me updates current verified device session", async () => {

@@ -45,6 +45,59 @@ test("090 audit: public admin auth routes + public pages are not redirected", as
   }
 });
 
+test("091 audit: refreshed session cookies are httpOnly + Secure + SameSite=Lax + Path=/", async () => {
+  const originalUrl = process.env.SUPABASE_URL;
+  const originalAnon = process.env.SUPABASE_ANON_KEY;
+  const originalFetch = globalThis.fetch;
+  process.env.SUPABASE_URL = "https://example.invalid";
+  process.env.SUPABASE_ANON_KEY = "anon-key";
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("/auth/v1/token")) {
+      return Response.json({
+        access_token: "refreshed-access-token",
+        refresh_token: "refreshed-refresh-token",
+        expires_in: 3600,
+      });
+    }
+    if (url.includes("/auth/v1/user")) {
+      return Response.json({ id: "auth-id" });
+    }
+    return new Response(null, { status: 404 });
+  };
+
+  try {
+    const response = await proxy(
+      request("/en/admin", {
+        cookie: [
+          "sb-admin-remember-me=1",
+          `sb-admin-remember-me-until=${Date.now() + 60_000}`,
+          "sb-admin-refresh-token=refresh-token-value",
+        ].join("; "),
+      }),
+    );
+    expect(response.headers.get("location")).toBeNull();
+    const setCookies = response.headers.getSetCookie();
+    expect(setCookies.length).toBeGreaterThanOrEqual(2);
+    for (const cookie of setCookies) {
+      expect(cookie).toContain("HttpOnly");
+      expect(cookie).toContain("Secure");
+      expect(cookie).toContain("SameSite=lax");
+      expect(cookie).toContain("Path=/");
+    }
+    const joined = setCookies.join("\n");
+    expect(joined).toContain("sb-admin-session=");
+    expect(joined).toContain("sb-admin-refresh-token=");
+    expect(joined).not.toContain("refresh-token-value");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalUrl;
+    if (originalAnon === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = originalAnon;
+  }
+});
+
 test("090 audit: client-supplied x-auth-uid / x-admin-dashboard headers are stripped (tamper)", async () => {
   const response = await proxy(
     request("/en/about", {
