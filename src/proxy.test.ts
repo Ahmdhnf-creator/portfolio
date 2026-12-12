@@ -37,6 +37,26 @@ test("093: locale detection — NEXT_LOCALE cookie wins, then Accept-Language, t
   );
 });
 
+test("100: remember-me beyond 30 days (or expired) never refreshes — redirect to login", async () => {
+  for (const until of [
+    Date.now() + 31 * 24 * 60 * 60 * 1000,
+    Date.now() - 1000,
+  ]) {
+    const response = await proxy(
+      request("/en/admin/projects", {
+        cookie: [
+          "sb-admin-remember-me=1",
+          `sb-admin-remember-me-until=${until}`,
+          "sb-admin-refresh-token=refresh-token-value",
+        ].join("; "),
+      }),
+    );
+    expect(response.status).toBeGreaterThanOrEqual(300);
+    expect(response.status).toBeLessThan(400);
+    expect(response.headers.get("location") ?? "").toContain("/admin/login");
+  }
+});
+
 test("090 audit: unauthenticated admin routes redirect to login (dashboard + nested)", async () => {
   for (const path of [
     "/en/admin",
