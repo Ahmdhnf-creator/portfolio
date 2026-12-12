@@ -17,20 +17,42 @@ mock.module("next/navigation", () => ({
 
 const { AdminLayout } = await import("./AdminLayout");
 
+function hasClassToken(html: string, token: string): boolean {
+  return [...html.matchAll(/class="([^"]*)"/g)].some((match) =>
+    (match[1] ?? "").split(/\s+/).includes(token),
+  );
+}
+
 function renderAdminLayout(
   locale: "id" | "en",
   messages: typeof en | typeof id,
+  theme: "light" | "dark" = "light",
 ): string {
   return renderToStaticMarkup(
     <AdminLayout
       locale={locale}
+      theme={theme}
       labels={messages.adminSidebar}
       logoutLabels={messages.adminLogout}
+      themeLabels={messages.adminTheme}
     >
       <div>Content</div>
     </AdminLayout>,
   );
 }
+
+test("admin layout applies light + dark + no flash + public isolation + rendered theme", () => {
+  const light = renderAdminLayout("en", en, "light");
+  const dark = renderAdminLayout("en", en, "dark");
+
+  assert.match(light, /aria-pressed="false"/);
+  assert.ok(!hasClassToken(light, "dark"));
+  assert.ok(hasClassToken(dark, "dark"));
+  assert.match(dark, /aria-pressed="true"/);
+  assert.match(dark, /dark:bg-zinc-950/);
+  assert.match(dark, /dark:text-zinc-100/);
+  assert.doesNotMatch(dark, /localStorage|sessionStorage/i);
+});
 
 test("admin layout renders sidebar only + ordered menu + logout bottom + view portfolio", () => {
   const html = renderAdminLayout("en", en);

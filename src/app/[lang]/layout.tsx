@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 
 import { getAdminLanguage } from "@/lib/admin-language";
+import { getAdminTheme } from "@/lib/admin-theme";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -61,14 +62,17 @@ async function SiteShell({
   const isAdminDashboard =
     (await headers()).get("x-admin-dashboard") === "true";
   const renderLocale = isAdminDashboard ? await getAdminLanguage() : locale;
+  const renderTheme = isAdminDashboard ? await getAdminTheme() : "light";
   const dictionary = await getDictionary(renderLocale);
 
   if (isAdminDashboard) {
     return (
       <AdminLayout
         locale={renderLocale}
+        theme={renderTheme}
         labels={dictionary.adminSidebar}
         logoutLabels={dictionary.adminLogout}
+        themeLabels={dictionary.adminTheme}
       >
         {children}
       </AdminLayout>

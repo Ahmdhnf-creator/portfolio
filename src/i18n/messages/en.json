@@ -136,6 +136,12 @@
     "viewPortfolio": "View Portfolio",
     "logout": "Logout"
   },
+  "adminTheme": {
+    "label": "Theme",
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "adminLogin": {
     "title": "Admin login",
     "email": "Email",

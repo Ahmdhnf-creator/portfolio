@@ -136,6 +136,12 @@
     "viewPortfolio": "Lihat Portofolio",
     "logout": "Logout"
   },
+  "adminTheme": {
+    "label": "Tema",
+    "toggle": "Ganti tema",
+    "light": "Terang",
+    "dark": "Gelap"
+  },
   "adminLogin": {
     "title": "Login Admin",
     "email": "Email",
