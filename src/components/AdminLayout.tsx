@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { setAdminLanguage } from "@/app/[lang]/admin/language-actions";
 import type { AdminFeedbackMessages } from "@/components/AdminFeedback";
+import { AdminLanguageSwitch } from "@/components/AdminLanguageSwitch";
 import { AdminLogout, type AdminLogoutLabels } from "@/components/AdminLogout";
 import {
   AdminThemeToggle,
   type AdminThemeToggleLabels,
 } from "@/components/AdminThemeToggle";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ToastProvider } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { AdminTheme } from "@/lib/admin-theme";
@@ -57,7 +56,7 @@ export function AdminLayout({
               feedback={feedbackLabels}
             />
             <div className="flex justify-center">
-              <LanguageSwitch locale={locale} onSelect={setAdminLanguage} />
+              <AdminLanguageSwitch locale={locale} feedback={feedbackLabels} />
             </div>
           </div>
           <nav aria-label={labels.menu} className="flex flex-1 flex-col">
