@@ -13,6 +13,51 @@ function keyPaths(value: unknown, prefix = ""): string[] {
   );
 }
 
+function leafValues(
+  value: unknown,
+  prefix = "",
+): Array<{ path: string; value: string }> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return typeof value === "string" ? [{ path: prefix, value }] : [];
+  }
+  return Object.entries(value).flatMap(([key, child]) =>
+    leafValues(child, prefix ? `${prefix}.${key}` : key),
+  );
+}
+
+test("093: all id + en values non-empty; `[...]` only in owner-pending allowlist, identical both locales", () => {
+  const pendingAllowlist = [
+    "home.contact.intro",
+    "home.aboutPreview.intro",
+    "home.aboutPreview.cta",
+    "about.metadata.title",
+    "about.metadata.description",
+    "about.title",
+    "about.personalIntroduction.body",
+    "about.portrait.alt",
+    "about.portrait.pending",
+    "footer.tagline",
+  ].sort();
+
+  for (const messages of [en, id]) {
+    const leaves = leafValues(messages);
+    assert.ok(leaves.length > 0);
+    assert.deepEqual(
+      leaves
+        .filter((leaf) => leaf.value.trim() === "")
+        .map((leaf) => leaf.path),
+      [],
+    );
+    assert.deepEqual(
+      leaves
+        .filter((leaf) => leaf.value.trim() === "[...]")
+        .map((leaf) => leaf.path)
+        .sort(),
+      pendingAllowlist,
+    );
+  }
+});
+
 test("admin + shared rendered keys are complete id + en", () => {
   const enKeys = keyPaths(en).sort();
   const idKeys = keyPaths(id).sort();

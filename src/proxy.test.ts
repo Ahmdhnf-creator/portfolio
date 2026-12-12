@@ -12,6 +12,31 @@ function request(
   return new NextRequest(`http://localhost${path}`, { headers });
 }
 
+test("093: locale detection — NEXT_LOCALE cookie wins, then Accept-Language, then default en", async () => {
+  const byHeader = await proxy(
+    request("/", { "accept-language": "id-ID,id;q=0.9,en;q=0.8" }),
+  );
+  expect(byHeader.headers.get("location")).toBe("http://localhost/id");
+
+  const cookieWins = await proxy(
+    request("/", {
+      "accept-language": "id-ID,id;q=0.9",
+      cookie: "NEXT_LOCALE=en",
+    }),
+  );
+  expect(cookieWins.headers.get("location")).toBe("http://localhost/en");
+
+  const byDefault = await proxy(request("/works"));
+  expect(byDefault.headers.get("location")).toBe("http://localhost/en/works");
+
+  const nestedByHeader = await proxy(
+    request("/works", { "accept-language": "id;q=0.9" }),
+  );
+  expect(nestedByHeader.headers.get("location")).toBe(
+    "http://localhost/id/works",
+  );
+});
+
 test("090 audit: unauthenticated admin routes redirect to login (dashboard + nested)", async () => {
   for (const path of [
     "/en/admin",
