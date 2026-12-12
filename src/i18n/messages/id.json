@@ -156,6 +156,18 @@
       "Archived": "Diarsipkan"
     }
   },
+  "adminPassword": {
+    "title": "Ubah Password",
+    "currentPassword": "Password lama",
+    "newPassword": "Password baru",
+    "confirmPassword": "Konfirmasi password baru",
+    "submit": "Ubah password",
+    "passwordUpdated": "Password diperbarui. Perangkat lain telah logout.",
+    "currentPasswordIncorrect": "Password lama salah.",
+    "passwordMismatch": "Password tidak cocok.",
+    "passwordRequired": "Semua field password wajib diisi.",
+    "passwordInvalid": "Password tidak dapat diubah. Coba lagi."
+  },
   "adminProfile": {
     "title": "Pengaturan Profil",
     "name": "Nama admin",

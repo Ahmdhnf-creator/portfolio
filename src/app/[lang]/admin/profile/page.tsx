@@ -5,7 +5,9 @@ import {
   requestAdminEmailChange,
   syncAdminEmailFromSupabase,
 } from "@/app/[lang]/admin/profile/email-actions";
+import { changeAdminPassword } from "@/app/[lang]/admin/profile/password-actions";
 import { uploadAdminPhoto } from "@/app/[lang]/admin/profile/photo-actions";
+import { AdminChangePassword } from "@/components/AdminChangePassword";
 import { AdminProfileEmail } from "@/components/AdminProfileEmail";
 import { AdminProfileName } from "@/components/AdminProfileName";
 import { AdminProfilePhoto } from "@/components/AdminProfilePhoto";
@@ -59,6 +61,10 @@ export default async function AdminProfilePage({ params }: PageParams) {
         photo={admin.photo}
         labels={dictionary.adminProfile}
         action={uploadAdminPhoto}
+      />
+      <AdminChangePassword
+        labels={dictionary.adminPassword}
+        action={changeAdminPassword}
       />
     </div>
   );

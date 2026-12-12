@@ -156,6 +156,18 @@
       "Archived": "Archived"
     }
   },
+  "adminPassword": {
+    "title": "Change Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Change password",
+    "passwordUpdated": "Password updated. Other devices were logged out.",
+    "currentPasswordIncorrect": "Current password is incorrect.",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordRequired": "All password fields are required.",
+    "passwordInvalid": "Password could not be changed. Please try again."
+  },
   "adminProfile": {
     "title": "Profile Settings",
     "name": "Admin name",
