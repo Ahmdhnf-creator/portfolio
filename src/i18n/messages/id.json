@@ -253,6 +253,25 @@
       "Archived": "Diarsipkan"
     }
   },
+  "adminCategories": {
+    "title": "Kategori",
+    "name": "Nama kategori",
+    "createSubmit": "Tambah Kategori",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "subCategories": "Subkategori",
+    "noCategories": "Belum ada kategori.",
+    "noSubCategories": "Belum ada subkategori.",
+    "dialog": {
+      "title": "Hapus Kategori?",
+      "message": "Apakah kamu yakin ingin menghapus kategori ini?",
+      "cancel": "Batal",
+      "confirm": "Hapus"
+    },
+    "errors": {
+      "nameRequired": "Nama kategori wajib diisi."
+    }
+  },
   "adminProfile": {
     "title": "Pengaturan Profil",
     "name": "Nama admin",

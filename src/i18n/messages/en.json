@@ -253,6 +253,25 @@
       "Archived": "Archived"
     }
   },
+  "adminCategories": {
+    "title": "Categories",
+    "name": "Category name",
+    "createSubmit": "Create Category",
+    "save": "Save",
+    "delete": "Delete",
+    "subCategories": "Subcategories",
+    "noCategories": "No categories found.",
+    "noSubCategories": "No subcategories.",
+    "dialog": {
+      "title": "Delete Category?",
+      "message": "Are you sure you want to delete this category?",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "errors": {
+      "nameRequired": "Category name is required."
+    }
+  },
   "adminProfile": {
     "title": "Profile Settings",
     "name": "Admin name",

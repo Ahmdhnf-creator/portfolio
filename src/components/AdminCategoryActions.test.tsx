@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+
+import { ToastProvider } from "@/components/ui";
+
+import en from "@/i18n/messages/en.json";
+import id from "@/i18n/messages/id.json";
+
+import {
+  AdminCategoryCreate,
+  AdminCategoryDelete,
+  AdminCategoryRename,
+} from "./AdminCategoryActions";
+
+function wrapped(node: React.ReactNode, closeLabel: string): string {
+  return renderToStaticMarkup(
+    <AppRouterContext.Provider value={{ refresh() {} } as never}>
+      <ToastProvider closeLabel={closeLabel}>{node}</ToastProvider>
+    </AppRouterContext.Provider>,
+  );
+}
+
+test("rendered category create+rename+delete dialog id + en + required + keyboard + responsive + no invented", () => {
+  for (const messages of [en, id]) {
+    const labels = messages.adminCategories;
+    const feedback = messages.adminFeedback;
+
+    const createHtml = wrapped(
+      <AdminCategoryCreate
+        labels={labels}
+        feedback={feedback}
+        action={async () => ({ ok: true })}
+      />,
+      feedback.dismiss,
+    );
+    assert.match(createHtml, /name="name"/);
+    assert.match(createHtml, /type="text"/);
+    assert.match(createHtml, /required/);
+    assert.ok(createHtml.includes(labels.createSubmit));
+    assert.match(createHtml, /type="submit"/);
+    assert.match(createHtml, /focus-visible/);
+    assert.match(createHtml, /w-full/);
+
+    const renameHtml = wrapped(
+      <AdminCategoryRename
+        categoryId="category-id"
+        name="Existing category"
+        labels={labels}
+        feedback={feedback}
+        action={async () => ({ ok: true })}
+      />,
+      feedback.dismiss,
+    );
+    assert.ok(renameHtml.includes("Existing category"));
+    assert.ok(renameHtml.includes(labels.save));
+    assert.match(renameHtml, /name="name"/);
+    assert.match(renameHtml, /required/);
+
+    const deleteHtml = wrapped(
+      <AdminCategoryDelete
+        categoryId="category-id"
+        labels={labels}
+        feedback={feedback}
+        action={async () => ({ ok: true })}
+      />,
+      feedback.dismiss,
+    );
+    assert.ok(deleteHtml.includes(labels.delete));
+    assert.ok(deleteHtml.includes(labels.dialog.title));
+    assert.ok(deleteHtml.includes(labels.dialog.message));
+    assert.ok(deleteHtml.includes(labels.dialog.cancel));
+    assert.ok(deleteHtml.includes(labels.dialog.confirm));
+    assert.match(deleteHtml, /<dialog/);
+    assert.match(deleteHtml, /aria-labelledby="confirm-dialog-title"/);
+
+    for (const html of [createHtml, renameHtml, deleteHtml]) {
+      assert.doesNotMatch(
+        html,
+        /\[\.\.\.\]|test value|test leftover|printed secret/i,
+      );
+    }
+  }
+});
