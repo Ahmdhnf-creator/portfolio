@@ -189,8 +189,41 @@
     "failure": "Aksi gagal. Coba lagi.",
     "dismiss": "Tutup"
   },
+  "adminCreateProject": {
+    "title": "Buat Project",
+    "projectTitle": "Judul Project",
+    "category": "Kategori",
+    "noCategory": "Pilih kategori",
+    "subCategory": "Subkategori",
+    "noSubCategory": "Tanpa subkategori",
+    "thumbnail": "Thumbnail",
+    "thumbnailHint": "JPG, JPEG, PNG, atau WebP. Maksimum 10 MB. Satu gambar.",
+    "description": "Deskripsi",
+    "status": "Status",
+    "statuses": {
+      "Draft": "Draf",
+      "Published": "Dipublikasikan",
+      "Archived": "Diarsipkan"
+    },
+    "featured": "Featured",
+    "submit": "Buat Project",
+    "errors": {
+      "titleRequired": "Judul Project wajib diisi.",
+      "categoryRequired": "Kategori wajib diisi.",
+      "subCategoryInvalid": "Subkategori harus sesuai Kategori yang dipilih.",
+      "thumbnailRequired": "Satu gambar Thumbnail wajib diisi.",
+      "thumbnailUnsupportedType": "Thumbnail harus JPG, JPEG, PNG, atau WebP.",
+      "thumbnailTooLarge": "Thumbnail maksimum 10 MB.",
+      "thumbnailMultiple": "Pilih tepat satu gambar Thumbnail.",
+      "thumbnailInvalid": "Thumbnail tidak valid.",
+      "descriptionRequired": "Deskripsi wajib diisi.",
+      "statusRequired": "Status wajib diisi.",
+      "statusInvalid": "Status harus Draft, Published, atau Archived."
+    }
+  },
   "adminProjects": {
     "title": "Proyek",
+    "create": "Buat Project",
     "name": "Nama",
     "status": "Status",
     "category": "Kategori",

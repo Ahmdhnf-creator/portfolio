@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // tidak ada fitur baru — konten i18n per task 009.
   experimental: {
     globalNotFound: true,
+    serverActions: {
+      bodySizeLimit: 10 * 1024 * 1024 + 20 * 1024, // 10MB file + multipart.
+    },
   },
   turbopack: {
     rules: {

@@ -189,8 +189,41 @@
     "failure": "Action failed. Please try again.",
     "dismiss": "Dismiss"
   },
+  "adminCreateProject": {
+    "title": "Create Project",
+    "projectTitle": "Project Title",
+    "category": "Category",
+    "noCategory": "Select category",
+    "subCategory": "Subcategory",
+    "noSubCategory": "No subcategory",
+    "thumbnail": "Thumbnail",
+    "thumbnailHint": "JPG, JPEG, PNG, or WebP. Maximum 10 MB. One image.",
+    "description": "Description",
+    "status": "Status",
+    "statuses": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Archived": "Archived"
+    },
+    "featured": "Featured",
+    "submit": "Create Project",
+    "errors": {
+      "titleRequired": "Project Title is required.",
+      "categoryRequired": "Category is required.",
+      "subCategoryInvalid": "Subcategory must belong to the selected Category.",
+      "thumbnailRequired": "One Thumbnail image is required.",
+      "thumbnailUnsupportedType": "Thumbnail must be JPG, JPEG, PNG, or WebP.",
+      "thumbnailTooLarge": "Thumbnail must not exceed 10 MB.",
+      "thumbnailMultiple": "Choose exactly one Thumbnail image.",
+      "thumbnailInvalid": "Thumbnail is invalid.",
+      "descriptionRequired": "Description is required.",
+      "statusRequired": "Status is required.",
+      "statusInvalid": "Status must be Draft, Published, or Archived."
+    }
+  },
   "adminProjects": {
     "title": "Projects",
+    "create": "Create Project",
     "name": "Name",
     "status": "Status",
     "category": "Category",

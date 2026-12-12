@@ -1,9 +1,13 @@
+import Link from "next/link";
+
 import type { Locale } from "@/i18n/config";
 
 import type { AdminProject } from "@/lib/repositories/project-repository";
+import { buttonClasses } from "@/components/ui";
 
 export type AdminProjectsLabels = {
   title: string;
+  create: string;
   name: string;
   status: string;
   category: string;
@@ -23,7 +27,14 @@ export type AdminProjectsLabels = {
 
 function renderedValue(value: string | null): string | null {
   const trimmed = value?.trim() ?? "";
-  if (trimmed === "" || trimmed === "[...]") return null;
+  const normalized = trimmed.toLowerCase();
+  if (
+    trimmed === "" ||
+    trimmed === "[...]" ||
+    normalized === "null" ||
+    normalized === "unavailable"
+  )
+    return null;
   return trimmed;
 }
 
@@ -50,17 +61,28 @@ export function AdminProjects({
   labels: AdminProjectsLabels;
   projects: AdminProject[];
 }) {
+  const createLabel = renderedValue(labels.create);
   return (
     <section
       aria-labelledby="admin-projects-title"
       className="flex flex-col gap-6"
     >
-      <h1
-        id="admin-projects-title"
-        className="text-h1 font-semibold text-ink dark:text-zinc-100"
-      >
-        {labels.title}
-      </h1>
+      <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1
+          id="admin-projects-title"
+          className="text-h1 font-semibold text-ink dark:text-zinc-100"
+        >
+          {labels.title}
+        </h1>
+        {createLabel ? (
+          <Link
+            href={`/${locale}/admin/projects/create`}
+            className={buttonClasses("primary", "md", "w-full sm:w-auto")}
+          >
+            {createLabel}
+          </Link>
+        ) : null}
+      </div>
 
       {projects.length === 0 ? (
         <p className="rounded-2xl border border-zinc-200 p-5 text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">

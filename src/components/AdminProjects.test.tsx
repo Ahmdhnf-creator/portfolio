@@ -119,7 +119,7 @@ test("rendered project list + detail + all statuses + core fields + `aria` + key
 });
 
 test('rendered project name hides `[...]`, `""`, blank, `null`, unavailable output', () => {
-  for (const title of ["[...]", "", "   ", null]) {
+  for (const title of ["[...]", "", "   ", null, "unavailable", "null"]) {
     const html = renderToStaticMarkup(
       <AdminProjects
         locale="en"
@@ -157,7 +157,14 @@ test("rendered project list hides unavailable category output", () => {
 });
 
 test('rendered project list hides `[...]`, `""`, blank, `null`, invalid + unavailable timestamps', () => {
-  for (const timestamp of ["[...]", "", "   ", null, new Date("invalid")]) {
+  for (const timestamp of [
+    "[...]",
+    "",
+    "   ",
+    null,
+    new Date("invalid"),
+    "unavailable",
+  ]) {
     const html = renderToStaticMarkup(
       <AdminProjects
         locale="en"
@@ -196,6 +203,31 @@ test('rendered project list hides `[...]`, `""`, blank, `null`, unavailable Feat
     assert.doesNotMatch(html, /\[\.\.\.\]/);
     assert.doesNotMatch(html, /<dd[^>]*>\s*(Featured|Not Featured)\s*<\/dd>/i);
     assert.doesNotMatch(html, /<dd[^>]*>\s*<\/dd>/);
+  }
+});
+
+test("rendered Projects Create action id + en + keyboard + responsive + no hardcoded output", () => {
+  for (const [locale, messages] of [
+    ["id", id],
+    ["en", en],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale={locale}
+        labels={messages.adminProjects}
+        projects={[]}
+      />,
+    );
+    assert.ok(html.includes(messages.adminProjects.create));
+    assert.ok(html.includes(`href="/${locale}/admin/projects/create"`));
+    assert.match(html, /focus-visible/);
+    assert.match(html, /w-full/);
+    assert.match(html, /sm:flex-row/);
+    assert.match(html, /sm:w-auto/);
+    assert.doesNotMatch(
+      html,
+      /\[\.\.\.\]|test value|test leftover|printed secret/i,
+    );
   }
 });
 
