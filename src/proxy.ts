@@ -76,8 +76,12 @@ export async function proxy(request: NextRequest) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", matchedLocale);
     requestHeaders.delete("x-auth-uid"); // client can't inject admin identity.
+    requestHeaders.delete("x-admin-dashboard"); // client can't inject shell.
 
-    if (isAdminRoute && !isPublicAdminRoute) {
+    const isAdminDashboard = isAdminRoute && !isPublicAdminRoute;
+    requestHeaders.set("x-admin-dashboard", String(isAdminDashboard));
+
+    if (isAdminDashboard) {
       const sessionToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
       let authUid = sessionToken
         ? await verifySupabaseAccessToken(sessionToken)

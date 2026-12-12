@@ -1,0 +1,74 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+
+import { AdminLogout, type AdminLogoutLabels } from "@/components/AdminLogout";
+import type { Locale } from "@/i18n/config";
+
+export type AdminSidebarLabels = {
+  menu: string;
+  dashboard: string;
+  projects: string;
+  categories: string;
+  archive: string;
+  viewPortfolio: string;
+  logout: string;
+};
+
+export function AdminLayout({
+  locale,
+  labels,
+  logoutLabels,
+  children,
+}: {
+  locale: Locale;
+  labels: AdminSidebarLabels;
+  logoutLabels: AdminLogoutLabels;
+  children: ReactNode;
+}) {
+  const adminRoot = `/${locale}/admin`;
+  const linkClasses =
+    "block rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-zinc-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none";
+
+  return (
+    <div className="min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="flex min-h-48 flex-col border-b border-zinc-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:min-h-0 md:border-b-0 md:border-r md:p-6">
+        <nav aria-label={labels.menu} className="flex flex-1 flex-col">
+          <ul className="flex flex-1 list-none flex-col gap-1">
+            <li>
+              <Link href={adminRoot} className={linkClasses}>
+                {labels.dashboard}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${adminRoot}/projects`} className={linkClasses}>
+                {labels.projects}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${adminRoot}/categories`} className={linkClasses}>
+                {labels.categories}
+              </Link>
+            </li>
+            <li>
+              <Link href={`${adminRoot}/archive`} className={linkClasses}>
+                {labels.archive}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}`} className={linkClasses}>
+                {labels.viewPortfolio}
+              </Link>
+            </li>
+            <li className="mt-auto border-t border-zinc-200 pt-4">
+              <AdminLogout
+                locale={locale}
+                labels={{ ...logoutLabels, logout: labels.logout }}
+              />
+            </li>
+          </ul>
+        </nav>
+      </aside>
+      <main className="min-w-0 p-4 md:p-8">{children}</main>
+    </div>
+  );
+}

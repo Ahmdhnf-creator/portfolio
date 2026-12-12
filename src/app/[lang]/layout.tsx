@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 
+import { AdminLayout } from "@/components/AdminLayout";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { defaultLocale, hasLocale, locales } from "@/i18n/config";
+import { type Locale, defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { baseUrl } from "@/i18n/metadata";
 import "../globals.css";
@@ -46,6 +50,46 @@ export async function generateMetadata({
   };
 }
 
+async function SiteShell({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
+  const isAdminDashboard =
+    (await headers()).get("x-admin-dashboard") === "true";
+  const dictionary = await getDictionary(locale);
+
+  if (isAdminDashboard) {
+    return (
+      <AdminLayout
+        locale={locale}
+        labels={dictionary.adminSidebar}
+        logoutLabels={dictionary.adminLogout}
+      >
+        {children}
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <>
+      {/* Navbar Floating Capsule sticky + mobile + CV + language switch
+          (§4.1, task 028); z-index di atas konten; <main> tidak memiliki
+          overflow agar sticky bekerja relatif terhadap scroll body. */}
+      <Navbar locale={locale} />
+      {/* Shell responsif publik (§9.2): container + tipografi global. */}
+      <main className="page-container flex flex-1 flex-col py-10">
+        {children}
+      </main>
+      {/* Footer Creative (§5.5, task 029): identitas + tagline + tautan
+          utama + sosial (task 007, render bila terisi) + copyright. */}
+      <Footer locale={locale} />
+    </>
+  );
+}
+
 export default async function RootLayout({
   children,
   params,
@@ -61,17 +105,9 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Navbar Floating Capsule sticky + mobile + CV + language switch
-            (§4.1, task 028); z-index di atas konten; <main> tidak memiliki
-            overflow agar sticky bekerja relatif terhadap scroll body. */}
-        <Navbar locale={locale} />
-        {/* Shell responsif publik (§9.2): container + tipografi global. */}
-        <main className="page-container flex flex-1 flex-col py-10">
-          {children}
-        </main>
-        {/* Footer Creative (§5.5, task 029): identitas + tagline + tautan
-            utama + sosial (task 007, render bila terisi) + copyright. */}
-        <Footer locale={locale} />
+        <Suspense fallback={null}>
+          <SiteShell locale={locale}>{children}</SiteShell>
+        </Suspense>
       </body>
     </html>
   );

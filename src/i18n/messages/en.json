@@ -127,6 +127,15 @@
     "cancel": "Cancel",
     "logout": "Logout"
   },
+  "adminSidebar": {
+    "menu": "Admin navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "categories": "Categories",
+    "archive": "Archive",
+    "viewPortfolio": "View Portfolio",
+    "logout": "Logout"
+  },
   "adminLogin": {
     "title": "Admin login",
     "email": "Email",

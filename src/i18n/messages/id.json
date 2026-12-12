@@ -127,6 +127,15 @@
     "cancel": "Batal",
     "logout": "Logout"
   },
+  "adminSidebar": {
+    "menu": "Navigasi admin",
+    "dashboard": "Dashboard",
+    "projects": "Proyek",
+    "categories": "Kategori",
+    "archive": "Arsip",
+    "viewPortfolio": "Lihat Portofolio",
+    "logout": "Logout"
+  },
   "adminLogin": {
     "title": "Login Admin",
     "email": "Email",
