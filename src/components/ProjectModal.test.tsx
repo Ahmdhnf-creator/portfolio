@@ -37,6 +37,10 @@ test("rendered modal image uses next/image optimized + sizes + quality + no-crop
   assert.match(openHtml, /q=75/);
   assert.match(openHtml, /object-contain/);
   assert.match(openHtml, /width="1600"|width='1600'|width="1200"/);
+  // 094: dialog fits small screens (min(48rem, 100vw-2rem)), scrolls vertically.
+  assert.match(openHtml, /w-\[min\(48rem,calc\(100vw-2rem\)\)\]/);
+  assert.match(openHtml, /max-h-\[calc\(100vh-2rem\)\]/);
+  assert.match(openHtml, /overflow-y-auto/);
   assert.doesNotMatch(
     openHtml,
     /<img[^>]*src="https:\/\/example\.supabase\.co\/storage\/v1\/object\/public\/admin-photos\//,
