@@ -156,6 +156,21 @@
       "Archived": "Archived"
     }
   },
+  "adminProfile": {
+    "title": "Profile Settings",
+    "name": "Admin name",
+    "save": "Save",
+    "photo": "Profile photo",
+    "photoAlt": "Admin profile photo",
+    "choosePhoto": "Choose photo",
+    "uploadPhoto": "Upload photo",
+    "email": "Email",
+    "currentEmail": "Current email",
+    "newEmail": "New email",
+    "requestVerification": "Send verification",
+    "emailVerificationSent": "Check your email to verify the new address.",
+    "emailInvalid": "We couldn't send verification for that email."
+  },
   "adminLogin": {
     "title": "Admin login",
     "email": "Email",

@@ -1,0 +1,65 @@
+import { notFound } from "next/navigation";
+
+import { updateAdminName } from "@/app/[lang]/admin/profile/actions";
+import {
+  requestAdminEmailChange,
+  syncAdminEmailFromSupabase,
+} from "@/app/[lang]/admin/profile/email-actions";
+import { uploadAdminPhoto } from "@/app/[lang]/admin/profile/photo-actions";
+import { AdminProfileEmail } from "@/components/AdminProfileEmail";
+import { AdminProfileName } from "@/components/AdminProfileName";
+import { AdminProfilePhoto } from "@/components/AdminProfilePhoto";
+import { hasLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
+import { getAdminLanguage } from "@/lib/admin-language";
+import {
+  getAuthenticatedAdminUid,
+  requireAdmin,
+} from "@/lib/admin-authorization";
+import { prisma } from "@/lib/db";
+
+type PageParams = { params: Promise<{ lang: string }> };
+
+export default async function AdminProfilePage({ params }: PageParams) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+
+  const renderLocale = await getAdminLanguage();
+  await syncAdminEmailFromSupabase(); // verified email change + revoke others.
+  const adminId = await requireAdmin(getAuthenticatedAdminUid);
+  const [dictionary, admin] = await Promise.all([
+    getDictionary(renderLocale),
+    prisma.admin.findUnique({
+      where: { id: adminId },
+      select: { name: true, photo: true, email: true },
+    }),
+  ]);
+  if (!admin) notFound();
+
+  async function submitAdminEmailChange(
+    formData: FormData,
+  ): Promise<{ ok: boolean; verificationSent?: boolean }> {
+    "use server";
+    return requestAdminEmailChange(formData, renderLocale);
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <AdminProfileName
+        name={admin.name}
+        labels={dictionary.adminProfile}
+        action={updateAdminName}
+      />
+      <AdminProfileEmail
+        email={admin.email}
+        labels={dictionary.adminProfile}
+        action={submitAdminEmailChange}
+      />
+      <AdminProfilePhoto
+        photo={admin.photo}
+        labels={dictionary.adminProfile}
+        action={uploadAdminPhoto}
+      />
+    </div>
+  );
+}

@@ -156,6 +156,21 @@
       "Archived": "Diarsipkan"
     }
   },
+  "adminProfile": {
+    "title": "Pengaturan Profil",
+    "name": "Nama admin",
+    "save": "Simpan",
+    "photo": "Foto profil",
+    "photoAlt": "Foto profil admin",
+    "choosePhoto": "Pilih foto",
+    "uploadPhoto": "Unggah foto",
+    "email": "Email",
+    "currentEmail": "Email saat ini",
+    "newEmail": "Email baru",
+    "requestVerification": "Kirim verifikasi",
+    "emailVerificationSent": "Periksa email Anda untuk memverifikasi alamat baru.",
+    "emailInvalid": "Verifikasi untuk email tersebut tidak dapat dikirim."
+  },
   "adminLogin": {
     "title": "Login Admin",
     "email": "Email",
