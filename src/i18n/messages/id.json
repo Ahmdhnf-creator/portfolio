@@ -125,17 +125,15 @@
     }
   },
   "works": {
-    "filters": {
-      "label": "Filter project",
-      "category": "Kategori",
-      "subCategory": "Subkategori",
-      "allCategories": "Semua kategori",
-      "allSubCategories": "Semua subkategori",
-      "apply": "Terapkan filter",
-      "reset": "Reset"
-    },
     "modal": {
       "close": "Tutup"
+    },
+    "categories": {
+      "graphicDesign": "Desain Grafis",
+      "webDevelopment": "Pengembangan Web",
+      "uiDesign": "UI Design",
+      "label": "Kategori",
+      "empty": "Belum ada project di kategori ini."
     }
   },
   "adminLogout": {

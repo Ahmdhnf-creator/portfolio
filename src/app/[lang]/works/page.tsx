@@ -3,12 +3,21 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProjectCard } from "@/components/ProjectCard";
-import { buttonClasses, Select } from "@/components/ui";
+import {
+  WorksCategoryNav,
+  type WorksCategoryTile,
+} from "@/components/WorksCategoryNav";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/i18n/metadata";
 import { listCategoryTree } from "@/lib/repositories/category-repository";
 import { listPublishedProjects } from "@/lib/repositories/project-repository";
+import {
+  WORKS_CATEGORY_ORDER,
+  matchWorksCategories,
+  selectWorksCategory,
+  type WorksCategoryKey,
+} from "@/lib/works-categories";
 
 type PageParams = {
   params: Promise<{ lang: string }>;
@@ -39,13 +48,45 @@ async function WorksResults({ params, searchParams }: PageParams) {
   if (!hasLocale(lang)) notFound();
   const dictionary = await getDictionary(lang);
   const query = (await searchParams) ?? {};
-  const categoryId = queryId(query.categoryId);
-  const subCategoryId = queryId(query.subCategoryId);
-  const [projects, categories] = await Promise.all([
-    listPublishedProjects({ categoryId, subCategoryId }),
-    listCategoryTree(),
-  ]);
-  const filters = dictionary.works.filters;
+  const requestedCategoryId = queryId(query.categoryId);
+  const categories = await listCategoryTree();
+  const matched = matchWorksCategories(categories);
+  const selectedKey = selectWorksCategory(matched, requestedCategoryId);
+
+  const projectsByKey = Object.fromEntries(
+    await Promise.all(
+      WORKS_CATEGORY_ORDER.map(async (key: WorksCategoryKey) => {
+        const category = matched[key];
+        const projects = category
+          ? await listPublishedProjects({ categoryId: category.id })
+          : [];
+        return [key, projects] as const;
+      }),
+    ),
+  ) as Record<
+    WorksCategoryKey,
+    Awaited<ReturnType<typeof listPublishedProjects>>
+  >;
+
+  const fallbackLabels: Record<WorksCategoryKey, string> = {
+    graphicDesign: dictionary.works.categories.graphicDesign,
+    webDevelopment: dictionary.works.categories.webDevelopment,
+    uiDesign: dictionary.works.categories.uiDesign,
+  };
+
+  const tiles: WorksCategoryTile[] = WORKS_CATEGORY_ORDER.map((key) => {
+    const category = matched[key];
+    return {
+      key,
+      label: category?.name ?? fallbackLabels[key],
+      href: category ? `/${lang}/works?categoryId=${category.id}` : null,
+      count: projectsByKey[key]?.length ?? 0,
+      active: key === selectedKey,
+      available: Boolean(category),
+    };
+  });
+
+  const projects = projectsByKey[selectedKey] ?? [];
 
   return (
     <div className="page-container flex flex-col gap-8 pt-12 pb-16">
@@ -53,82 +94,28 @@ async function WorksResults({ params, searchParams }: PageParams) {
         {dictionary.nav.works}
       </h1>
 
-      <form
-        method="get"
-        action={`/${lang}/works`}
-        aria-label={filters.label}
-        className="grid gap-4 rounded-2xl border border-zinc-200 bg-surface p-4 shadow-sm shadow-black/5 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
-      >
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="works-category"
-            className="text-sm font-medium text-ink"
-          >
-            {filters.category}
-          </label>
-          <Select
-            id="works-category"
-            name="categoryId"
-            value={categoryId ?? ""}
-          >
-            <option value="">{filters.allCategories}</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
-        </div>
+      <WorksCategoryNav
+        label={dictionary.works.categories.label}
+        tiles={tiles}
+      />
 
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="works-subcategory"
-            className="text-sm font-medium text-ink"
-          >
-            {filters.subCategory}
-          </label>
-          <Select
-            id="works-subcategory"
-            name="subCategoryId"
-            value={subCategoryId ?? ""}
-          >
-            <option value="">{filters.allSubCategories}</option>
-            {categories.map((category) => (
-              <optgroup key={category.id} label={category.name}>
-                {category.subCategories.map((subCategory) => (
-                  <option key={subCategory.id} value={subCategory.id}>
-                    {subCategory.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-2">
-          <button type="submit" className={buttonClasses("primary", "md")}>
-            {filters.apply}
-          </button>
-          <a
-            href={`/${lang}/works`}
-            className={buttonClasses("secondary", "md")}
-          >
-            {filters.reset}
-          </a>
-        </div>
-      </form>
-
-      <ul className="grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project) => (
-          <li key={project.id}>
-            <ProjectCard
-              project={project}
-              featuredLabel={dictionary.home.featuredWorks.featuredLabel}
-              closeLabel={dictionary.works.modal.close}
-            />
-          </li>
-        ))}
-      </ul>
+      {projects.length > 0 ? (
+        <ul className="grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <ProjectCard
+                project={project}
+                featuredLabel={dictionary.home.featuredWorks.featuredLabel}
+                closeLabel={dictionary.works.modal.close}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-2xl border border-zinc-200 p-5 text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+          {dictionary.works.categories.empty}
+        </p>
+      )}
     </div>
   );
 }

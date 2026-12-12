@@ -24,7 +24,10 @@ butuh browser/DB/Supabase/production nyata.
 
 Semua 13 item terpetakan ke bukti test/build/inspeksi di commit `366a056`
 (`public-projects-acceptance.test` untuk Published-only, filter,
-Featured-first/maks-3, ordering terbaru; modal/card/navbar/footer/
+Featured-first/maks-3, ordering terbaru. Revisi pemilik pasca-099:
+filter Works diganti 3 tile kategori menyamping (Graphic Design,
+Web Development, UI Design; dicocokkan dinamis ke kategori DB),
+klik tile menampilkan project kategori itu (`WorksCategoryNav`). modal/card/navbar/footer/
 language/proxy tests). Pengecualian jujur: tombol Download CV hanya
 tampil bila file CV pemilik tersedia (`hasCvFile`, Task 096).
 

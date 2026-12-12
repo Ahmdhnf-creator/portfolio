@@ -125,17 +125,15 @@
     }
   },
   "works": {
-    "filters": {
-      "label": "Filter projects",
-      "category": "Category",
-      "subCategory": "Subcategory",
-      "allCategories": "All categories",
-      "allSubCategories": "All subcategories",
-      "apply": "Apply filters",
-      "reset": "Reset"
-    },
     "modal": {
       "close": "Close"
+    },
+    "categories": {
+      "graphicDesign": "Graphic Design",
+      "webDevelopment": "Web Development",
+      "uiDesign": "UI Design",
+      "label": "Categories",
+      "empty": "No projects in this category yet."
     }
   },
   "adminLogout": {
