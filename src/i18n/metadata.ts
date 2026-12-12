@@ -8,8 +8,27 @@ import { type Locale, defaultLocale } from "./config";
 export const SITE_NAME = "Hanif Abqari"; // nama PRD §5.1, id + en sama
 export const PLACEHOLDER = "[...]";
 
-function isPlaceholder(value: string | undefined): boolean {
-  return !value || value.trim() === "" || value.trim() === PLACEHOLDER;
+export function isPlaceholder(value: string | undefined): boolean {
+  if (!value) return true;
+  const trimmed = value.trim();
+  return (
+    trimmed === "" ||
+    trimmed === PLACEHOLDER ||
+    (trimmed.startsWith("[") && trimmed.endsWith("]"))
+  );
+}
+
+// Title/description final belum ada (`[...]` / `[Portfolio Title]`):
+// jangan bocorkan placeholder ke <title>/meta — pakai fallback aman.
+export function metaText(value: string | undefined, fallback: string): string {
+  return isPlaceholder(value) ? fallback : (value as string).trim();
+}
+
+export function adminPageMetadata(title: string): Metadata {
+  return {
+    title: metaText(title, SITE_NAME),
+    robots: { index: false, follow: false },
+  };
 }
 
 export function baseUrl(): URL | undefined {
@@ -64,6 +83,8 @@ export function createPageMetadata({
   description: string;
   path?: string; // canonical penuh ber-prefix locale, mis. /id/about
 }): Metadata {
+  const resolvedTitle = metaText(title, SITE_NAME);
+  const resolvedDescription = metaText(description, SITE_NAME);
   const canonical = withLocale(locale, path ?? `/${locale}`);
   const suffix = stripLocalePrefix(canonical);
   const idPath = `/id${suffix === "/" ? "" : suffix}`;
@@ -71,8 +92,8 @@ export function createPageMetadata({
   const defaultPath = `/${defaultLocale}${suffix === "/" ? "" : suffix}`;
 
   return {
-    title,
-    description,
+    title: resolvedTitle,
+    description: resolvedDescription,
     alternates: {
       canonical,
       languages: {
@@ -84,8 +105,8 @@ export function createPageMetadata({
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      title,
-      description,
+      title: resolvedTitle,
+      description: resolvedDescription,
       url: canonical,
       locale: localeCode(locale),
       alternateLocale: alternateLocaleCode(locale),
@@ -93,8 +114,8 @@ export function createPageMetadata({
     },
     twitter: {
       card: hasImage ? "summary_large_image" : "summary",
-      title,
-      description,
+      title: resolvedTitle,
+      description: resolvedDescription,
       ...(hasImage ? { images: [OG_IMAGE] } : {}),
     },
   };

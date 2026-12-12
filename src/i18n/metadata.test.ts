@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { createPageMetadata } from "./metadata";
+import { adminPageMetadata, createPageMetadata, metaText } from "./metadata";
 
 // Baseline unit test (task 033 + task 031 `createPageMetadata`); no mocks;
 // real pure production code; assertions intact. Lebih banyak test siap
@@ -43,4 +43,43 @@ test("createPageMetadata returns id+en-ready canonical + hreflang + OG + twitter
   assert.equal(twitter.title, "Judul");
   assert.equal(twitter.description, "Deskripsi");
   assert.equal(twitter.images, undefined);
+});
+
+test("097: placeholder title/description never leak into metadata; fallback is site name", () => {
+  for (const placeholder of [
+    "[...]",
+    "[Portfolio Title]",
+    "[Short portfolio description]",
+    "",
+    "   ",
+  ]) {
+    assert.equal(metaText(placeholder, "Hanif Abqari"), "Hanif Abqari");
+  }
+  assert.equal(metaText("Real title", "Hanif Abqari"), "Real title");
+  assert.equal(metaText(undefined, "Hanif Abqari"), "Hanif Abqari");
+
+  const meta = createPageMetadata({
+    locale: "en",
+    title: "[Portfolio Title]",
+    description: "[...]",
+    path: "/en",
+  });
+  assert.equal(meta.title, "Hanif Abqari");
+  assert.equal(meta.description, "Hanif Abqari");
+  const openGraph = meta.openGraph;
+  assert.ok(openGraph);
+  assert.ok("title" in openGraph);
+  assert.equal(openGraph.title, "Hanif Abqari");
+  assert.equal(openGraph.description, "Hanif Abqari");
+});
+
+test("097: adminPageMetadata is title-only + noindex (no canonical/OG for admin)", () => {
+  const meta = adminPageMetadata("Projects");
+  assert.equal(meta.title, "Projects");
+  assert.deepEqual(meta.robots, { index: false, follow: false });
+  assert.equal(meta.openGraph, undefined);
+  assert.equal(meta.alternates, undefined);
+
+  const fallback = adminPageMetadata("[...]");
+  assert.equal(fallback.title, "Hanif Abqari");
 });

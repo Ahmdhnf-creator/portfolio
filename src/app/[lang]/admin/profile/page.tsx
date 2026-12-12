@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import {
@@ -22,6 +23,7 @@ import { AdminProfileName } from "@/components/AdminProfileName";
 import { AdminProfilePhoto } from "@/components/AdminProfilePhoto";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { adminPageMetadata } from "@/i18n/metadata";
 import { getAdminLanguage } from "@/lib/admin-language";
 import {
   getAuthenticatedAdminUid,
@@ -31,6 +33,15 @@ import { prisma } from "@/lib/db";
 import { listAdminDeviceSessions } from "@/lib/repositories/admin-device-repository";
 
 type PageParams = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({
+  params,
+}: PageParams): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const dictionary = await getDictionary(lang);
+  return adminPageMetadata(dictionary.adminProfile.title);
+}
 
 export default async function AdminProfilePage({ params }: PageParams) {
   const { lang } = await params;

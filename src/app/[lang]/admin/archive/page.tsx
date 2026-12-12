@@ -1,14 +1,25 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AdminProjects } from "@/components/AdminProjects";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
+import { adminPageMetadata } from "@/i18n/metadata";
 import { getAdminLanguage } from "@/lib/admin-language";
 import { listArchivedAdminProjects } from "@/lib/repositories/project-repository";
 
 import { restoreArchivedProjectAction } from "../projects/[id]/restore/actions";
 
 type PageParams = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({
+  params,
+}: PageParams): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const dictionary = await getDictionary(lang);
+  return adminPageMetadata(dictionary.adminArchive.title);
+}
 
 export default async function AdminArchivePage({ params }: PageParams) {
   const { lang } = await params;
