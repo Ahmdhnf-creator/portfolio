@@ -221,9 +221,14 @@
       "statusInvalid": "Status harus Draft, Published, atau Archived."
     }
   },
+  "adminEditProject": {
+    "title": "Edit Project",
+    "submit": "Simpan Project"
+  },
   "adminProjects": {
     "title": "Proyek",
     "create": "Buat Project",
+    "edit": "Edit Project",
     "name": "Nama",
     "status": "Status",
     "category": "Kategori",

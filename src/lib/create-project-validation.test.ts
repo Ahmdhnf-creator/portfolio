@@ -107,3 +107,62 @@ test("validateCreateProjectFormData requires exactly one thumbnail + matching va
   const satisfiesShape: CreateProjectValidationErrors = {};
   assert.deepEqual(satisfiesShape, {});
 });
+
+test("validateCreateProjectFormData optionalThumbnail accepts omitted + no-file + blank, rejects invalid replacement", () => {
+  const omitted = validFormData();
+  omitted.delete("thumbnail");
+  assert.deepEqual(
+    validateCreateProjectFormData(omitted, { thumbnailRequired: false }),
+    {},
+  );
+
+  const noFile = validFormData();
+  noFile.set("thumbnail", new File([], "", { type: "" }));
+  assert.deepEqual(
+    validateCreateProjectFormData(noFile, { thumbnailRequired: false }),
+    {},
+  );
+
+  const blank = validFormData();
+  blank.set("thumbnail", "");
+  assert.deepEqual(
+    validateCreateProjectFormData(blank, { thumbnailRequired: false }),
+    {},
+  );
+
+  // Create still requires a thumbnail (default).
+  assert.equal(validateCreateProjectFormData(omitted).thumbnail, "required");
+
+  for (const value of ["[...]", "   ", "null", "unavailable", "not-a-file"]) {
+    const formData = validFormData();
+    formData.set("thumbnail", value);
+    assert.ok(
+      validateCreateProjectFormData(formData, { thumbnailRequired: false })
+        .thumbnail,
+      value,
+    );
+  }
+
+  const gif = validFormData();
+  gif.set("thumbnail", imageFile("image/gif", 4, "x.gif"));
+  assert.equal(
+    validateCreateProjectFormData(gif, { thumbnailRequired: false }).thumbnail,
+    "unsupportedType",
+  );
+
+  const tooLarge = validFormData();
+  tooLarge.set("thumbnail", imageFile("image/png", MAX_THUMBNAIL_BYTES + 1));
+  assert.equal(
+    validateCreateProjectFormData(tooLarge, { thumbnailRequired: false })
+      .thumbnail,
+    "tooLarge",
+  );
+
+  const multiple = validFormData();
+  multiple.append("thumbnail", imageFile());
+  assert.equal(
+    validateCreateProjectFormData(multiple, { thumbnailRequired: false })
+      .thumbnail,
+    "multiple",
+  );
+});

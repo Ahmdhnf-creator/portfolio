@@ -24,6 +24,16 @@ import {
   type ProjectCreateStatus,
 } from "@/lib/create-project-validation";
 
+export type CreateProjectInitialProject = {
+  title: string;
+  categoryId: string;
+  subCategoryId: string | null;
+  thumbnail: string | null;
+  description: string;
+  status: ProjectCreateStatus;
+  featured: boolean;
+};
+
 export type CreateProjectCategory = {
   id: string;
   name: string;
@@ -62,6 +72,20 @@ export type CreateProjectFormLabels = {
     statusInvalid: string;
   };
 };
+
+function renderedThumbnailSrc(value: string | null): string | null {
+  const trimmed = renderedValue(value);
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? trimmed
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 function renderedValue(value: string | null): string | null {
   const trimmed = value?.trim() ?? "";
@@ -122,15 +146,22 @@ export function CreateProjectForm({
   labels,
   feedback,
   action,
+  initialProject,
 }: {
   categories: CreateProjectCategory[];
   labels: CreateProjectFormLabels;
   feedback: Pick<AdminFeedbackMessages, "success" | "failure">;
   action: (formData: FormData) => Promise<{ ok: boolean }>;
+  initialProject?: CreateProjectInitialProject;
 }) {
-  const [categoryId, setCategoryId] = useState("");
-  const [subCategoryId, setSubCategoryId] = useState("");
-  const [featured, setFeatured] = useState(false);
+  const isEdit = initialProject !== undefined;
+  const [categoryId, setCategoryId] = useState(
+    renderedValue(initialProject?.categoryId ?? null) ?? "",
+  );
+  const [subCategoryId, setSubCategoryId] = useState(
+    renderedValue(initialProject?.subCategoryId ?? null) ?? "",
+  );
+  const [featured, setFeatured] = useState(initialProject?.featured ?? false);
   const [fieldErrors, setFieldErrors] = useState<CreateProjectValidationErrors>(
     {},
   );
@@ -144,6 +175,9 @@ export function CreateProjectForm({
   const subCategories = subCategoriesForCategory(
     renderedCategories,
     categoryId,
+  );
+  const currentThumbnailSrc = renderedThumbnailSrc(
+    initialProject?.thumbnail ?? null,
   );
 
   return (
@@ -166,7 +200,9 @@ export function CreateProjectForm({
           if (busy) return;
           const form = event.currentTarget;
           const formData = new FormData(form);
-          const errors = validateCreateProjectFormData(formData);
+          const errors = validateCreateProjectFormData(formData, {
+            thumbnailRequired: !isEdit,
+          });
           setFieldErrors(errors);
           if (Object.keys(errors).length > 0) {
             show({
@@ -185,10 +221,12 @@ export function CreateProjectForm({
               feedback,
             );
             if (ok) {
-              form.reset();
-              setCategoryId("");
-              setSubCategoryId("");
-              setFeatured(false);
+              if (!isEdit) {
+                form.reset();
+                setCategoryId("");
+                setSubCategoryId("");
+                setFeatured(false);
+              }
               setFieldErrors({});
               router.refresh();
             }
@@ -207,6 +245,7 @@ export function CreateProjectForm({
               name="title"
               type="text"
               required
+              defaultValue={renderedValue(initialProject?.title ?? null) ?? ""}
               invalid={Boolean(fieldErrors.title)}
               aria-invalid={Boolean(fieldErrors.title)}
             />
@@ -257,22 +296,31 @@ export function CreateProjectForm({
             </Select>
           </FormField>
 
-          <FormField
-            label={labels.thumbnail}
-            required
-            hint={labels.thumbnailHint}
-            error={fieldError("thumbnail", fieldErrors, labels.errors)}
-          >
-            <Input
-              name="thumbnail"
-              type="file"
-              required
-              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-              invalid={Boolean(fieldErrors.thumbnail)}
-              aria-invalid={Boolean(fieldErrors.thumbnail)}
-              className="file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium"
-            />
-          </FormField>
+          <div className="flex flex-col gap-3">
+            {currentThumbnailSrc ? (
+              <img
+                src={currentThumbnailSrc}
+                alt={labels.thumbnail}
+                className="max-h-48 w-full rounded-xl border border-zinc-200 object-contain dark:border-zinc-800"
+              />
+            ) : null}
+            <FormField
+              label={labels.thumbnail}
+              required={!isEdit}
+              hint={labels.thumbnailHint}
+              error={fieldError("thumbnail", fieldErrors, labels.errors)}
+            >
+              <Input
+                name="thumbnail"
+                type="file"
+                required={!isEdit}
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                invalid={Boolean(fieldErrors.thumbnail)}
+                aria-invalid={Boolean(fieldErrors.thumbnail)}
+                className="file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium"
+              />
+            </FormField>
+          </div>
 
           <FormField
             label={labels.description}
@@ -283,6 +331,9 @@ export function CreateProjectForm({
               name="description"
               type="text"
               required
+              defaultValue={
+                renderedValue(initialProject?.description ?? null) ?? ""
+              }
               invalid={Boolean(fieldErrors.description)}
               aria-invalid={Boolean(fieldErrors.description)}
             />
@@ -296,7 +347,7 @@ export function CreateProjectForm({
             <Select
               name="status"
               required
-              defaultValue="Draft"
+              defaultValue={initialProject?.status ?? "Draft"}
               invalid={Boolean(fieldErrors.status)}
               aria-invalid={Boolean(fieldErrors.status)}
             >

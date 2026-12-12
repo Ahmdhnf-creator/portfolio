@@ -231,6 +231,50 @@ test("rendered Projects Create action id + en + keyboard + responsive + no hardc
   }
 });
 
+test("rendered Projects Edit action id + en + keyboard + responsive + no hardcoded output", () => {
+  for (const [locale, messages] of [
+    ["id", id],
+    ["en", en],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale={locale}
+        labels={messages.adminProjects}
+        projects={sampleProjects.slice(0, 1)}
+      />,
+    );
+    assert.ok(html.includes(messages.adminProjects.edit));
+    assert.ok(html.includes(`href="/${locale}/admin/projects/draft-id/edit"`));
+    assert.match(html, /focus-visible/);
+    assert.match(html, /w-full/);
+    assert.doesNotMatch(
+      html,
+      /\[\.\.\.\]|test value|test leftover|printed secret/i,
+    );
+  }
+});
+
+test('rendered project status hides `[...]`, `""`, blank, `null`, unavailable, invalid output (no empty wrappers)', () => {
+  for (const status of ["[...]", "", "   ", null, "unavailable", "Deleted"]) {
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale="en"
+        labels={en.adminProjects}
+        projects={[
+          {
+            ...sampleProjects[0],
+            status: status as never,
+          },
+        ]}
+      />,
+    );
+    assert.doesNotMatch(html, /\[\.\.\.\]|Deleted/i);
+    assert.doesNotMatch(html, /<dd[^>]*>\s*<\/dd>/);
+    assert.doesNotMatch(html, /<span class="shrink-0[^>]*>\s*<\/span>/);
+    assert.doesNotMatch(html, />Status</i);
+  }
+});
+
 test("rendered project list accurate empty + optional hidden + no invented + no test value", () => {
   const html = renderToStaticMarkup(
     <AdminProjects locale="en" labels={en.adminProjects} projects={[]} />,

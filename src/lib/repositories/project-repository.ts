@@ -19,7 +19,8 @@ import type { AdminMutationOptions } from "./category-repository";
 // Project repository (server-only; task 039 + task035/037). Server
 // validation + DB `Restrict` + matching `categoryId/subCategoryId`;
 // `Featured` hanya `setProjectFeatured` + `setProjectFeaturedAuthorized`
-// race-safe + admin; no rendered caller + no revalidation + no search.
+// race-safe + admin; rendered caller admin saja (`listAdminProjects` /
+// `findAdminProject`, task 075/077); no search.
 export type ProjectRecord = Project;
 
 export type ProjectCreate = {
@@ -39,6 +40,7 @@ export type ProjectUpdate = {
   thumbnail?: string;
   description?: string;
   status?: ProjectStatus;
+  featured?: boolean;
 };
 
 // Public query (task 040): only Published + Featured max3 + ordering +
@@ -109,6 +111,29 @@ export async function listAdminProjects(): Promise<AdminProject[]> {
     include: { category: true, subCategory: true },
     orderBy: [{ createdAt: "desc" }],
   }); // no name search + no status filter.
+}
+
+export async function findAdminProject(
+  id: string,
+): Promise<AdminProject | null> {
+  await requireAdmin(getAuthenticatedAdminUid); // server check; all statuses.
+  if (typeof id !== "string") {
+    throw new RepositoryValidationError("id wajib non-empty string.");
+  }
+  const trimmedId = id.trim();
+  const normalizedId = trimmedId.toLowerCase();
+  if (
+    trimmedId === "" ||
+    trimmedId === "[...]" ||
+    normalizedId === "null" ||
+    normalizedId === "unavailable"
+  ) {
+    throw new RepositoryValidationError("id wajib non-empty string.");
+  }
+  return prisma.project.findUnique({
+    where: { id: trimmedId },
+    include: { category: true, subCategory: true },
+  });
 }
 
 function optionalFilterId(value: unknown, field: string): string | undefined {
@@ -265,6 +290,10 @@ export async function updateProject(
     optionalSubCategoryId === undefined
       ? current.subCategoryId
       : optionalSubCategoryId;
+  const featured =
+    update.featured === undefined
+      ? current.featured
+      : requireBoolean(update.featured, "featured");
 
   await checkProjectReferences(categoryId, subCategoryId);
 
@@ -277,9 +306,34 @@ export async function updateProject(
       thumbnail,
       description,
       status,
-      // no `featured`, no `id`, no timestamps; no status shortcuts.
+      // no direct `featured`, no `id`, no timestamps; no status shortcuts.
     },
   });
+
+  if (featured !== current.featured) {
+    try {
+      await setProjectFeatured(trimmedId, featured);
+    } catch (error) {
+      // Compensate partial update; preserve Featured limit + invariant.
+      await prisma.project
+        .update({
+          where: { id: trimmedId },
+          data: {
+            title: current.title,
+            categoryId: current.categoryId,
+            subCategoryId: current.subCategoryId,
+            thumbnail: current.thumbnail,
+            description: current.description,
+            status: current.status,
+          },
+        })
+        .catch(() => {});
+      throw error;
+    }
+    revalidateProjects(); // after success incl Featured change
+    return findProjectOrThrow(trimmedId);
+  }
+
   revalidateProjects(); // after success incl publish/archive/draft/restore
   return updated;
 }

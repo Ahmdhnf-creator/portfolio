@@ -8,6 +8,7 @@ import { buttonClasses } from "@/components/ui";
 export type AdminProjectsLabels = {
   title: string;
   create: string;
+  edit: string;
   name: string;
   status: string;
   category: string;
@@ -99,6 +100,15 @@ export function AdminProjects({
             );
             const createdAt = formatDate(project.createdAt ?? null, locale);
             const updatedAt = formatDate(project.updatedAt ?? null, locale);
+            const statusLabel = (
+              ["Draft", "Published", "Archived"] as const
+            ).includes(project.status)
+              ? renderedValue(labels.statuses[project.status])
+              : null;
+            const editLabel = renderedValue(labels.edit);
+            const editHref = renderedValue(project.id)
+              ? `/${locale}/admin/projects/${project.id}/edit`
+              : null;
             return (
               <li key={project.id} className="w-full">
                 <details className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-5">
@@ -109,9 +119,11 @@ export function AdminProjects({
                           {title}
                         </span>
                       ) : null}
-                      <span className="shrink-0 rounded-full border border-zinc-200 px-3 py-1 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
-                        {labels.statuses[project.status]}
-                      </span>
+                      {statusLabel ? (
+                        <span className="shrink-0 rounded-full border border-zinc-200 px-3 py-1 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+                          {statusLabel}
+                        </span>
+                      ) : null}
                     </span>
                   </summary>
                   <dl className="mt-4 grid gap-4 text-sm lg:grid-cols-2">
@@ -125,14 +137,16 @@ export function AdminProjects({
                         </dd>
                       </div>
                     ) : null}
-                    <div>
-                      <dt className="text-zinc-600 dark:text-zinc-400">
-                        {labels.status}
-                      </dt>
-                      <dd className="mt-1 text-ink dark:text-zinc-100">
-                        {labels.statuses[project.status]}
-                      </dd>
-                    </div>
+                    {statusLabel ? (
+                      <div>
+                        <dt className="text-zinc-600 dark:text-zinc-400">
+                          {labels.status}
+                        </dt>
+                        <dd className="mt-1 text-ink dark:text-zinc-100">
+                          {statusLabel}
+                        </dd>
+                      </div>
+                    ) : null}
                     {categoryName ? (
                       <div>
                         <dt className="text-zinc-600 dark:text-zinc-400">
@@ -200,6 +214,20 @@ export function AdminProjects({
                       </div>
                     ) : null}
                   </dl>
+                  {editLabel && editHref ? (
+                    <div className="mt-4 flex w-full sm:justify-end">
+                      <Link
+                        href={editHref}
+                        className={buttonClasses(
+                          "secondary",
+                          "md",
+                          "w-full sm:w-auto",
+                        )}
+                      >
+                        {editLabel}
+                      </Link>
+                    </div>
+                  ) : null}
                 </details>
               </li>
             );

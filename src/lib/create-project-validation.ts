@@ -41,6 +41,7 @@ function invalidRequiredText(formData: FormData, field: string): boolean {
 
 export function validateCreateProjectFormData(
   formData: FormData,
+  { thumbnailRequired = true }: { thumbnailRequired?: boolean } = {},
 ): CreateProjectValidationErrors {
   const errors: CreateProjectValidationErrors = {};
 
@@ -68,11 +69,24 @@ export function validateCreateProjectFormData(
   }
 
   const thumbnails = formData.getAll("thumbnail");
-  if (thumbnails.length === 0) errors.thumbnail = "required";
-  else if (thumbnails.length > 1) errors.thumbnail = "multiple";
+  const isOmittedThumbnail = (value: FormDataEntryValue | null): boolean =>
+    value === null ||
+    value === "" ||
+    (value instanceof File &&
+      value.size === 0 &&
+      (value.name ?? "").trim() === "");
+  if (thumbnails.length === 0) {
+    if (thumbnailRequired) errors.thumbnail = "required";
+  } else if (thumbnails.length > 1) errors.thumbnail = "multiple";
   else {
     const thumbnail = thumbnails[0];
-    if (thumbnail === null || thumbnail === undefined || thumbnail === "") {
+    if (!thumbnailRequired && isOmittedThumbnail(thumbnail)) {
+      // No replacement chosen on edit; keep current thumbnail.
+    } else if (
+      thumbnail === null ||
+      thumbnail === undefined ||
+      thumbnail === ""
+    ) {
       errors.thumbnail = "required";
     } else if (!(thumbnail instanceof File)) {
       errors.thumbnail = invalidPlaceholderThumbnail(thumbnail)

@@ -221,9 +221,14 @@
       "statusInvalid": "Status must be Draft, Published, or Archived."
     }
   },
+  "adminEditProject": {
+    "title": "Edit Project",
+    "submit": "Save Project"
+  },
   "adminProjects": {
     "title": "Projects",
     "create": "Create Project",
+    "edit": "Edit Project",
     "name": "Name",
     "status": "Status",
     "category": "Category",
