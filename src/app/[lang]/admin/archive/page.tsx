@@ -6,6 +6,8 @@ import { getDictionary } from "@/i18n/dictionary";
 import { getAdminLanguage } from "@/lib/admin-language";
 import { listArchivedAdminProjects } from "@/lib/repositories/project-repository";
 
+import { restoreArchivedProjectAction } from "../projects/[id]/restore/actions";
+
 type PageParams = { params: Promise<{ lang: string }> };
 
 export default async function AdminArchivePage({ params }: PageParams) {
@@ -28,6 +30,16 @@ export default async function AdminArchivePage({ params }: PageParams) {
         noProjects: dictionary.adminArchive.empty,
       }}
       projects={projects}
+      feedback={dictionary.adminFeedback}
+      restoreLabels={{
+        restore: dictionary.adminArchive.restore,
+        restoreStatus: dictionary.adminArchive.restoreStatus,
+        statuses: {
+          Draft: dictionary.adminProjects.statuses.Draft,
+          Published: dictionary.adminProjects.statuses.Published,
+        },
+      }}
+      restoreAction={restoreArchivedProjectAction}
     />
   );
 }

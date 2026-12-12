@@ -9,6 +9,10 @@ import {
   type AdminDeleteProjectLabels,
 } from "@/components/AdminDeleteProject";
 import { AdminProjectFeatured } from "@/components/AdminProjectFeatured";
+import {
+  AdminProjectRestore,
+  type AdminProjectRestoreLabels,
+} from "@/components/AdminProjectRestore";
 import { AdminProjectStatus } from "@/components/AdminProjectStatus";
 import { buttonClasses } from "@/components/ui";
 import type { ProjectCreateStatus } from "@/lib/create-project-validation";
@@ -71,6 +75,8 @@ export function AdminProjects({
   deleteAction,
   statusAction,
   featuredAction,
+  restoreLabels,
+  restoreAction,
 }: {
   locale: Locale;
   labels: AdminProjectsLabels;
@@ -85,6 +91,11 @@ export function AdminProjects({
   featuredAction?: (
     projectId: string,
     featured: boolean,
+  ) => Promise<{ ok: boolean }>;
+  restoreLabels?: AdminProjectRestoreLabels;
+  restoreAction?: (
+    projectId: string,
+    status: "Draft" | "Published",
   ) => Promise<{ ok: boolean }>;
 }) {
   const createLabel = renderedValue(labels.create);
@@ -151,6 +162,15 @@ export function AdminProjects({
               featuredLabel &&
               project.status === "Published" &&
               typeof project.featured === "boolean",
+            );
+            const canRestore = Boolean(
+              renderedProjectId &&
+              restoreAction &&
+              restoreLabels &&
+              feedback &&
+              project.status === "Archived" &&
+              renderedValue(restoreLabels.restore) &&
+              renderedValue(restoreLabels.restoreStatus),
             );
             const canDelete = Boolean(
               renderedProjectId &&
@@ -268,6 +288,16 @@ export function AdminProjects({
                       </div>
                     ) : null}
                   </dl>
+                  {canRestore && restoreAction && restoreLabels && feedback ? (
+                    <div className="mt-4">
+                      <AdminProjectRestore
+                        projectId={project.id}
+                        labels={restoreLabels}
+                        feedback={feedback}
+                        action={restoreAction}
+                      />
+                    </div>
+                  ) : null}
                   {(editLabel && editHref) ||
                   canDelete ||
                   canChangeStatus ||

@@ -284,7 +284,9 @@
   },
   "adminArchive": {
     "title": "Arsip",
-    "empty": "Belum ada project diarsipkan."
+    "empty": "Belum ada project diarsipkan.",
+    "restore": "Pulihkan",
+    "restoreStatus": "Status pulihkan"
   },
   "adminProfile": {
     "title": "Pengaturan Profil",

@@ -284,7 +284,9 @@
   },
   "adminArchive": {
     "title": "Archive",
-    "empty": "No archived projects."
+    "empty": "No archived projects.",
+    "restore": "Restore",
+    "restoreStatus": "Restore status"
   },
   "adminProfile": {
     "title": "Profile Settings",

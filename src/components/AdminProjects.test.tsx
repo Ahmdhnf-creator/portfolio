@@ -434,6 +434,64 @@ test("rendered archive mode (088): Archive title + no Create + Archived only fro
   }
 });
 
+test("rendered archive restore only for Archived (089): explicit Draft default; hidden for Draft project", async () => {
+  const { AppRouterContext } =
+    await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const { ToastProvider } = await import("@/components/ui");
+
+  const restoreLabelsFor = (messages: typeof en | typeof id) => ({
+    restore: messages.adminArchive.restore,
+    restoreStatus: messages.adminArchive.restoreStatus,
+    statuses: {
+      Draft: messages.adminProjects.statuses.Draft,
+      Published: messages.adminProjects.statuses.Published,
+    },
+  });
+
+  for (const messages of [en, id]) {
+    const archived = sampleProjects.filter((p) => p.status === "Archived");
+    const html = renderToStaticMarkup(
+      <AppRouterContext.Provider value={{ refresh() {} } as never}>
+        <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+          <AdminProjects
+            locale="en"
+            labels={{
+              ...messages.adminProjects,
+              title: messages.adminArchive.title,
+              create: "",
+              noProjects: messages.adminArchive.empty,
+            }}
+            projects={archived}
+            feedback={messages.adminFeedback}
+            restoreLabels={restoreLabelsFor(messages)}
+            restoreAction={async () => ({ ok: true })}
+          />
+        </ToastProvider>
+      </AppRouterContext.Provider>,
+    );
+    assert.ok(html.includes(messages.adminArchive.restore));
+    assert.match(html, /value="Draft"[^>]*selected|selected[^>]*value="Draft"/);
+    assert.match(html, /value="Published"/);
+    assert.doesNotMatch(html, /value="Archived"/);
+
+    const draftHtml = renderToStaticMarkup(
+      <AppRouterContext.Provider value={{ refresh() {} } as never}>
+        <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+          <AdminProjects
+            locale="en"
+            labels={messages.adminProjects}
+            projects={[sampleProjects[0]]}
+            feedback={messages.adminFeedback}
+            restoreLabels={restoreLabelsFor(messages)}
+            restoreAction={async () => ({ ok: true })}
+          />
+        </ToastProvider>
+      </AppRouterContext.Provider>,
+    );
+    assert.ok(!draftHtml.includes(messages.adminArchive.restoreStatus));
+  }
+});
+
 test("rendered project list accurate empty + optional hidden + no invented + no test value", () => {
   const html = renderToStaticMarkup(
     <AdminProjects locale="en" labels={en.adminProjects} projects={[]} />,
