@@ -44,10 +44,10 @@ milik pemilik terlihat di bawah.
 | Item §14 | Keputusan | Diimplementasikan | Status |
 |---|---|---|---|
 | Education/Experience di About | Tidak tampil v1 (003) | About hanya intro/skills/tools/portrait | Hijau |
-| Daftar final Skills | Template 004, nilai pemilik | Struktur grup+item dari dictionary | Pending pemilik (096) |
-| Daftar final Tools | Template 005, nilai pemilik | Struktur grup dari dictionary | Pending pemilik (096) |
-| Teks perkenalan/deskripsi | Template 004/006, nilai pemilik | Slot teks dari dictionary | Pending pemilik (096) |
-| Tagline footer | Template 006, nilai pemilik | Slot `footer.tagline` | Pending pemilik (096) |
+| Daftar final Skills | Template 004, nilai pemilik | Item terisi (copy disusun, dapat disesuaikan pemilik) | Terisi 2026 (096 lanjutan) |
+| Daftar final Tools | Template 005, nilai pemilik | Item terisi (nama tool umum) | Terisi 2026 (096 lanjutan) |
+| Teks perkenalan/deskripsi | Template 004/006, nilai pemilik | Copy final id+en terisi | Terisi 2026 (096 lanjutan) |
+| Tagline footer | Template 006, nilai pemilik | `footer.tagline` terisi id+en | Terisi 2026 (096 lanjutan) |
 | Email/WhatsApp/IG/GitHub/LinkedIn | Template 007; kosong = tersembunyi | `SocialLinks` hide placeholder | Pending pemilik (096) |
 | File CV final | Template 008; tanpa file palsu | Tombol tampil hanya bila `hasCvFile` | Pending pemilik (096) |
 | Foto portrait final | Template 008; tanpa aset palsu | Placeholder badge sampai `PORTRAIT_SRC` terisi | Pending pemilik (096) |
@@ -81,5 +81,6 @@ built-in logging) sudah final di PRD dan tidak lagi pending.
   sticky-scroll, klik modal) — tidak ada tooling browser di environment.
 - PostgreSQL/Supabase/Resend live (migrasi pending 2, storage, email).
 - Production + domain final — Task 102.
-- Konten final pemilik (Task 096) — inventaris placeholder terkunci
-  allowlist di test i18n (093).
+- Konten final pemilik (Task 096): teks `[...]` di messages sudah terisi
+  id+en (test 093 kini melarang placeholder tersisa); yang masih pending
+  pemilik hanya aset/tautan: file CV, foto portrait, nilai kanal sosial.

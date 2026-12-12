@@ -16,12 +16,12 @@
     }
   },
   "meta": {
-    "title": "[Judul Portfolio]",
-    "description": "[Deskripsi singkat portfolio]"
+    "title": "Hanif Abqari — Creative Designer & Developer",
+    "description": "Portofolio Hanif Abqari, desainer kreatif dan developer yang menyusun visual yang jelas dan pengalaman digital yang andal di bidang branding, UI/UX, web, dan aplikasi."
   },
   "home": {
     "contact": {
-      "intro": "[...]"
+      "intro": "Punya proyek dalam pikiran atau sekadar ingin menyapa? Silakan hubungi saya melalui kanal di bawah ini."
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
@@ -33,8 +33,8 @@
       "appDevelopment": "App Development"
     },
     "aboutPreview": {
-      "intro": "[...]",
-      "cta": "[...]"
+      "intro": "Saya memadukan desain visual dengan pengembangan front-end untuk mengubah ide menjadi pengalaman digital yang jelas dan mudah dipakai — dari identitas merek dan antarmuka hingga situs web dan aplikasi yang responsif.",
+      "cta": "Tentang saya"
     },
     "hero": {
       "name": "Hanif Abqari",
@@ -53,32 +53,48 @@
   },
   "about": {
     "metadata": {
-      "title": "[...]",
-      "description": "[...]"
+      "title": "Tentang — Hanif Abqari",
+      "description": "Tentang Hanif Abqari — desainer kreatif dan developer yang berkarya di bidang desain grafis, UI/UX design, web, dan pengembangan aplikasi."
     },
-    "title": "[...]",
+    "title": "Tentang Saya",
     "personalIntroduction": {
       "title": "Personal Introduction",
-      "body": "[...]"
+      "body": "Halo, saya Hanif Abqari — desainer kreatif dan developer yang senang mengubah ide mentah menjadi pengalaman digital yang jelas dan ramah. Karya saya bergerak di antara desain grafis, desain UI/UX, dan pengembangan front-end untuk web dan aplikasi: membangun identitas visual, merancang antarmuka yang langsung dipahami pengguna, dan menyusun halaman responsif yang tetap cepat dan mudah dibaca. Saya peduli pada tata letak yang rapi, tipografi yang jujur, dan detail-detail kecil yang membuat produk terasa dipikirkan dengan baik — dari sketsa pertama hingga halaman yang terbit."
     },
     "skills": {
       "title": "Skills & Expertise",
       "groups": [
         {
           "name": "Graphic Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Desain identitas merek & logo",
+            "Tipografi & tata letak",
+            "Ilustrasi & aset visual"
+          ]
         },
         {
           "name": "UI/UX Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Wireframing & prototyping",
+            "Desain interaksi",
+            "Sistem desain"
+          ]
         },
         {
           "name": "Web Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Situs web responsif",
+            "Pengembangan front-end (React / Next.js)",
+            "Dari desain ke kode"
+          ]
         },
         {
           "name": "App Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Antarmuka aplikasi mobile",
+            "UI lintas platform",
+            "Prototipe aplikasi"
+          ]
         }
       ]
     },
@@ -87,25 +103,25 @@
       "groups": [
         {
           "name": "Design Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Figma", "Adobe Photoshop", "Adobe Illustrator"]
         },
         {
           "name": "Programming Languages",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["JavaScript", "TypeScript", "HTML & CSS"]
         },
         {
           "name": "Frameworks & Libraries",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["React", "Next.js", "Tailwind CSS"]
         },
         {
           "name": "Development Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Git & GitHub", "Visual Studio Code", "npm"]
         }
       ]
     },
     "portrait": {
-      "alt": "[...]",
-      "pending": "[...]"
+      "alt": "Potret Hanif Abqari",
+      "pending": "Potret segera hadir"
     }
   },
   "works": {
@@ -352,8 +368,8 @@
   },
   "footer": {
     "name": "HANIF ABQARI",
-    "tagline": "[...]",
-    "copyright": "© [...] Hanif Abqari. [...]",
+    "tagline": "Visual yang jelas, pengalaman digital yang andal.",
+    "copyright": "© 2026 Hanif Abqari. Hak cipta dilindungi.",
     "socialLabel": "Media sosial",
     "navLabel": "Navigasi situs",
     "email": "Email",

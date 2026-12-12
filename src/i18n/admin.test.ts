@@ -17,28 +17,19 @@ function leafValues(
   value: unknown,
   prefix = "",
 ): Array<{ path: string; value: string }> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return typeof value === "string" ? [{ path: prefix, value }] : [];
+  if (typeof value === "string") return [{ path: prefix, value }];
+  if (Array.isArray(value)) {
+    return value.flatMap((child, index) =>
+      leafValues(child, `${prefix}[${index}]`),
+    );
   }
+  if (!value || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, child]) =>
     leafValues(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 
-test("093: all id + en values non-empty; `[...]` only in owner-pending allowlist, identical both locales", () => {
-  const pendingAllowlist = [
-    "home.contact.intro",
-    "home.aboutPreview.intro",
-    "home.aboutPreview.cta",
-    "about.metadata.title",
-    "about.metadata.description",
-    "about.title",
-    "about.personalIntroduction.body",
-    "about.portrait.alt",
-    "about.portrait.pending",
-    "footer.tagline",
-  ].sort();
-
+test("093+096: all id + en values non-empty; no bracket placeholder text remains in messages", () => {
   for (const messages of [en, id]) {
     const leaves = leafValues(messages);
     assert.ok(leaves.length > 0);
@@ -50,10 +41,17 @@ test("093: all id + en values non-empty; `[...]` only in owner-pending allowlist
     );
     assert.deepEqual(
       leaves
-        .filter((leaf) => leaf.value.trim() === "[...]")
+        .filter((leaf) => /^\[.*\]$/.test(leaf.value.trim()))
         .map((leaf) => leaf.path)
         .sort(),
-      pendingAllowlist,
+      [],
+    );
+    assert.deepEqual(
+      leaves
+        .filter((leaf) => leaf.value.includes("[...]"))
+        .map((leaf) => leaf.path)
+        .sort(),
+      [],
     );
   }
 });

@@ -16,12 +16,12 @@
     }
   },
   "meta": {
-    "title": "[Portfolio Title]",
-    "description": "[Short portfolio description]"
+    "title": "Hanif Abqari — Creative Designer & Developer",
+    "description": "Portfolio of Hanif Abqari, a creative designer and developer crafting clear visuals and dependable digital experiences across branding, UI/UX, web, and apps."
   },
   "home": {
     "contact": {
-      "intro": "[...]"
+      "intro": "Have a project in mind or just want to say hello? Feel free to reach out through any of these channels."
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
@@ -33,8 +33,8 @@
       "appDevelopment": "App Development"
     },
     "aboutPreview": {
-      "intro": "[...]",
-      "cta": "[...]"
+      "intro": "I blend visual design with front-end development to turn ideas into clear, usable digital experiences — from brand identities and interfaces to responsive websites and apps.",
+      "cta": "More about me"
     },
     "hero": {
       "name": "Hanif Abqari",
@@ -53,32 +53,48 @@
   },
   "about": {
     "metadata": {
-      "title": "[...]",
-      "description": "[...]"
+      "title": "About — Hanif Abqari",
+      "description": "About Hanif Abqari — creative designer and developer working across graphic design, UI/UX design, web, and app development."
     },
-    "title": "[...]",
+    "title": "About Me",
     "personalIntroduction": {
       "title": "Personal Introduction",
-      "body": "[...]"
+      "body": "Hello, I'm Hanif Abqari — a creative designer and developer who enjoys turning rough ideas into clear, friendly digital experiences. My work moves between graphic design, UI/UX design, and front-end development for the web and apps: building visual identities, designing interfaces people understand at a glance, and assembling responsive pages that stay fast and readable. I care about tidy layouts, honest typography, and the small details that make a product feel considered — from the first sketch to the shipped page."
     },
     "skills": {
       "title": "Skills & Expertise",
       "groups": [
         {
           "name": "Graphic Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Brand identity & logo design",
+            "Typography & layout",
+            "Illustration & visual assets"
+          ]
         },
         {
           "name": "UI/UX Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Wireframing & prototyping",
+            "Interaction design",
+            "Design systems"
+          ]
         },
         {
           "name": "Web Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Responsive websites",
+            "Front-end development (React / Next.js)",
+            "Design-to-code"
+          ]
         },
         {
           "name": "App Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Mobile app interfaces",
+            "Cross-platform UI",
+            "App prototyping"
+          ]
         }
       ]
     },
@@ -87,25 +103,25 @@
       "groups": [
         {
           "name": "Design Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Figma", "Adobe Photoshop", "Adobe Illustrator"]
         },
         {
           "name": "Programming Languages",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["JavaScript", "TypeScript", "HTML & CSS"]
         },
         {
           "name": "Frameworks & Libraries",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["React", "Next.js", "Tailwind CSS"]
         },
         {
           "name": "Development Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Git & GitHub", "Visual Studio Code", "npm"]
         }
       ]
     },
     "portrait": {
-      "alt": "[...]",
-      "pending": "[...]"
+      "alt": "Portrait of Hanif Abqari",
+      "pending": "Portrait coming soon"
     }
   },
   "works": {
@@ -352,8 +368,8 @@
   },
   "footer": {
     "name": "HANIF ABQARI",
-    "tagline": "[...]",
-    "copyright": "© [...] Hanif Abqari. [...]",
+    "tagline": "Clear visuals, dependable digital experiences.",
+    "copyright": "© 2026 Hanif Abqari. All rights reserved.",
     "socialLabel": "Social media",
     "navLabel": "Site navigation",
     "email": "Email",
