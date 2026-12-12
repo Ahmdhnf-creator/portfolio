@@ -36,6 +36,10 @@ test("rendered modal image uses next/image optimized + sizes + quality + no-crop
   assert.match(openHtml, /sizes="\(max-width: 768px\) 100vw, 800px"/);
   assert.match(openHtml, /q=75/);
   assert.match(openHtml, /object-contain/);
+  // 099: modal shows name, category, description.
+  assert.ok(openHtml.includes("Project title"));
+  assert.ok(openHtml.includes("Category"));
+  assert.ok(openHtml.includes("Project description"));
   assert.match(openHtml, /width="1600"|width='1600'|width="1200"/);
   // 094: dialog fits small screens (min(48rem, 100vw-2rem)), scrolls vertically.
   assert.match(openHtml, /w-\[min\(48rem,calc\(100vw-2rem\)\)\]/);
