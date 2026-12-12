@@ -332,6 +332,50 @@ test("rendered Projects Status select id + en + Draft/Published/Archived + no De
   }
 });
 
+test("rendered Projects Featured toggle only Published id + en + checked slot + no invented", async () => {
+  const { AppRouterContext } =
+    await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const { ToastProvider } = await import("@/components/ui");
+
+  for (const messages of [id, en]) {
+    const published = renderToStaticMarkup(
+      <AppRouterContext.Provider value={{ refresh() {} } as never}>
+        <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+          <AdminProjects
+            locale="en"
+            labels={messages.adminProjects}
+            projects={[sampleProjects[1]]}
+            feedback={messages.adminFeedback}
+            featuredAction={async () => ({ ok: true })}
+          />
+        </ToastProvider>
+      </AppRouterContext.Provider>,
+    );
+    assert.match(published, /role="switch"/);
+    assert.match(published, /<input[^>]*\bchecked\b/); // sampleProjects[1] featured=true
+    assert.ok(published.includes(messages.adminProjects.featured));
+
+    const draft = renderToStaticMarkup(
+      <AppRouterContext.Provider value={{ refresh() {} } as never}>
+        <ToastProvider closeLabel={messages.adminFeedback.dismiss}>
+          <AdminProjects
+            locale="en"
+            labels={messages.adminProjects}
+            projects={[sampleProjects[0]]}
+            feedback={messages.adminFeedback}
+            featuredAction={async () => ({ ok: true })}
+          />
+        </ToastProvider>
+      </AppRouterContext.Provider>,
+    );
+    assert.doesNotMatch(draft, /role="switch"/); // Draft: toggle hidden
+    assert.doesNotMatch(
+      published + draft,
+      /\[\.\.\.\]|test value|test leftover|printed secret/i,
+    );
+  }
+});
+
 test('rendered project status hides `[...]`, `""`, blank, `null`, unavailable, invalid output (no empty wrappers)', () => {
   for (const status of ["[...]", "", "   ", null, "unavailable", "Deleted"]) {
     const html = renderToStaticMarkup(

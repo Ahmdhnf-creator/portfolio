@@ -8,6 +8,7 @@ import {
   AdminDeleteProject,
   type AdminDeleteProjectLabels,
 } from "@/components/AdminDeleteProject";
+import { AdminProjectFeatured } from "@/components/AdminProjectFeatured";
 import { AdminProjectStatus } from "@/components/AdminProjectStatus";
 import { buttonClasses } from "@/components/ui";
 import type { ProjectCreateStatus } from "@/lib/create-project-validation";
@@ -69,6 +70,7 @@ export function AdminProjects({
   feedback,
   deleteAction,
   statusAction,
+  featuredAction,
 }: {
   locale: Locale;
   labels: AdminProjectsLabels;
@@ -79,6 +81,10 @@ export function AdminProjects({
   statusAction?: (
     projectId: string,
     status: ProjectCreateStatus,
+  ) => Promise<{ ok: boolean }>;
+  featuredAction?: (
+    projectId: string,
+    featured: boolean,
   ) => Promise<{ ok: boolean }>;
 }) {
   const createLabel = renderedValue(labels.create);
@@ -136,6 +142,15 @@ export function AdminProjects({
               feedback &&
               changeStatusLabel &&
               statusLabel,
+            );
+            const featuredLabel = renderedValue(labels.featured);
+            const canToggleFeatured = Boolean(
+              renderedProjectId &&
+              featuredAction &&
+              feedback &&
+              featuredLabel &&
+              project.status === "Published" &&
+              typeof project.featured === "boolean",
             );
             const canDelete = Boolean(
               renderedProjectId &&
@@ -253,7 +268,10 @@ export function AdminProjects({
                       </div>
                     ) : null}
                   </dl>
-                  {(editLabel && editHref) || canDelete || canChangeStatus ? (
+                  {(editLabel && editHref) ||
+                  canDelete ||
+                  canChangeStatus ||
+                  canToggleFeatured ? (
                     <div className="mt-4 flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
                       {canChangeStatus &&
                       statusAction &&
@@ -268,6 +286,18 @@ export function AdminProjects({
                           }}
                           feedback={feedback}
                           action={statusAction}
+                        />
+                      ) : null}
+                      {canToggleFeatured &&
+                      featuredAction &&
+                      feedback &&
+                      featuredLabel ? (
+                        <AdminProjectFeatured
+                          projectId={project.id}
+                          featured={project.featured}
+                          label={featuredLabel}
+                          feedback={feedback}
+                          action={featuredAction}
                         />
                       ) : null}
                       {editLabel && editHref ? (
