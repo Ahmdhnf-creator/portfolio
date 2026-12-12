@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { PublishedProject } from "@/lib/repositories/project-repository";
 
@@ -23,6 +24,7 @@ export function ProjectModal({
   closeLabel: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [imageSize, setImageSize] = useState({ width: 1600, height: 1200 });
   const id = useId();
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
@@ -71,10 +73,23 @@ export function ProjectModal({
         <div className="flex max-h-[70vh] items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 p-3">
           {open ? (
             hasImage(project.thumbnail) ? (
-              <img
+              <Image
                 src={project.thumbnail}
                 alt={project.title}
-                className="mx-auto block h-auto max-h-[calc(70vh-1.5rem)] max-w-full object-contain"
+                width={imageSize.width}
+                height={imageSize.height}
+                sizes="(max-width: 768px) 100vw, 800px"
+                quality={75}
+                onLoad={(event) => {
+                  const { naturalWidth, naturalHeight } = event.currentTarget;
+                  if (naturalWidth > 0 && naturalHeight > 0) {
+                    setImageSize({
+                      width: naturalWidth,
+                      height: naturalHeight,
+                    });
+                  }
+                }}
+                className="mx-auto block h-auto max-h-[calc(70vh-1.5rem)] w-auto max-w-full object-contain"
               />
             ) : (
               <span className="p-4 text-sm text-muted">[...]</span>
