@@ -9,6 +9,11 @@ import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
 
 mock.module("server-only", () => ({}));
+mock.module("next/navigation", () => ({
+  usePathname: () => "/en/admin",
+  useRouter: () => ({ push() {} }),
+  redirect() {},
+}));
 
 const { AdminLayout } = await import("./AdminLayout");
 
