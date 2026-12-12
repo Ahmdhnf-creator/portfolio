@@ -282,6 +282,10 @@
       "confirm": "Delete"
     }
   },
+  "adminArchive": {
+    "title": "Archive",
+    "empty": "No archived projects."
+  },
   "adminProfile": {
     "title": "Profile Settings",
     "name": "Admin name",

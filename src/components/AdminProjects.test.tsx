@@ -397,6 +397,43 @@ test('rendered project status hides `[...]`, `""`, blank, `null`, unavailable, i
   }
 });
 
+test("rendered archive mode (088): Archive title + no Create + Archived only from caller + accurate empty", () => {
+  for (const messages of [en, id]) {
+    const archivedOnly = sampleProjects.filter((p) => p.status === "Archived");
+    const html = renderToStaticMarkup(
+      <AdminProjects
+        locale="en"
+        labels={{
+          ...messages.adminProjects,
+          title: messages.adminArchive.title,
+          create: "",
+          noProjects: messages.adminArchive.empty,
+        }}
+        projects={archivedOnly}
+      />,
+    );
+    assert.ok(html.includes(messages.adminArchive.title));
+    assert.ok(html.includes("Archived title"));
+    assert.doesNotMatch(html, /Draft title|Published title/);
+    assert.doesNotMatch(html, /\/admin\/projects\/create/);
+    assert.ok(html.includes(messages.adminProjects.statuses.Archived));
+
+    const emptyHtml = renderToStaticMarkup(
+      <AdminProjects
+        locale="en"
+        labels={{
+          ...messages.adminProjects,
+          title: messages.adminArchive.title,
+          create: "",
+          noProjects: messages.adminArchive.empty,
+        }}
+        projects={[]}
+      />,
+    );
+    assert.ok(emptyHtml.includes(messages.adminArchive.empty));
+  }
+});
+
 test("rendered project list accurate empty + optional hidden + no invented + no test value", () => {
   const html = renderToStaticMarkup(
     <AdminProjects locale="en" labels={en.adminProjects} projects={[]} />,

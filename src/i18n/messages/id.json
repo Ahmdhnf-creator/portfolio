@@ -282,6 +282,10 @@
       "confirm": "Hapus"
     }
   },
+  "adminArchive": {
+    "title": "Arsip",
+    "empty": "Belum ada project diarsipkan."
+  },
   "adminProfile": {
     "title": "Pengaturan Profil",
     "name": "Nama admin",

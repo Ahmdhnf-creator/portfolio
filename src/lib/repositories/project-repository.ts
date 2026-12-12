@@ -113,6 +113,15 @@ export async function listAdminProjects(): Promise<AdminProject[]> {
   }); // no name search + no status filter.
 }
 
+export async function listArchivedAdminProjects(): Promise<AdminProject[]> {
+  await requireAdmin(getAuthenticatedAdminUid); // server check; admin only.
+  return prisma.project.findMany({
+    where: { status: "Archived" },
+    include: { category: true, subCategory: true },
+    orderBy: [{ createdAt: "desc" }],
+  }); // stays stored + hidden from public (Published-only public query).
+}
+
 export async function findAdminProject(
   id: string,
 ): Promise<AdminProject | null> {

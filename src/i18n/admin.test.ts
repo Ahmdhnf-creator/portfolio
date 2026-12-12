@@ -118,6 +118,8 @@ test("admin + shared rendered keys are complete id + en", () => {
     "adminCategories.subCategoryDialog.message",
     "adminCategories.subCategoryDialog.cancel",
     "adminCategories.subCategoryDialog.confirm",
+    "adminArchive.title",
+    "adminArchive.empty",
     "adminProfile.title",
     "adminProfile.name",
     "adminProfile.save",
