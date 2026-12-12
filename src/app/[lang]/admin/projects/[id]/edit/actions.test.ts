@@ -8,6 +8,8 @@ let projectExists = true;
 let authVerifier: unknown = null;
 let uploadCalls = 0;
 let updateCalls: Array<{ id: unknown; input: unknown; options: unknown }> = [];
+let storageDeleteArgs: unknown[] = [];
+let callOrder: string[] = [];
 
 const getAuthenticatedAdminUid = async () => "auth-id";
 
@@ -29,10 +31,19 @@ mock.module("@/lib/upload-thumbnail", () => ({
       key: "projects/admin-db-id/key.png",
     };
   },
+  deleteStoredThumbnail: async (url: unknown) => {
+    callOrder.push("storage-delete");
+    storageDeleteArgs.push(url);
+    return true;
+  },
 }));
 mock.module("@/lib/repositories/project-repository", () => ({
-  findAdminProject: async () => (projectExists ? { id: "project-id" } : null),
+  findAdminProject: async () =>
+    projectExists
+      ? { id: "project-id", thumbnail: "https://example.invalid/old.png" }
+      : null,
   updateProject: async (id: unknown, input: unknown, options: unknown) => {
+    callOrder.push("update");
     updateCalls.push({ id, input, options });
     if (updateRejects) throw new Error("db detail");
     return { id: "project-id" };
@@ -64,6 +75,8 @@ beforeEach(() => {
   authVerifier = null;
   uploadCalls = 0;
   updateCalls = [];
+  storageDeleteArgs = [];
+  callOrder = [];
 });
 
 test("updateProjectAction authz + validation + replace + all fields + `subCategoryId=null` + Featured + no extra + no client identity", async () => {
@@ -193,6 +206,32 @@ test('updateProjectAction rejects `[...]`, `""`, blank, `null`, unavailable + in
   ]) {
     await rejects(() => {}, id);
   }
+});
+
+test("updateProjectAction replace deletes old stored thumbnail only after successful update; no-replacement and update-failure keep old", async () => {
+  expect(await updateProjectAction("project-id", validFormData())).toEqual({
+    ok: true,
+  });
+  expect(storageDeleteArgs).toEqual(["https://example.invalid/old.png"]);
+  expect(callOrder).toEqual(["update", "storage-delete"]);
+
+  storageDeleteArgs = [];
+  callOrder = [];
+  const noReplacement = validFormData();
+  noReplacement.set("thumbnail", new File([], "", { type: "" }));
+  expect(await updateProjectAction("project-id", noReplacement)).toEqual({
+    ok: true,
+  });
+  expect(storageDeleteArgs).toEqual([]);
+
+  storageDeleteArgs = [];
+  callOrder = [];
+  updateRejects = true;
+  expect(await updateProjectAction("project-id", validFormData())).toEqual({
+    ok: false,
+  });
+  expect(storageDeleteArgs).toEqual([]);
+  expect(callOrder).toEqual(["update"]);
 });
 
 test("updateProjectAction safe failure + no raw output + unauthorized + missing project + provider + db + malformed", async () => {

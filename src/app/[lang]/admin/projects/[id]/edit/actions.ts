@@ -13,7 +13,7 @@ import {
   findAdminProject,
   updateProject,
 } from "@/lib/repositories/project-repository";
-import { uploadThumbnail } from "@/lib/upload-thumbnail";
+import { deleteStoredThumbnail, uploadThumbnail } from "@/lib/upload-thumbnail";
 
 function trimmed(formData: FormData, field: string): string {
   const value = formData.get(field);
@@ -66,6 +66,10 @@ export async function updateProjectAction(
       },
       { getAuthenticatedAdminUid }, // no client authUid/isAdmin/role/session/token.
     ); // repo revalidates public + compensates on Featured-limit failure.
+
+    if (uploadedThumbnail) {
+      await deleteStoredThumbnail(current.thumbnail); // best-effort old object cleanup.
+    }
 
     return { ok: true };
   } catch {
