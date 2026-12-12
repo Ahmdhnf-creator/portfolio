@@ -4,11 +4,15 @@ import { beforeEach, expect, mock, test } from "bun:test";
 let storedTheme = "dark";
 let updatedAdminId = "";
 let updatedData: unknown = null;
+let authorizationRejects = false;
 
 mock.module("server-only", () => ({}));
 mock.module("@/lib/admin-authorization", () => ({
   getAuthenticatedAdminUid: async () => "auth-id",
-  requireAdmin: async () => "admin-db-id",
+  requireAdmin: async () => {
+    if (authorizationRejects) throw new Error("unauthorized");
+    return "admin-db-id";
+  },
 }));
 mock.module("@/lib/db", () => ({
   prisma: {
@@ -29,6 +33,7 @@ beforeEach(() => {
   storedTheme = "dark";
   updatedAdminId = "";
   updatedData = null;
+  authorizationRejects = false;
 });
 
 test("getAdminTheme returns saved admin light + dark + safe light fallback", async () => {
@@ -55,4 +60,26 @@ test("saveAdminTheme updates current admin + only light + dark", async () => {
     rejected = true;
   }
   expect(rejected).toBe(true);
+});
+
+test("090 audit: get/saveAdminTheme reject unauthorized without DB read/write", async () => {
+  authorizationRejects = true;
+
+  let rejected = false;
+  try {
+    await getAdminTheme();
+  } catch {
+    rejected = true;
+  }
+  expect(rejected).toBe(true);
+
+  rejected = false;
+  try {
+    await saveAdminTheme("dark");
+  } catch {
+    rejected = true;
+  }
+  expect(rejected).toBe(true);
+  expect(updatedAdminId).toBe("");
+  expect(updatedData).toBeNull();
 });

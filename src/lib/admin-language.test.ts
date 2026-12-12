@@ -4,11 +4,15 @@ import { beforeEach, expect, mock, test } from "bun:test";
 let storedLanguage = "id";
 let updatedAdminId = "";
 let updatedData: unknown = null;
+let authorizationRejects = false;
 
 mock.module("server-only", () => ({}));
 mock.module("@/lib/admin-authorization", () => ({
   getAuthenticatedAdminUid: async () => "auth-id",
-  requireAdmin: async () => "admin-db-id",
+  requireAdmin: async () => {
+    if (authorizationRejects) throw new Error("unauthorized");
+    return "admin-db-id";
+  },
 }));
 mock.module("@/lib/db", () => ({
   prisma: {
@@ -30,6 +34,7 @@ beforeEach(() => {
   storedLanguage = "id";
   updatedAdminId = "";
   updatedData = null;
+  authorizationRejects = false;
 });
 
 test("getAdminLanguage returns saved admin id + en + safe en fallback", async () => {
@@ -56,4 +61,26 @@ test("saveAdminLanguage updates current admin + only id + en", async () => {
     rejected = true;
   }
   expect(rejected).toBe(true);
+});
+
+test("090 audit: get/saveAdminLanguage reject unauthorized without DB read/write", async () => {
+  authorizationRejects = true;
+
+  let rejected = false;
+  try {
+    await getAdminLanguage();
+  } catch {
+    rejected = true;
+  }
+  expect(rejected).toBe(true);
+
+  rejected = false;
+  try {
+    await saveAdminLanguage("id");
+  } catch {
+    rejected = true;
+  }
+  expect(rejected).toBe(true);
+  expect(updatedAdminId).toBe("");
+  expect(updatedData).toBeNull();
 });
