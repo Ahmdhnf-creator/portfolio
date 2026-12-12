@@ -10,6 +10,11 @@ import {
   deleteCategory,
   updateCategory,
 } from "@/lib/repositories/category-repository";
+import {
+  createSubCategory,
+  deleteSubCategory,
+  updateSubCategory,
+} from "@/lib/repositories/subcategory-repository";
 
 function validName(formData: FormData): string | null {
   const raw = formData.get("name");
@@ -68,6 +73,60 @@ export async function deleteCategoryAction(
     if (!trimmedId) return { ok: false };
     // `Restrict` in repo/DB rejects while subcategories/projects still use it.
     await deleteCategory(trimmedId, { getAuthenticatedAdminUid });
+    return { ok: true };
+  } catch {
+    return { ok: false }; // no raw provider/DB error output.
+  }
+}
+
+export async function createSubCategoryAction(
+  categoryId: string,
+  formData: FormData,
+): Promise<{ ok: boolean }> {
+  if (!(formData instanceof FormData)) return { ok: false };
+  try {
+    await requireAdmin(getAuthenticatedAdminUid); // server check.
+    const trimmedCategoryId = validProjectId(categoryId);
+    if (!trimmedCategoryId) return { ok: false };
+    const name = validName(formData);
+    if (!name) return { ok: false };
+    await createSubCategory(name, trimmedCategoryId, {
+      getAuthenticatedAdminUid,
+    }); // repo revalidates public categories + projects.
+    return { ok: true };
+  } catch {
+    return { ok: false }; // no raw provider/DB error output.
+  }
+}
+
+export async function updateSubCategoryAction(
+  subCategoryId: string,
+  formData: FormData,
+): Promise<{ ok: boolean }> {
+  if (!(formData instanceof FormData)) return { ok: false };
+  try {
+    await requireAdmin(getAuthenticatedAdminUid); // server check.
+    const trimmedId = validProjectId(subCategoryId);
+    if (!trimmedId) return { ok: false };
+    const name = validName(formData);
+    if (!name) return { ok: false };
+    // Rename only; parent category preserved (move is task 086).
+    await updateSubCategory(trimmedId, { name }, { getAuthenticatedAdminUid });
+    return { ok: true };
+  } catch {
+    return { ok: false }; // no raw provider/DB error output.
+  }
+}
+
+export async function deleteSubCategoryAction(
+  subCategoryId: string,
+): Promise<{ ok: boolean }> {
+  try {
+    await requireAdmin(getAuthenticatedAdminUid); // server check.
+    const trimmedId = validProjectId(subCategoryId);
+    if (!trimmedId) return { ok: false };
+    // `Restrict` in repo/DB rejects while projects still use it.
+    await deleteSubCategory(trimmedId, { getAuthenticatedAdminUid });
     return { ok: true };
   } catch {
     return { ok: false }; // no raw provider/DB error output.

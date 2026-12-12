@@ -269,7 +269,16 @@
       "confirm": "Hapus"
     },
     "errors": {
-      "nameRequired": "Nama kategori wajib diisi."
+      "nameRequired": "Nama kategori wajib diisi.",
+      "subCategoryNameRequired": "Nama subkategori wajib diisi."
+    },
+    "subCategoryName": "Nama subkategori",
+    "createSubCategory": "Tambah Subkategori",
+    "subCategoryDialog": {
+      "title": "Hapus Subkategori?",
+      "message": "Apakah kamu yakin ingin menghapus subkategori ini?",
+      "cancel": "Batal",
+      "confirm": "Hapus"
     }
   },
   "adminProfile": {

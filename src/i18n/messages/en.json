@@ -269,7 +269,16 @@
       "confirm": "Delete"
     },
     "errors": {
-      "nameRequired": "Category name is required."
+      "nameRequired": "Category name is required.",
+      "subCategoryNameRequired": "Subcategory name is required."
+    },
+    "subCategoryName": "Subcategory name",
+    "createSubCategory": "Create Subcategory",
+    "subCategoryDialog": {
+      "title": "Delete Subcategory?",
+      "message": "Are you sure you want to delete this subcategory?",
+      "cancel": "Cancel",
+      "confirm": "Delete"
     }
   },
   "adminProfile": {

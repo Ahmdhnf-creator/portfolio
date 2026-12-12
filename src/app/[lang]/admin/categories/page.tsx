@@ -8,8 +8,11 @@ import { listCategoryTree } from "@/lib/repositories/category-repository";
 
 import {
   createCategoryAction,
+  createSubCategoryAction,
   deleteCategoryAction,
+  deleteSubCategoryAction,
   updateCategoryAction,
+  updateSubCategoryAction,
 } from "./actions";
 
 type PageParams = { params: Promise<{ lang: string }> };
@@ -32,6 +35,9 @@ export default async function AdminCategoriesPage({ params }: PageParams) {
       createAction={createCategoryAction}
       updateAction={updateCategoryAction}
       deleteAction={deleteCategoryAction}
+      createSubCategoryAction={createSubCategoryAction}
+      updateSubCategoryAction={updateSubCategoryAction}
+      deleteSubCategoryAction={deleteSubCategoryAction}
     />
   );
 }

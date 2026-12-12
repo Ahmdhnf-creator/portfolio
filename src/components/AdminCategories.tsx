@@ -3,6 +3,9 @@ import {
   AdminCategoryCreate,
   AdminCategoryDelete,
   AdminCategoryRename,
+  AdminSubCategoryCreate,
+  AdminSubCategoryDelete,
+  AdminSubCategoryRename,
   type AdminCategoryActionsLabels,
 } from "@/components/AdminCategoryActions";
 
@@ -39,6 +42,9 @@ export function AdminCategories({
   createAction,
   updateAction,
   deleteAction,
+  createSubCategoryAction,
+  updateSubCategoryAction,
+  deleteSubCategoryAction,
 }: {
   labels: AdminCategoriesLabels;
   categories: AdminCategoryItem[];
@@ -49,6 +55,15 @@ export function AdminCategories({
     formData: FormData,
   ) => Promise<{ ok: boolean }>;
   deleteAction?: (categoryId: string) => Promise<{ ok: boolean }>;
+  createSubCategoryAction?: (
+    categoryId: string,
+    formData: FormData,
+  ) => Promise<{ ok: boolean }>;
+  updateSubCategoryAction?: (
+    subCategoryId: string,
+    formData: FormData,
+  ) => Promise<{ ok: boolean }>;
+  deleteSubCategoryAction?: (subCategoryId: string) => Promise<{ ok: boolean }>;
 }) {
   const renderedCategories = categories
     .map((category) => ({
@@ -111,13 +126,34 @@ export function AdminCategories({
                       {labels.subCategories}
                     </h2>
                     {category.subCategories.length > 0 ? (
-                      <ul className="mt-2 flex flex-wrap gap-2">
+                      <ul className="mt-3 flex flex-col gap-4">
                         {category.subCategories.map((subCategory) => (
                           <li
                             key={subCategory.id}
-                            className="rounded-full border border-zinc-200 px-3 py-1 text-sm text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
+                            className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800"
                           >
-                            {subCategory.name}
+                            <span className="break-words text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                              {subCategory.name}
+                            </span>
+                            {updateSubCategoryAction && feedback ? (
+                              <AdminSubCategoryRename
+                                subCategoryId={subCategory.id}
+                                name={subCategory.name}
+                                labels={labels}
+                                feedback={feedback}
+                                action={updateSubCategoryAction}
+                              />
+                            ) : null}
+                            {deleteSubCategoryAction && feedback ? (
+                              <div className="flex w-full sm:justify-end">
+                                <AdminSubCategoryDelete
+                                  subCategoryId={subCategory.id}
+                                  labels={labels}
+                                  feedback={feedback}
+                                  action={deleteSubCategoryAction}
+                                />
+                              </div>
+                            ) : null}
                           </li>
                         ))}
                       </ul>
@@ -126,6 +162,15 @@ export function AdminCategories({
                         {labels.noSubCategories}
                       </p>
                     )}
+
+                    {createSubCategoryAction && feedback ? (
+                      <AdminSubCategoryCreate
+                        categoryId={category.id}
+                        labels={labels}
+                        feedback={feedback}
+                        action={createSubCategoryAction}
+                      />
+                    ) : null}
                   </div>
 
                   {updateAction && feedback ? (

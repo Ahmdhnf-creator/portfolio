@@ -37,6 +37,9 @@ async function renderWithActions(
           createAction={async () => ({ ok: true })}
           updateAction={async () => ({ ok: true })}
           deleteAction={async () => ({ ok: true })}
+          createSubCategoryAction={async () => ({ ok: true })}
+          updateSubCategoryAction={async () => ({ ok: true })}
+          deleteSubCategoryAction={async () => ({ ok: true })}
         />
       </ToastProvider>
     </AppRouterContext.Provider>,
@@ -58,6 +61,8 @@ test("rendered categories list + detail + subcategory names + CRUD forms id + en
     assert.ok(html.includes(messages.adminCategories.createSubmit));
     assert.ok(html.includes(messages.adminCategories.save));
     assert.ok(html.includes(messages.adminCategories.delete));
+    assert.ok(html.includes(messages.adminCategories.createSubCategory));
+    assert.ok(html.includes(messages.adminCategories.subCategoryDialog.title));
     assert.match(html, /<details/);
     assert.match(html, /<summary/);
     assert.match(html, /focus-visible/);

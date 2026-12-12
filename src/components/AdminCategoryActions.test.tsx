@@ -14,6 +14,9 @@ import {
   AdminCategoryCreate,
   AdminCategoryDelete,
   AdminCategoryRename,
+  AdminSubCategoryCreate,
+  AdminSubCategoryDelete,
+  AdminSubCategoryRename,
 } from "./AdminCategoryActions";
 
 function wrapped(node: React.ReactNode, closeLabel: string): string {
@@ -83,5 +86,55 @@ test("rendered category create+rename+delete dialog id + en + required + keyboar
         /\[\.\.\.\]|test value|test leftover|printed secret/i,
       );
     }
+  }
+});
+
+test("rendered subcategory create+rename+delete dialog id + en + required + keyboard + responsive", () => {
+  for (const messages of [en, id]) {
+    const labels = messages.adminCategories;
+    const feedback = messages.adminFeedback;
+
+    const createHtml = wrapped(
+      <AdminSubCategoryCreate
+        categoryId="category-id"
+        labels={labels}
+        feedback={feedback}
+        action={async () => ({ ok: true })}
+      />,
+      feedback.dismiss,
+    );
+    assert.ok(createHtml.includes(labels.subCategoryName));
+    assert.ok(createHtml.includes(labels.createSubCategory));
+    assert.match(createHtml, /name="name"/);
+    assert.match(createHtml, /required/);
+
+    const renameHtml = wrapped(
+      <AdminSubCategoryRename
+        subCategoryId="sub-id"
+        name="Existing sub"
+        labels={labels}
+        feedback={feedback}
+        action={async () => ({ ok: true })}
+      />,
+      feedback.dismiss,
+    );
+    assert.ok(renameHtml.includes("Existing sub"));
+    assert.ok(renameHtml.includes(labels.save));
+
+    const deleteHtml = wrapped(
+      <AdminSubCategoryDelete
+        subCategoryId="sub-id"
+        labels={labels}
+        feedback={feedback}
+        action={async () => ({ ok: true })}
+      />,
+      feedback.dismiss,
+    );
+    assert.ok(deleteHtml.includes(labels.delete));
+    assert.ok(deleteHtml.includes(labels.subCategoryDialog.title));
+    assert.ok(deleteHtml.includes(labels.subCategoryDialog.message));
+    assert.ok(deleteHtml.includes(labels.subCategoryDialog.cancel));
+    assert.ok(deleteHtml.includes(labels.subCategoryDialog.confirm));
+    assert.match(deleteHtml, /<dialog/);
   }
 });
