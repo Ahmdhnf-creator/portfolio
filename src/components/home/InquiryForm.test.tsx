@@ -13,7 +13,7 @@ mock.module("server-only", () => ({}));
 
 import en from "@/i18n/messages/en.json";
 
-const { InquiryForm } = await import("./InquiryForm");
+const { InquiryForm, runInquirySubmit } = await import("./InquiryForm");
 
 test("InquiryForm renders fields, honeypot, no selects when options empty, aria-live status", () => {
   const html = renderToStaticMarkup(
@@ -38,5 +38,27 @@ test("InquiryForm renders fields, honeypot, no selects when options empty, aria-
   assert.ok(
     labelCount.length >= 3,
     `expected >=3 associated labels, got ${labelCount.length}`,
+  );
+});
+
+test("runInquirySubmit returns false (not throw) when transport fails", async () => {
+  const formData = new FormData();
+  const result = await runInquirySubmit(formData, async () => {
+    throw new Error("network down");
+  });
+
+  assert.equal(result, false);
+});
+
+test("runInquirySubmit passes through ok true/false from submit", async () => {
+  const formData = new FormData();
+
+  assert.equal(
+    await runInquirySubmit(formData, async () => ({ ok: true })),
+    true,
+  );
+  assert.equal(
+    await runInquirySubmit(formData, async () => ({ ok: false })),
+    false,
   );
 });

@@ -24,6 +24,7 @@ export async function sendInquiryEmail(input: {
   to: string;
   subject: string;
   text: string;
+  replyTo?: string;
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
   const from = process.env.RESEND_FROM_EMAIL?.trim() ?? "";
@@ -52,6 +53,7 @@ export async function sendInquiryEmail(input: {
           to: [to],
           subject: input.subject,
           text: input.text,
+          ...(input.replyTo?.trim() ? { reply_to: input.replyTo.trim() } : {}),
         }),
       },
     );

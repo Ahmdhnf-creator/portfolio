@@ -65,8 +65,9 @@ export async function submitInquiryAction(
     ];
     const sent = await sendInquiryEmail({
       to,
-      subject: `New portfolio inquiry from ${name}`,
+      subject: `New portfolio inquiry from ${name.replace(/[\r\n]+/g, " ").trim()}`,
       text: detailLines.join("\n"),
+      replyTo: email,
     });
     return { ok: sent };
   } catch {

@@ -9,12 +9,14 @@ export function CtaButton({
   children,
   className = "",
   disabled = false,
+  onClick,
 }: {
   href?: string;
   type?: ComponentPropsWithoutRef<"button">["type"];
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  onClick?: () => void;
 }) {
   const baseClasses =
     "inline-flex items-center justify-between gap-4 rounded-full bg-ink pl-6 pr-2 py-2 text-sm font-medium text-white transition-colors hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none";
@@ -37,7 +39,11 @@ export function CtaButton({
 
   if (href) {
     return (
-      <Link href={href} className={`${baseClasses} ${className}`}>
+      <Link
+        href={href}
+        onClick={onClick}
+        className={`${baseClasses} ${className}`}
+      >
         {children}
         <span className={circleClasses}>{arrowSvg}</span>
       </Link>
@@ -47,6 +53,7 @@ export function CtaButton({
   return (
     <button
       type={type}
+      onClick={onClick}
       disabled={disabled}
       className={`${baseClasses} disabled:pointer-events-none disabled:opacity-50 ${className}`}
     >

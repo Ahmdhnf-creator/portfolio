@@ -147,7 +147,11 @@ export function Navbar({ locale }: NavbarProps) {
                   {renderLinks(close, "block")}
                 </ul>
                 <div className="flex flex-col gap-3 pt-2">
-                  <CtaButton href={`${prefix}#contact`} className="w-full">
+                  <CtaButton
+                    href={`${prefix}#contact`}
+                    onClick={close}
+                    className="w-full"
+                  >
                     {dictionary.nav.getInTouch}
                   </CtaButton>
                   <div className="flex justify-center">

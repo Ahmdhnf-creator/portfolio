@@ -20,6 +20,19 @@ function RequiredMarker() {
 
 type Status = "idle" | "sending" | "success" | "error";
 
+// Transport failures (network/RSC) must not wedge the form in
+// "sending": any throw from submit becomes a plain `false`.
+export async function runInquirySubmit(
+  formData: FormData,
+  submit: (formData: FormData) => Promise<{ ok: boolean }>,
+): Promise<boolean> {
+  try {
+    return (await submit(formData)).ok;
+  } catch {
+    return false;
+  }
+}
+
 // InquiryForm redesign (Task 5): form kontak fungsional lewat server
 // action Resend, dengan honeypot anti-spam. Dropdown hanya tampil
 // bila daftar opsi sudah diisi pemilik.
@@ -42,8 +55,8 @@ export function InquiryForm({
     if (status === "sending") return;
     const form = event.currentTarget;
     setStatus("sending");
-    const result = await submitInquiryAction(new FormData(form));
-    if (result.ok) {
+    const ok = await runInquirySubmit(new FormData(form), submitInquiryAction);
+    if (ok) {
       setStatus("success");
       form.reset();
     } else {

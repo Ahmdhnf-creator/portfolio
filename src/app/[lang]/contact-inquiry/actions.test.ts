@@ -3,7 +3,12 @@ import { beforeEach, expect, mock, test } from "bun:test";
 
 let recipient: string | null = "owner@test.local";
 let sendResult = true;
-let sent: Array<{ to: string; subject: string; text: string }> = [];
+let sent: Array<{
+  to: string;
+  subject: string;
+  text: string;
+  replyTo?: string;
+}> = [];
 
 mock.module("server-only", () => ({}));
 mock.module("@/lib/inquiry-email", () => ({
@@ -12,6 +17,7 @@ mock.module("@/lib/inquiry-email", () => ({
     to: string;
     subject: string;
     text: string;
+    replyTo?: string;
   }) => {
     sent.push(input);
     return sendResult;
@@ -80,6 +86,25 @@ test("null recipient returns ok false without sending", async () => {
 
   expect(result).toEqual({ ok: false });
   expect(sent.length).toBe(0);
+});
+
+test("valid inquiry threads visitor email as replyTo", async () => {
+  const result = await submitInquiryAction(validFormData());
+
+  expect(result).toEqual({ ok: true });
+  expect(sent.length).toBe(1);
+  expect(sent[0].replyTo).toBe("jane@example.com");
+});
+
+test("name with CRLF cannot inject headers via subject", async () => {
+  const result = await submitInquiryAction(
+    validFormData({ name: "Jane\r\nBcc: victim@example.com" }),
+  );
+
+  expect(result).toEqual({ ok: true });
+  expect(sent.length).toBe(1);
+  expect(sent[0].subject).not.toContain("\r");
+  expect(sent[0].subject).not.toContain("\n");
 });
 
 test("send failure returns bare { ok: false } with no raw error detail", async () => {

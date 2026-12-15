@@ -73,6 +73,32 @@ test("sendInquiryEmail posts to Resend when env complete (env-gated pattern)", a
   }
 });
 
+test("sendInquiryEmail threads visitor address as reply_to so owner can reply", async () => {
+  try {
+    process.env.RESEND_API_KEY = "rk-test";
+    process.env.RESEND_FROM_EMAIL = "from@test.local";
+    process.env.RESEND_API_URL = "https://resend.test";
+
+    const ok = await sendInquiryEmail({
+      to: "owner@test.local",
+      subject: "s",
+      text: "t",
+      replyTo: "visitor@example.com",
+    });
+
+    expect(ok).toBe(true);
+    expect(calls.length).toBe(1);
+    const body = JSON.parse(String(calls[0].init.body)) as Record<
+      string,
+      unknown
+    >;
+    expect(body.reply_to).toBe("visitor@example.com");
+  } finally {
+    restoreEnv();
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("sendInquiryEmail returns false without fetch when RESEND_FROM_EMAIL missing", async () => {
   try {
     process.env.RESEND_API_KEY = "rk-test";

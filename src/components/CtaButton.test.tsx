@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 // @ts-expect-error Bun test runtime; Bun test type declarations are not installed.
 import { mock } from "bun:test";
 
+let lastLinkProps: Record<string, unknown> | null = null;
+
 mock.module("next/link", () => ({
   default: function Link({
     children,
@@ -14,6 +16,7 @@ mock.module("next/link", () => ({
     children: React.ReactNode;
     href: string;
   }) {
+    lastLinkProps = props as Record<string, unknown>;
     return (
       <a href={href} {...props}>
         {children}
@@ -44,6 +47,22 @@ test("CtaButton button variant renders button element without anchor", () => {
 
   assert.match(html, /type="submit"/);
   assert.doesNotMatch(html, /<a /);
+});
+
+test("CtaButton href variant forwards onClick to Link (mobile menu close)", () => {
+  let clicks = 0;
+  const onClick = () => {
+    clicks += 1;
+  };
+  renderToStaticMarkup(
+    <CtaButton href="/en#contact" onClick={onClick}>
+      CONTACT ME
+    </CtaButton>,
+  );
+
+  assert.equal(lastLinkProps?.onClick, onClick);
+  (lastLinkProps?.onClick as (() => void) | undefined)?.();
+  assert.equal(clicks, 1);
 });
 
 test("CtaButton contains inner circle with white background and ink text", () => {
