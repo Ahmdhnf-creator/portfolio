@@ -57,10 +57,10 @@
       "title": "Tentang — Hanif Abqari",
       "description": "Tentang Hanif Abqari — desainer kreatif dan developer yang berkarya di bidang desain grafis, UI/UX design, web, dan pengembangan aplikasi."
     },
-    "title": "Tentang Saya",
+    "title": "TENTANG SAYA",
     "personalIntroduction": {
-      "title": "Personal Introduction",
-      "body": "Halo, saya Hanif Abqari — desainer kreatif dan developer yang senang mengubah ide mentah menjadi pengalaman digital yang jelas dan ramah. Karya saya bergerak di antara desain grafis, desain UI/UX, dan pengembangan front-end untuk web dan aplikasi: membangun identitas visual, merancang antarmuka yang langsung dipahami pengguna, dan menyusun halaman responsif yang tetap cepat dan mudah dibaca. Saya peduli pada tata letak yang rapi, tipografi yang jujur, dan detail-detail kecil yang membuat produk terasa dipikirkan dengan baik — dari sketsa pertama hingga halaman yang terbit."
+      "title": "BIO SAYA",
+      "body": "Di antara piksel dan kode, di situlah saya berkarya. Saya senang bereksperimen dengan visual, membangun karya digital yang keren, dan menghidupkan ide dengan cara saya sendiri. Selalu penasaran, selalu berkarya, dan tidak pernah kehabisan hal untuk dicoba."
     },
     "skills": {
       "title": "Skills & Expertise",
@@ -121,8 +121,26 @@
       ]
     },
     "portrait": {
-      "alt": "Potret Hanif Abqari",
+      "alt": "Potret Ahmad Hanif Abqari",
       "pending": "Potret segera hadir"
+    },
+    "headline": "DESAINER KREATIF DAN PENGEMBANG WEB",
+    "languages": {
+      "label": "Bahasa",
+      "items": [
+        {
+          "name": "Arab",
+          "percent": 70
+        },
+        {
+          "name": "Inggris",
+          "percent": 50
+        },
+        {
+          "name": "Indonesia",
+          "percent": 100
+        }
+      ]
     }
   },
   "works": {

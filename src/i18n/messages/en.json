@@ -57,10 +57,10 @@
       "title": "About — Hanif Abqari",
       "description": "About Hanif Abqari — creative designer and developer working across graphic design, UI/UX design, web, and app development."
     },
-    "title": "About Me",
+    "title": "ABOUT ME",
     "personalIntroduction": {
-      "title": "Personal Introduction",
-      "body": "Hello, I'm Hanif Abqari — a creative designer and developer who enjoys turning rough ideas into clear, friendly digital experiences. My work moves between graphic design, UI/UX design, and front-end development for the web and apps: building visual identities, designing interfaces people understand at a glance, and assembling responsive pages that stay fast and readable. I care about tidy layouts, honest typography, and the small details that make a product feel considered — from the first sketch to the shipped page."
+      "title": "MY BIO",
+      "body": "Somewhere between pixels and code, that's where I do my thing. I love messing around with visuals, building cool digital stuff, and bringing ideas to life in my own way. Always curious, always creating, and never running out of things to try."
     },
     "skills": {
       "title": "Skills & Expertise",
@@ -121,8 +121,26 @@
       ]
     },
     "portrait": {
-      "alt": "Portrait of Hanif Abqari",
+      "alt": "Portrait of Ahmad Hanif Abqari",
       "pending": "Portrait coming soon"
+    },
+    "headline": "CREATIVE DESIGNER AND WEB DEVELOPER",
+    "languages": {
+      "label": "Languages",
+      "items": [
+        {
+          "name": "Arabic",
+          "percent": 70
+        },
+        {
+          "name": "English",
+          "percent": 50
+        },
+        {
+          "name": "Indonesian",
+          "percent": 100
+        }
+      ]
     }
   },
   "works": {

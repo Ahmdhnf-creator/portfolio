@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import en from "@/i18n/messages/en.json";
+
+const { Hero } = await import("./Hero");
+
+test("Hero renders AHMAD/HANIF block spans, position, font-display, portrait priority, 6 tool logos, no CTAs", () => {
+  const html = renderToStaticMarkup(<Hero labels={en.home.hero} />);
+
+  assert.match(html, /<span class="block">AHMAD<\/span>/);
+  assert.match(html, /<span class="block">HANIF<\/span>/);
+  assert.ok(html.includes("Creative Designer &amp; Developer"));
+  assert.match(html, /font-display/);
+  assert.match(html, /hero-portrait\.webp/);
+  assert.ok(html.includes('alt="Portrait of Ahmad Hanif Abqari"'));
+  // next/image priority renders as preload link in SSR markup
+  assert.match(html, /rel="preload" as="image"/);
+
+  for (const tool of [
+    "figma",
+    "inkscape",
+    "canva",
+    "html",
+    "css",
+    "javascript",
+  ]) {
+    assert.ok(
+      html.includes(`tools%2F${tool}.png`) ||
+        html.includes(`/design/tools/${tool}.png`),
+      `missing tool logo: ${tool}`,
+    );
+  }
+  // decorative tools: empty alt
+  assert.match(html, /alt=""/);
+
+  // no CTA buttons/links in hero (design has none)
+  assert.doesNotMatch(html, /<a /);
+  assert.doesNotMatch(html, /<button/);
+});
