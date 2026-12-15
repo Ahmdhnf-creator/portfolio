@@ -1,34 +1,18 @@
-// Kanal sosial kontak + Footer shared (task 007 + tasks029 + 048).
-// Hanya Email / WhatsApp / Instagram / GitHub / LinkedIn; tidak ada
-// kanal baru. Value `[...]`, kosong, `null`, blank -> kanal
-// tersembunyi + no broken links. Value `[...]`.
-const PLACEHOLDER = "[...]";
+// Kanal sosial kontak (task 007) — dipakai halaman kontak + section
+// kontak home sampai Task 5 redesign menggantinya dengan form inquiry.
+// Nilai sosial kini di `src/lib/social-channels.ts` (Task 2); komponen
+// ini hanya menampilkan 5 kanal lama (email..linkedin).
+import {
+  listSocialChannels,
+  type SocialKey,
+  type SocialLabels as AllSocialLabels,
+} from "@/lib/social-channels";
 
-export type SocialKey =
-  "email" | "whatsapp" | "instagram" | "github" | "linkedin";
+export type { SocialKey };
 
-export type SocialLabels = Record<SocialKey, string>;
-
-// Konten final task 007. `[...]` pending pemilik; no invented.
-const SOCIAL_VALUES: Record<SocialKey, string | null> = {
-  email: PLACEHOLDER, // mis. hanif@example.com | kosong -> sembunyikan
-  whatsapp: PLACEHOLDER, // mis. +62 812-3456-7890 | kosong
-  instagram: PLACEHOLDER, // mis. https://instagram.com/user | kosong
-  github: PLACEHOLDER, // mis. https://github.com/user | kosong
-  linkedin: PLACEHOLDER, // mis. https://linkedin.com/in/user | kosong
+export type SocialLabels = Omit<AllSocialLabels, "threads"> & {
+  threads?: string;
 };
-
-function isPlaceholder(value: string | null): boolean {
-  const trimmed = value?.trim() ?? "";
-  return trimmed === "" || trimmed === PLACEHOLDER;
-}
-
-function whatsappHref(value: string): string {
-  if (/^https?:\/\//i.test(value)) return value;
-  // Nomor lokal/internasional → `wa.me` digit saja.
-  const digits = value.replace(/\D/g, "");
-  return `https://wa.me/${digits}`;
-}
 
 function Icon({ name }: { name: SocialKey }) {
   const common = {
@@ -67,7 +51,7 @@ function Icon({ name }: { name: SocialKey }) {
     case "github":
       return (
         <svg {...common}>
-          <path d="M9 19c-4 1.3-4-2-5.5-2.5m11 5v-3.2a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-5.9a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.2 4.4 5.2 4.7 5.2 4.7a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 3.8 11c0 4.6 2.8 5.6 5.5 5.9a3 3 0 0 0-.8 2.3V22" />
+          <path d="M9 19c-4 1.3-4-2-5.5-2.5m11 5v-3.2a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.3-5.5-5.9a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.2 4.4 5.2 4.7 5.2 4.7a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 3.8 11c0 4.6 2.8 5.6 5.5 5.9a3 3 0 0 0-.8 2.3V22" />
         </svg>
       );
     case "linkedin":
@@ -75,6 +59,12 @@ function Icon({ name }: { name: SocialKey }) {
         <svg {...common}>
           <rect x="3" y="3" width="18" height="18" rx="3" />
           <path d="M8 11v6m0-9v.01M12 17v-6m4 6v-3.5a2.5 2.5 0 0 0-5 0V17" />
+        </svg>
+      );
+    case "threads":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
         </svg>
       );
   }
@@ -87,23 +77,19 @@ export function SocialLinks({
   label: string;
   labels: SocialLabels;
 }) {
-  const socials = (Object.keys(SOCIAL_VALUES) as SocialKey[])
-    .filter((key) => !isPlaceholder(SOCIAL_VALUES[key]))
-    .map((key) => {
-      const value = SOCIAL_VALUES[key]?.trim() ?? "";
-      let href: string;
-      switch (key) {
-        case "email":
-          href = `mailto:${value}`;
-          break;
-        case "whatsapp":
-          href = whatsappHref(value);
-          break;
-        default:
-          href = value;
-      }
-      return { key, label: labels[key], href };
-    });
+  const allLabels: AllSocialLabels = {
+    email: labels.email,
+    whatsapp: labels.whatsapp,
+    instagram: labels.instagram,
+    github: labels.github,
+    linkedin: labels.linkedin,
+    // Kanal threads tidak ditampilkan komponen lama ini; label fallback
+    // hanya agar tipe lengkap — hasil difilter keluar di bawah.
+    threads: labels.threads ?? "Threads",
+  };
+  const socials = listSocialChannels(allLabels).filter(
+    (social) => social.key !== "threads",
+  );
 
   if (socials.length === 0) return null;
 

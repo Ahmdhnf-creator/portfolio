@@ -23,18 +23,33 @@ test("responsive navbar: desktop inline md:flex hidden mobile, hamburger md:hidd
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /aria-label="[^"]+"/);
   assert.match(html, /focus-visible/);
-  assert.match(html, /href="\/en\/works"/);
+  // Anchor hrefs (Task 2 redesign): sections on home page
+  assert.match(html, /href="\/en#about"/);
+  assert.match(html, /href="\/en#works"/);
+  assert.match(html, /href="\/en#contact"/);
+  // Get In Touch also points to #contact — href appears twice (Contact + Get In Touch)
+  const contactHrefs = html.match(/href="\/en#contact"/g) ?? [];
+  assert.ok(
+    contactHrefs.length >= 2,
+    `expected >=2 /en#contact hrefs, got ${contactHrefs.length}`,
+  );
+  assert.ok(html.includes("Get In Touch"));
+  // NO route links to /about or /contact pages
+  assert.doesNotMatch(html, /href="\/en\/about"/);
+  assert.doesNotMatch(html, /href="\/en\/contact"/);
   // 095: skip link is first focusable, visually hidden until focus.
   assert.match(html, /href="#main-content"/);
   assert.match(html, /sr-only[^"]*focus:not-sr-only/);
   assert.ok(html.includes("Skip to content"));
-  // 096: CV pending `[...]` — no broken download link rendered.
+  // CV removed from navbar (design-absolute); no broken download link.
   assert.doesNotMatch(html, /href="\[\.\.\.\]"/);
   assert.doesNotMatch(html, /Download CV/);
 });
 
-test("responsive navbar id locale renders id prefix links", () => {
+test("responsive navbar id locale renders id prefix anchor links", () => {
   const html = renderToStaticMarkup(<Navbar locale="id" />);
-  assert.match(html, /href="\/id\/about"/);
-  assert.match(html, /href="\/id\/contact"/);
+  assert.match(html, /href="\/id#about"/);
+  assert.match(html, /href="\/id#contact"/);
+  assert.doesNotMatch(html, /href="\/id\/about"/);
+  assert.doesNotMatch(html, /href="\/id\/contact"/);
 });

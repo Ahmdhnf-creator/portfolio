@@ -1,86 +1,91 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { SocialLinks } from "@/components/SocialLinks";
+import { TalkMiniForm } from "@/components/TalkMiniForm";
 import { type Locale, defaultLocale } from "@/i18n/config";
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
+import { listSocialChannels, type SocialKey } from "@/lib/social-channels";
 
-// Footer Creative (PRD §5.5 + §13 + §9.1, task 029). Komponen
-// self-contained ala Navbar/LanguageSwitch — cukup `locale`; semua teks
-// id/en (§8); tidak ada teks hardcoded; **menu tidak ditambah** (hanya
-// Home/About/Works/Contact per §5.5); sosial hanya kanal task 007.
-//
-// Konten pending PRD §14 + task 006/007 (TEMPLATE `[...]`, jangan
-// mengarang): tagline `[...]`; copyright `© [...] Hanif Abqari. [...]`;
-// nilai sosial `[...]`. Tagline final = task 006/PRD §14; kontak/sosial
-// final = task 007; copyright placeholder task 006.
+// Footer redesign (Task 2): foto dekoratif + dua kolom PAGES (navigasi
+// section + sosial) + TalkMiniForm + copyright. Kolom sosial hanya
+// tampil bila ada nilai sosial terisi (saat ini semua placeholder ->
+// kolom sembunyi, tidak ada tautan rusak).
 const messages: Record<Locale, typeof en> = { en, id };
 
 type FooterProps = {
   locale: Locale;
 };
 
-// Placeholder konvensi repo. Nilai `[...]`, kosong, atau `null` =
-// kanal tersembunyi (task 007: kanal kosong tidak ditampilkan; tidak ada
-// tautan rusak). Pemilik mengisi nilai final + menghapus placeholder.
+const SOCIAL_TEXT_KEYS: SocialKey[] = [
+  "instagram",
+  "linkedin",
+  "threads",
+  "github",
+];
+
 export function Footer({ locale }: FooterProps) {
   const dictionary = messages[locale] ?? messages[defaultLocale];
   const prefix = `/${locale}`;
 
-  // Sama dengan Navbar §4.1. (Conflict label id task 006 vs task 025
-  // dicatat task 028; reuse `nav.*` ter-commit.)
   const links = [
     { key: "home", label: dictionary.nav.home, href: prefix },
-    { key: "about", label: dictionary.nav.about, href: `${prefix}/about` },
-    { key: "works", label: dictionary.nav.works, href: `${prefix}/works` },
+    { key: "about", label: dictionary.nav.about, href: `${prefix}#about` },
+    {
+      key: "workflow",
+      label: dictionary.footer.workflow,
+      href: `${prefix}#workflow`,
+    },
+    {
+      key: "experience",
+      label: dictionary.footer.experience,
+      href: `${prefix}#experience`,
+    },
     {
       key: "contact",
       label: dictionary.nav.contact,
-      href: `${prefix}/contact`,
+      href: `${prefix}#contact`,
     },
   ] as const;
 
-  return (
-    <footer className="mt-16 border-t border-zinc-200 bg-surface pt-12 pb-8">
-      <div className="page-container flex flex-col gap-10">
-        {/* Tipografi besar + tagline + aksen warna + elemen grafis. */}
-        <div className="flex flex-col gap-5">
-          <div aria-hidden="true" className="flex items-center gap-3">
-            {/* aksen warna terarah (§9.1); warna hanya red-600 sanctioned */}
-            <span className="h-1.5 w-24 rounded-full bg-red-600" />
-            {/* elemen grafis inline */}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5 text-ink"
-            >
-              <path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5" />
-            </svg>
-          </div>
-          <p className="text-display font-semibold tracking-tight text-ink">
-            {dictionary.footer.name}
-          </p>
-          <p className="max-w-xl text-lead text-muted">
-            {dictionary.footer.tagline}
-          </p>
-        </div>
+  const socialLabels = {
+    email: dictionary.footer.email,
+    whatsapp: dictionary.footer.whatsapp,
+    instagram: dictionary.footer.instagram,
+    github: dictionary.footer.github,
+    linkedin: dictionary.footer.linkedin,
+    threads: dictionary.footer.threads,
+  };
+  const socials = listSocialChannels(socialLabels).filter((social) =>
+    SOCIAL_TEXT_KEYS.includes(social.key),
+  );
 
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          {/* Navigasi utama (tidak menambah tautan/menu). */}
+  return (
+    <footer className="mt-16 pt-12 pb-8">
+      <div className="page-container flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+        <Image
+          src="/design/footer-portrait.webp"
+          alt=""
+          aria-hidden="true"
+          width={400}
+          height={400}
+          className="h-40 w-40 shrink-0 rounded-full object-cover md:h-52 md:w-52"
+        />
+
+        <div className="flex flex-col gap-8 md:flex-row md:gap-16">
           <nav
             aria-label={dictionary.footer.navLabel}
-            className="flex flex-col gap-1"
+            className="flex flex-col gap-3"
           >
+            <p className="text-sm font-semibold tracking-wide text-muted uppercase">
+              {dictionary.footer.pagesLabel}
+            </p>
             <ul className="flex list-none flex-col gap-2">
               {links.map((link) => (
                 <li key={link.key}>
                   <Link
                     href={link.href}
-                    className="rounded-sm text-sm font-medium text-ink transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
+                    className="rounded-sm font-display text-lg font-medium text-ink uppercase transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
                   >
                     {link.label}
                   </Link>
@@ -89,21 +94,46 @@ export function Footer({ locale }: FooterProps) {
             </ul>
           </nav>
 
-          {/* Ikon sosial (task 007): render hanya kanal terisi; kanal
-              kosong / `[...]` disembunyikan; tidak ada tautan rusak. */}
-          <SocialLinks
-            label={dictionary.footer.socialLabel}
-            labels={{
-              email: dictionary.footer.email,
-              whatsapp: dictionary.footer.whatsapp,
-              instagram: dictionary.footer.instagram,
-              github: dictionary.footer.github,
-              linkedin: dictionary.footer.linkedin,
-            }}
-          />
+          {socials.length > 0 ? (
+            <nav
+              aria-label={dictionary.footer.socialLabel}
+              className="flex flex-col gap-3"
+            >
+              <p className="text-sm font-semibold tracking-wide text-muted uppercase">
+                {dictionary.footer.socialPagesLabel}
+              </p>
+              <ul className="flex list-none flex-col">
+                {socials.map((social) => (
+                  <li
+                    key={social.key}
+                    className="border-b border-zinc-200 py-2 first:border-t"
+                  >
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-sm font-display text-lg font-medium text-ink uppercase transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
+                    >
+                      {social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
         </div>
 
-        <p className="border-t border-zinc-200 pt-5 text-xs text-muted">
+        <TalkMiniForm
+          labels={{
+            talkLabel: dictionary.footer.talkLabel,
+            talkNamePlaceholder: dictionary.footer.talkNamePlaceholder,
+            workTogether: dictionary.footer.workTogether,
+          }}
+        />
+      </div>
+
+      <div className="page-container">
+        <p className="mt-10 border-t border-zinc-200 pt-5 text-xs text-muted">
           {dictionary.footer.copyright}
         </p>
       </div>

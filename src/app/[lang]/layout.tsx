@@ -10,6 +10,7 @@ import { getAdminTheme } from "@/lib/admin-theme";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { PortfolioBand } from "@/components/PortfolioBand";
 import { type Locale, defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { SITE_NAME, baseUrl, metaText } from "@/i18n/metadata";
@@ -93,12 +94,8 @@ async function SiteShell({
   }
 
   return (
-    <>
-      {/* Navbar Floating Capsule sticky + mobile + CV + language switch
-          (§4.1, task 028); z-index di atas konten; <main> tidak memiliki
-          overflow agar sticky bekerja relatif terhadap scroll body. */}
+    <div className="public-site page-grid">
       <Navbar locale={locale} />
-      {/* Shell responsif publik (§9.2): container + tipografi global. */}
       <main
         id="main-content"
         tabIndex={-1}
@@ -106,10 +103,9 @@ async function SiteShell({
       >
         {children}
       </main>
-      {/* Footer Creative (§5.5, task 029): identitas + tagline + tautan
-          utama + sosial (task 007, render bila terisi) + copyright. */}
+      <PortfolioBand locale={locale} />
       <Footer locale={locale} />
-    </>
+    </div>
   );
 }
 

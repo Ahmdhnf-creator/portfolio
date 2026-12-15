@@ -6,7 +6,8 @@
     "contact": "Kontak",
     "downloadCv": "Unduh CV",
     "menu": "Menu",
-    "skipToContent": "Lewati ke konten"
+    "skipToContent": "Lewati ke konten",
+    "getInTouch": "Hubungi Saya"
   },
   "language": {
     "label": "Bahasa",
@@ -37,11 +38,11 @@
       "cta": "Tentang saya"
     },
     "hero": {
-      "name": "Hanif Abqari",
+      "name": "AHMAD HANIF",
       "position": "Creative Designer & Developer",
       "exploreMyWork": "Explore My Work",
       "getInTouch": "Get in Touch",
-      "portraitAlt": "Foto portrait natural Hanif Abqari"
+      "portraitAlt": "Potret Ahmad Hanif Abqari"
     },
     "sections": {
       "hero": "Pembuka",
@@ -374,7 +375,16 @@
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "pagesLabel": "HALAMAN",
+    "socialPagesLabel": "HALAMAN",
+    "talkLabel": "MARI BICARA",
+    "talkNamePlaceholder": "Ahmad Hanif Abqari",
+    "workTogether": "MARI BEKERJA BERSAMA",
+    "bandTitle": "PERSONAL PORTFOLIO",
+    "threads": "Threads",
+    "workflow": "Alur Kerja",
+    "experience": "Pengalaman"
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",

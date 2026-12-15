@@ -6,7 +6,8 @@
     "contact": "Contact",
     "downloadCv": "Download CV",
     "menu": "Menu",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "getInTouch": "Get In Touch"
   },
   "language": {
     "label": "Language",
@@ -37,11 +38,11 @@
       "cta": "More about me"
     },
     "hero": {
-      "name": "Hanif Abqari",
+      "name": "AHMAD HANIF",
       "position": "Creative Designer & Developer",
       "exploreMyWork": "Explore My Work",
       "getInTouch": "Get in Touch",
-      "portraitAlt": "Natural portrait of Hanif Abqari"
+      "portraitAlt": "Portrait of Ahmad Hanif Abqari"
     },
     "sections": {
       "hero": "Hero",
@@ -374,7 +375,16 @@
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "pagesLabel": "PAGES",
+    "socialPagesLabel": "PAGES",
+    "talkLabel": "LET'S TALK",
+    "talkNamePlaceholder": "Ahmad Hanif Abqari",
+    "workTogether": "LET'S WORK TOGETHER",
+    "bandTitle": "PERSONAL PORTFOLIO",
+    "threads": "Threads",
+    "workflow": "Workflow",
+    "experience": "Experience"
   },
   "notFound": {
     "title": "Page not found",
