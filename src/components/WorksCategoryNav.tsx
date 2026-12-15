@@ -36,7 +36,9 @@ export function WorksCategoryNav({
                     : "border-zinc-200 bg-surface text-ink hover:border-ink"
                 }`}
               >
-                <span className="text-h3 font-semibold">{tile.label}</span>
+                <span className="font-display text-h3 font-semibold">
+                  {tile.label}
+                </span>
                 <span
                   className={
                     tile.active ? "text-sm text-white/80" : "text-sm text-muted"
@@ -50,7 +52,9 @@ export function WorksCategoryNav({
                 aria-disabled="true"
                 className={`${tileClasses} cursor-not-allowed border-dashed border-zinc-300 bg-zinc-50 text-zinc-400`}
               >
-                <span className="text-h3 font-semibold">{tile.label}</span>
+                <span className="font-display text-h3 font-semibold">
+                  {tile.label}
+                </span>
                 <span className="text-sm">{tile.count}</span>
               </span>
             )}

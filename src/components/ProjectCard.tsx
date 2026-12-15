@@ -30,8 +30,8 @@ export function ProjectCard({
   const [open, setOpen] = useState(false);
 
   return (
-    <article className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-surface shadow-sm shadow-black/5">
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-zinc-200 bg-zinc-50">
+    <article className="relative flex h-full min-w-0 flex-col overflow-hidden">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border border-zinc-200">
         {hasImage(project.thumbnail) ? (
           <Image
             src={project.thumbnail}
@@ -52,7 +52,7 @@ export function ProjectCard({
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-3 pt-4">
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 text-xs font-medium tracking-wide text-muted">
             {project.category.name}
@@ -66,7 +66,7 @@ export function ProjectCard({
             </span>
           ) : null}
         </div>
-        <h3 className="text-h3 font-semibold text-ink">{project.title}</h3>
+        <h3 className="text-h3 font-medium text-ink">{project.title}</h3>
         <p className="line-clamp-3 text-sm leading-6 text-muted">
           {project.description}
         </p>
@@ -75,7 +75,7 @@ export function ProjectCard({
         type="button"
         aria-label={project.title}
         onClick={() => setOpen(true)}
-        className="absolute inset-0 z-10 h-full w-full cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
+        className="absolute inset-0 z-10 h-full w-full cursor-pointer focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
       />
       <ProjectModal
         project={project}

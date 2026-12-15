@@ -90,7 +90,10 @@ async function WorksResults({ params, searchParams }: PageParams) {
 
   return (
     <div className="page-container flex flex-col gap-8 pt-12 pb-16">
-      <h1 id="works-title" className="text-h1 font-semibold text-ink">
+      <h1
+        id="works-title"
+        className="font-display text-h1 font-semibold text-ink uppercase"
+      >
         {dictionary.nav.works}
       </h1>
 

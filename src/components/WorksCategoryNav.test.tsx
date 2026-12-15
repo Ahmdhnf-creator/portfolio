@@ -85,3 +85,11 @@ test("rendered works category nav: 3 side-by-side tiles, active aria-current, un
   assert.match(html, /focus-visible/);
   assert.doesNotMatch(html, /<select|<input|<form/);
 });
+
+test("tile labels carry font-display class (Task 6 redesign)", () => {
+  const html = renderToStaticMarkup(
+    <WorksCategoryNav label="Categories" tiles={tiles} />,
+  );
+
+  assert.match(html, /font-display/);
+});
