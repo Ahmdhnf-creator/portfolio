@@ -50,6 +50,65 @@
       "expertise": "Expertise",
       "featuredWorks": "Featured Works",
       "contact": "Contact"
+    },
+    "featured": {
+      "label": "FEATURED WORK",
+      "heading": "INSIDE THE PROCESS BEHIND MY BEST WORK",
+      "cta": "MORE FEATURED WORK"
+    },
+    "workflow": {
+      "label": "FEATURED WORK",
+      "heading": "INSIDE THE PROCESS BEHIND MY BEST WORK",
+      "toolsLabel": "TOOLS I USE :",
+      "tools": [
+        "FIGMA",
+        "INKSCAPE",
+        "CANVA",
+        "HTML & CSS",
+        "JAVASCRIPT",
+        "GIT"
+      ],
+      "steps": [
+        {
+          "title": "DISCOVERY & RESEARCH",
+          "body": "I explore project goals, target audiences, competitors, and requirements to define the right creative and technical direction."
+        },
+        {
+          "title": "PLANNING & DESIGN",
+          "body": "I structure the website, create user flows, wireframes, and develop visual concepts through UI/UX design and branding."
+        },
+        {
+          "title": "DEVELOPMENT & IMPLEMENTATION",
+          "body": "I transform designs into responsive websites using clean code, interactive elements, and functional features."
+        },
+        {
+          "title": "TESTING & DELIVERY",
+          "body": "I test functionality, optimize performance, fix issues, and deliver a polished digital experience ready for launch."
+        }
+      ],
+      "cta": "CONTACT ME"
+    },
+    "trusted": {
+      "label": "TRUSTED BY",
+      "heading": "VARIOUS INSTITUTIONS AND EVENT",
+      "cards": [
+        {
+          "name": "Laista",
+          "body": "A year of creating visuals, redefining the club's identity, and bringing merchandise to life."
+        },
+        {
+          "name": "Islamic Boarding School",
+          "body": "One year of creating digital visuals and print designs for an educational institution."
+        },
+        {
+          "name": "Mufqu",
+          "body": "Led the event's visual presence, creating digital content, live graphics, stage visuals, and print materials for Mufqu."
+        },
+        {
+          "name": "Lucta",
+          "body": "Permanent designer, bringing fresh ideas and creative vibes to the brand through social media, merch, and product design."
+        }
+      ]
     }
   },
   "about": {

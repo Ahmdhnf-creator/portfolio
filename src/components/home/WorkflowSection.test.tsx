@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import en from "@/i18n/messages/en.json";
+
+const { WorkflowSection } = await import("./WorkflowSection");
+
+test("WorkflowSection renders tools, 4 steps, 3 decorative arrows, CTA #contact, responsive grids", () => {
+  const html = renderToStaticMarkup(
+    <WorkflowSection labels={en.home.workflow} />,
+  );
+
+  assert.match(html, /id="workflow"/);
+  assert.ok(html.includes("TOOLS I USE :"));
+  for (const tool of [
+    "FIGMA",
+    "INKSCAPE",
+    "CANVA",
+    "HTML &amp; CSS",
+    "JAVASCRIPT",
+    "GIT",
+  ]) {
+    assert.ok(html.includes(tool), `missing tool ${tool}`);
+  }
+
+  assert.ok(html.includes("DISCOVERY &amp; RESEARCH"));
+  assert.ok(html.includes("technical direction."));
+  assert.ok(html.includes("PLANNING &amp; DESIGN"));
+  assert.ok(html.includes("and branding."));
+  assert.ok(html.includes("DEVELOPMENT &amp; IMPLEMENTATION"));
+  assert.ok(html.includes("functional features."));
+  assert.ok(html.includes("TESTING &amp; DELIVERY"));
+  assert.ok(html.includes("ready for launch."));
+
+  const arrowImgs = html.match(/<img[^>]*arrow\.png/g) ?? [];
+  assert.equal(arrowImgs.length, 3);
+  assert.match(html, /alt=""/);
+  assert.match(html, /aria-hidden="true"/);
+
+  assert.match(html, /href="#contact"/);
+  assert.ok(html.includes("CONTACT ME"));
+
+  assert.match(html, /lg:grid-cols-4/);
+  assert.match(html, /sm:grid-cols-2/);
+  assert.match(html, /font-display/);
+});

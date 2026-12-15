@@ -50,6 +50,65 @@
       "expertise": "Keahlian",
       "featuredWorks": "Karya Unggulan",
       "contact": "Kontak"
+    },
+    "featured": {
+      "label": "KARYA UNGGULAN",
+      "heading": "DI DALAM PROSES DI BALIK KARYA TERBAIK SAYA",
+      "cta": "KARYA UNGGULAN LAINNYA"
+    },
+    "workflow": {
+      "label": "KARYA UNGGULAN",
+      "heading": "DI DALAM PROSES DI BALIK KARYA TERBAIK SAYA",
+      "toolsLabel": "ALAT YANG SAYA GUNAKAN :",
+      "tools": [
+        "FIGMA",
+        "INKSCAPE",
+        "CANVA",
+        "HTML & CSS",
+        "JAVASCRIPT",
+        "GIT"
+      ],
+      "steps": [
+        {
+          "title": "DISCOVERY & RESEARCH",
+          "body": "Saya mengeksplorasi tujuan proyek, audiens target, kompetitor, dan persyaratan untuk menentukan arah kreatif dan teknis yang tepat."
+        },
+        {
+          "title": "PLANNING & DESIGN",
+          "body": "Saya menyusun struktur situs, membuat alur pengguna dan wireframe, serta mengembangkan konsep visual melalui desain UI/UX dan branding."
+        },
+        {
+          "title": "DEVELOPMENT & IMPLEMENTATION",
+          "body": "Saya mengubah desain menjadi situs web responsif menggunakan kode yang bersih, elemen interaktif, dan fitur yang berfungsi."
+        },
+        {
+          "title": "TESTING & DELIVERY",
+          "body": "Saya menguji fungsionalitas, mengoptimalkan performa, memperbaiki masalah, dan menghadirkan pengalaman digital yang rapi dan siap diluncurkan."
+        }
+      ],
+      "cta": "HUBUNGI SAYA"
+    },
+    "trusted": {
+      "label": "DIPERCAYA OLEH",
+      "heading": "BERBAGAI INSTITUSI DAN ACARA",
+      "cards": [
+        {
+          "name": "Laista",
+          "body": "Satu tahun menciptakan visual, mendefinisikan ulang identitas klub, dan menghidupkan merchandise."
+        },
+        {
+          "name": "Islamic Boarding School",
+          "body": "Satu tahun menciptakan visual digital dan desain cetak untuk institusi pendidikan."
+        },
+        {
+          "name": "Mufqu",
+          "body": "Memimpin kehadiran visual acara, menciptakan konten digital, grafis live, visual panggung, dan materi cetak untuk Mufqu."
+        },
+        {
+          "name": "Lucta",
+          "body": "Desainer tetap, menghadirkan ide segar dan nuansa kreatif pada brand melalui media sosial, merch, dan desain produk."
+        }
+      ]
     }
   },
   "about": {

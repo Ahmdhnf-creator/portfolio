@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 
 import { ProjectCard } from "@/components/ProjectCard";
 import { AboutSection } from "@/components/home/AboutSection";
+import { FeaturedSection } from "@/components/home/FeaturedSection";
+import { TrustedBySection } from "@/components/home/TrustedBySection";
+import { WorkflowSection } from "@/components/home/WorkflowSection";
 import { Hero } from "@/components/home/Hero";
 import { SocialLinks } from "@/components/SocialLinks";
 import { buttonClasses } from "@/components/ui";
@@ -39,44 +42,32 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   const dictionary = await getDictionary(lang);
 
+  const featuredProjects = (await listPublishedProjects())
+    .filter((project) => project.featured)
+    .slice(0, MAX_FEATURED);
+
   return (
     <div className="flex flex-col gap-16 py-8 md:gap-24 md:py-12">
       {/* 1. Hero — redesign Task 3 */}
       <Hero labels={dictionary.home.hero} />
       {/* 2. About — redesign Task 3 */}
       <AboutSection labels={dictionary.about} />
-      {/* 4. Featured Works — task 047. maksimal tiga Featured + ordering +
-          Featured label + rendered Featured + category + subcategory +
-          thumbnail + responsive. Reuse `ProjectCard`; modal task054 +
-          Featured rendered + revalidate + query + ordering + rendered. */}
-      <section
-        id="featured-works"
-        aria-labelledby="featured-works-title"
-        className="scroll-mt-24"
-      >
-        <div className="flex flex-col gap-8">
-          <h2
-            id="featured-works-title"
-            className="text-h2 font-semibold text-ink"
-          >
-            {dictionary.home.sections.featuredWorks}
-          </h2>
-          <ul className="grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {(await listPublishedProjects())
-              .filter((project) => project.featured)
-              .slice(0, MAX_FEATURED)
-              .map((project) => (
-                <li key={project.id}>
-                  <ProjectCard
-                    project={project}
-                    featuredLabel={dictionary.home.featuredWorks.featuredLabel}
-                    closeLabel={dictionary.works.modal.close}
-                  />
-                </li>
-              ))}
-          </ul>
-        </div>
-      </section>
+      {/* 3. Featured — redesign Task 4 */}
+      <FeaturedSection
+        locale={lang}
+        projects={featuredProjects}
+        labels={{
+          label: dictionary.home.featured.label,
+          heading: dictionary.home.featured.heading,
+          cta: dictionary.home.featured.cta,
+          featuredLabel: dictionary.home.featuredWorks.featuredLabel,
+          closeLabel: dictionary.works.modal.close,
+        }}
+      />
+      {/* 4. Workflow — redesign Task 4 */}
+      <WorkflowSection labels={dictionary.home.workflow} />
+      {/* 5. Trusted By — redesign Task 4 */}
+      <TrustedBySection labels={dictionary.home.trusted} />
       {/* 5. Contact — task 048. Kontak + sosial + Contact + no form;
           Contact + social `[...]` pending pemilik task007. */}
       <section
