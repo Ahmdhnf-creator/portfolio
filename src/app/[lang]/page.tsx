@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ProjectCard } from "@/components/ProjectCard";
 import { AboutSection } from "@/components/home/AboutSection";
 import { FeaturedSection } from "@/components/home/FeaturedSection";
 import { TrustedBySection } from "@/components/home/TrustedBySection";
 import { WorkflowSection } from "@/components/home/WorkflowSection";
 import { Hero } from "@/components/home/Hero";
-import { SocialLinks } from "@/components/SocialLinks";
-import { buttonClasses } from "@/components/ui";
+import { InquiryForm } from "@/components/home/InquiryForm";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/i18n/metadata";
@@ -68,40 +65,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <WorkflowSection labels={dictionary.home.workflow} />
       {/* 5. Trusted By — redesign Task 4 */}
       <TrustedBySection labels={dictionary.home.trusted} />
-      {/* 5. Contact — task 048. Kontak + sosial + Contact + no form;
-          Contact + social `[...]` pending pemilik task007. */}
+      {/* 6. Contact — redesign Task 5: inquiry form */}
       <section
         id="contact"
         aria-labelledby="contact-title"
         className="scroll-mt-24"
       >
-        <div className="flex max-w-3xl flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <h2 id="contact-title" className="text-h2 font-semibold text-ink">
-              {dictionary.home.sections.contact}
-            </h2>
-            <p className="max-w-2xl text-lead text-muted">
-              {dictionary.home.contact.intro}
+        <div className="flex flex-col items-start gap-8">
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-sm font-semibold tracking-wide text-muted uppercase">
+              {dictionary.home.contact.label}
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href={`/${lang}/contact`}
-              className={buttonClasses("primary", "md")}
+            <h2
+              id="contact-title"
+              className="font-display text-h1 leading-tight font-semibold text-ink uppercase"
             >
-              {dictionary.nav.contact}
-            </Link>
-            <SocialLinks
-              label={dictionary.footer.socialLabel}
-              labels={{
-                email: dictionary.footer.email,
-                whatsapp: dictionary.footer.whatsapp,
-                instagram: dictionary.footer.instagram,
-                github: dictionary.footer.github,
-                linkedin: dictionary.footer.linkedin,
-              }}
-            />
+              {dictionary.home.contact.heading}
+            </h2>
           </div>
+          <InquiryForm labels={dictionary.home.contact} locale={lang} />
         </div>
       </section>
     </div>

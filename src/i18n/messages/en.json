@@ -22,7 +22,23 @@
   },
   "home": {
     "contact": {
-      "intro": "Have a project in mind or just want to say hello? Feel free to reach out through any of these channels."
+      "intro": "Have a project in mind or just want to say hello? Feel free to reach out through any of these channels.",
+      "label": "LET'S WORK TOGETHER",
+      "heading": "LET'S CREATE SOMETHING MEANINGFUL TOGETHER",
+      "fullName": "FULL NAME",
+      "fullNamePlaceholder": "Your Name",
+      "email": "EMAIL ADDRESS",
+      "emailPlaceholder": "Your Email",
+      "projectType": "PROJECT TYPE",
+      "budget": "PROJECT BUDGET",
+      "budgetPlaceholder": "Select Your Budjet",
+      "message": "TELL ME ABOUT YOUR PROJECT",
+      "messagePlaceholder": "Describe Your Project, Goals, and Requirments...",
+      "submit": "SEND INQUIRY",
+      "success": "Thank you! Your inquiry has been sent.",
+      "error": "Sorry, your message could not be sent. Please try again.",
+      "projectTypes": [],
+      "budgets": []
     },
     "featuredWorks": {
       "featuredLabel": "Featured"

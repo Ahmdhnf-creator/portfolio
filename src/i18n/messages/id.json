@@ -22,7 +22,23 @@
   },
   "home": {
     "contact": {
-      "intro": "Punya proyek dalam pikiran atau sekadar ingin menyapa? Silakan hubungi saya melalui kanal di bawah ini."
+      "intro": "Punya proyek dalam pikiran atau sekadar ingin menyapa? Silakan hubungi saya melalui kanal di bawah ini.",
+      "label": "MARI BEKERJA BERSAMA",
+      "heading": "MARI CIPTAKAN SESUATU YANG BERARTI BERSAMA",
+      "fullName": "NAMA LENGKAP",
+      "fullNamePlaceholder": "Nama Anda",
+      "email": "ALAMAT EMAIL",
+      "emailPlaceholder": "Email Anda",
+      "projectType": "JENIS PROYEK",
+      "budget": "ANGGARAN PROYEK",
+      "budgetPlaceholder": "Pilih Anggaran Anda",
+      "message": "CERITAKAN PROYEK ANDA",
+      "messagePlaceholder": "Deskripsikan Proyek, Tujuan, dan Kebutuhan Anda...",
+      "submit": "KIRIM PERMINTAAN",
+      "success": "Terima kasih! Inquiry Anda telah dikirim.",
+      "error": "Maaf, pesan Anda tidak dapat dikirim. Silakan coba lagi.",
+      "projectTypes": [],
+      "budgets": []
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
