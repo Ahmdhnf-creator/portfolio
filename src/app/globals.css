@@ -14,6 +14,10 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
+  /* Public-site fonts (Task 1 redesign) — Big Shoulders Display for headings, Poppins for body */
+  --font-display: var(--font-big-shoulders);
+  --font-body: var(--font-poppins);
+
   /* Sistem tipografi (task 027) — Clean & Elegant / Typography Focus
      (§9.1). Ukuran display/h1/h2 responsive (clamp) supaya hero
      Typography Focus task 044 siap pakai: `text-display`, `text-h1`, … */
@@ -100,4 +104,15 @@
   .hero-reveal-delay-4 {
     animation-delay: 0ms;
   }
+}
+
+/* Public site wrapper (Task 1 redesign): Poppins body font + dashed grid background */
+.public-site {
+  font-family: var(--font-body);
+}
+
+/* Page grid utility (Task 1 redesign): dashed SVG tile background, 22rem x 22rem */
+@utility page-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='352' height='352' viewBox='0 0 352 352'%3E%3Cpath d='M0 .5H352M.5 0V352' stroke='%23e5e5e5' stroke-dasharray='6 6' fill='none'/%3E%3C/svg%3E");
+  background-size: 22rem 22rem;
 }
