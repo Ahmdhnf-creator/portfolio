@@ -21,9 +21,13 @@ export function FeaturedSection({
   };
 }) {
   return (
-    <section id="works" aria-labelledby="works-title" className="scroll-mt-24">
-      <div className="flex flex-col items-center gap-8">
-        <div className="flex flex-col items-center gap-3 text-center">
+    <section
+      id="works"
+      aria-labelledby="works-title"
+      className="scroll-mt-24 space-section"
+    >
+      <div className="flex flex-col items-center gap-grid-lg">
+        <div className="flex flex-col items-center gap-grid text-center">
           <p className="text-sm font-semibold tracking-wide text-muted uppercase">
             {labels.label}
           </p>
@@ -36,7 +40,7 @@ export function FeaturedSection({
         </div>
 
         {projects.length > 0 ? (
-          <ul className="grid w-full list-none gap-5 sm:grid-cols-2">
+          <ul className="grid w-full list-none gap-grid-lg sm:grid-cols-2">
             {projects.map((project) => (
               <li key={project.id}>
                 <ProjectCard
