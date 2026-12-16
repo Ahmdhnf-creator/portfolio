@@ -34,6 +34,15 @@
   --text-h3--line-height: 1.35;
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.75;
+
+  /* Skala spasi konsisten untuk section (visual reconstruction)
+     Diganti nilai arbitrary gap/padding dengan token yang terdefinisi.
+     UNVERIFIED terhadap referensi visual — butuh konfirmasi. */
+  --space-section: 4rem;
+  --space-section-lg: 6rem;
+  --space-section-sm: 3rem;
+  --space-grid: 1.5rem;
+  --space-grid-lg: 2rem;
 }
 
 @layer base {
@@ -55,6 +64,25 @@
   @media (min-width: 48rem) {
     padding-inline: 2rem;
   }
+}
+
+/* Utilitas spasi konsisten untuk section (visual reconstruction)
+   Digunakan untuk mengganti nilai arbitrary gap/padding di seluruh komponen.
+   UNVERIFIED terhadap referensi visual — butuh konfirmasi. */
+@utility space-section {
+  margin-block: var(--space-section);
+}
+@utility space-section-lg {
+  margin-block: var(--space-section-lg);
+}
+@utility space-section-sm {
+  margin-block: var(--space-section-sm);
+}
+@utility gap-grid {
+  gap: var(--space-grid);
+}
+@utility gap-grid-lg {
+  gap: var(--space-grid-lg);
 }
 
 /* Hero Creative Motion (task 044): reveal + staggered, small + balanced.
