@@ -65,7 +65,10 @@ export function InquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid w-full gap-6 sm:grid-cols-2">
+    <form
+      onSubmit={handleSubmit}
+      className="grid w-full gap-grid-lg sm:grid-cols-2"
+    >
       <input type="hidden" name="locale" value={locale} />
 
       <div aria-hidden="true" className="sr-only">
@@ -78,7 +81,7 @@ export function InquiryForm({
         />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-grid">
         <label
           htmlFor={nameId}
           className="text-sm font-semibold tracking-wide text-ink uppercase"
@@ -95,7 +98,7 @@ export function InquiryForm({
         />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-grid">
         <label
           htmlFor={emailId}
           className="text-sm font-semibold tracking-wide text-ink uppercase"
@@ -113,7 +116,7 @@ export function InquiryForm({
       </div>
 
       {labels.projectTypes.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-grid">
           <label
             htmlFor={projectTypeId}
             className="text-sm font-semibold tracking-wide text-ink uppercase"
@@ -140,7 +143,7 @@ export function InquiryForm({
       ) : null}
 
       {labels.budgets.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-grid">
           <label
             htmlFor={budgetId}
             className="text-sm font-semibold tracking-wide text-ink uppercase"
@@ -166,7 +169,7 @@ export function InquiryForm({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-2 sm:col-span-2">
+      <div className="flex flex-col gap-grid sm:col-span-2">
         <label
           htmlFor={messageId}
           className="text-sm font-semibold tracking-wide text-ink uppercase"
