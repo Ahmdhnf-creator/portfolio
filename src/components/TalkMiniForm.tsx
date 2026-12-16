@@ -24,7 +24,7 @@ export function TalkMiniForm({
         event.preventDefault();
         window.location.hash = "contact";
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-grid-lg"
     >
       <label
         htmlFor={inputId}
