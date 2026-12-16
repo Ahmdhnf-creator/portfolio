@@ -102,10 +102,10 @@ export function Navbar({ locale }: NavbarProps) {
       <div className="page-container">
         <nav aria-label={dictionary.nav.menu} className="p-2">
           <div className="flex items-center justify-between gap-3">
-            <ul className="hidden list-none items-center gap-1 md:flex">
+            <ul className="hidden list-none items-center gap-grid md:flex">
               {renderLinks(noop)}
             </ul>
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-grid md:flex">
               <CtaButton href={`${prefix}#contact`}>
                 {dictionary.nav.getInTouch}
               </CtaButton>
@@ -142,11 +142,11 @@ export function Navbar({ locale }: NavbarProps) {
 
           {open ? (
             <div id={panelId} className="md:hidden">
-              <div className="mt-2 flex flex-col gap-2 border-t border-zinc-200 px-2 pt-3 pb-2">
-                <ul className="flex list-none flex-col gap-1">
+              <div className="mt-2 flex flex-col gap-grid border-t border-zinc-200 px-2 pt-3 pb-2">
+                <ul className="flex list-none flex-col gap-grid">
                   {renderLinks(close, "block")}
                 </ul>
-                <div className="flex flex-col gap-3 pt-2">
+                <div className="flex flex-col gap-grid pt-2">
                   <CtaButton
                     href={`${prefix}#contact`}
                     onClick={close}
