@@ -12,9 +12,13 @@ const BAND_POSITIONS = [
 // horizontal (atas/tengah/bawah), kolom kanan berisi bio + bahasa.
 export function AboutSection({ labels }: { labels: (typeof en)["about"] }) {
   return (
-    <section id="about" aria-labelledby="about-title" className="scroll-mt-24">
-      <div className="flex flex-col gap-10">
-        <div className="flex flex-col items-start gap-3">
+    <section
+      id="about"
+      aria-labelledby="about-title"
+      className="scroll-mt-24 space-section"
+    >
+      <div className="flex flex-col gap-grid-lg">
+        <div className="flex flex-col items-start gap-grid">
           <p className="text-sm font-semibold tracking-wide text-muted uppercase">
             {labels.title}
           </p>
@@ -26,8 +30,8 @@ export function AboutSection({ labels }: { labels: (typeof en)["about"] }) {
           </h2>
         </div>
 
-        <div className="grid items-start gap-10 lg:grid-cols-2">
-          <div className="flex flex-col gap-3">
+        <div className="grid items-start gap-grid-lg lg:grid-cols-2">
+          <div className="flex flex-col gap-grid">
             {BAND_POSITIONS.map((position, index) => (
               <div
                 key={position}
@@ -45,8 +49,8 @@ export function AboutSection({ labels }: { labels: (typeof en)["about"] }) {
             ))}
           </div>
 
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-grid-lg">
+            <div className="flex flex-col gap-grid">
               <p className="text-sm font-semibold tracking-wide text-ink uppercase">
                 {labels.personalIntroduction.title}
               </p>
@@ -55,11 +59,11 @@ export function AboutSection({ labels }: { labels: (typeof en)["about"] }) {
               </p>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-grid">
               <p className="text-sm font-semibold tracking-wide text-ink uppercase">
                 {labels.languages.label}
               </p>
-              <ul className="flex list-none flex-col gap-2">
+              <ul className="flex list-none flex-col gap-grid">
                 {labels.languages.items.map((item) => (
                   <li
                     key={item.name}
