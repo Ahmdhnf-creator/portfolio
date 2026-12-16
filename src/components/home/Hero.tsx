@@ -15,9 +15,9 @@ const TOOLS = [
 // dekoratif di kiri, potret pemilik di kanan. Tanpa tombol CTA.
 export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
   return (
-    <section id="hero" className="scroll-mt-24">
-      <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="flex flex-col items-start gap-6">
+    <section id="hero" className="scroll-mt-24 space-section">
+      <div className="grid items-center gap-grid-lg lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="flex flex-col items-start gap-grid">
           <h1 className="font-display text-display leading-none font-semibold text-ink uppercase">
             {labels.name.split(" ").map((word) => (
               <span key={word} className="block">
@@ -28,7 +28,7 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
           <p className="text-h3 text-muted">{labels.position}</p>
           <ul
             aria-hidden="true"
-            className="flex list-none flex-wrap items-center gap-4"
+            className="flex list-none flex-wrap items-center gap-grid"
           >
             {TOOLS.map((tool) => (
               <li key={tool}>
