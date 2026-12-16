@@ -52,7 +52,7 @@ export function ProjectCard({
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 pt-4">
+      <div className="flex flex-1 flex-col gap-grid pt-4">
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 text-xs font-medium tracking-wide text-muted">
             {project.category.name}
