@@ -61,8 +61,8 @@ export function Footer({ locale }: FooterProps) {
   );
 
   return (
-    <footer className="mt-16 pt-12 pb-8">
-      <div className="page-container flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+    <footer className="space-section pt-12 pb-8">
+      <div className="page-container flex flex-col gap-grid-lg md:flex-row md:items-start md:justify-between">
         <Image
           src="/design/footer-portrait.webp"
           alt=""
@@ -75,7 +75,7 @@ export function Footer({ locale }: FooterProps) {
         <div className="flex flex-col gap-8 md:flex-row md:gap-16">
           <nav
             aria-label={dictionary.footer.navLabel}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-grid"
           >
             <p className="text-sm font-semibold tracking-wide text-muted uppercase">
               {dictionary.footer.pagesLabel}
@@ -97,7 +97,7 @@ export function Footer({ locale }: FooterProps) {
           {socials.length > 0 ? (
             <nav
               aria-label={dictionary.footer.socialLabel}
-              className="flex flex-col gap-3"
+              className="flex flex-col gap-grid"
             >
               <p className="text-sm font-semibold tracking-wide text-muted uppercase">
                 {dictionary.footer.socialPagesLabel}
@@ -133,7 +133,7 @@ export function Footer({ locale }: FooterProps) {
       </div>
 
       <div className="page-container">
-        <p className="mt-10 border-t border-zinc-200 pt-5 text-xs text-muted">
+        <p className="space-section-sm border-t border-zinc-200 pt-5 text-xs text-muted">
           {dictionary.footer.copyright}
         </p>
       </div>
