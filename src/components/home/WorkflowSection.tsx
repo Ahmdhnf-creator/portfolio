@@ -17,11 +17,11 @@ export function WorkflowSection({
     <section
       id="workflow"
       aria-labelledby="workflow-title"
-      className="scroll-mt-24"
+      className="scroll-mt-24 space-section"
     >
-      <div className="flex flex-col gap-8">
-        <div className="grid items-end gap-6 lg:grid-cols-2">
-          <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-col gap-grid-lg">
+        <div className="grid items-end gap-grid-lg lg:grid-cols-2">
+          <div className="flex flex-col items-start gap-grid">
             <p className="text-sm font-semibold tracking-wide text-muted uppercase">
               {labels.label}
             </p>
@@ -51,11 +51,11 @@ export function WorkflowSection({
         </div>
 
         <div className="relative">
-          <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid list-none gap-grid sm:grid-cols-2 lg:grid-cols-4">
             {labels.steps.map((step) => (
               <li
                 key={step.title}
-                className="flex flex-col gap-3 border border-zinc-200 p-5"
+                className="flex flex-col gap-grid border border-zinc-200 p-5"
               >
                 <h3 className="font-display text-lg font-semibold text-ink uppercase">
                   {step.title}
