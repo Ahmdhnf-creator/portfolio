@@ -44,7 +44,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     .slice(0, MAX_FEATURED);
 
   return (
-    <div className="flex flex-col gap-16 py-8 md:gap-24 md:py-12">
+    <div className="flex flex-col gap-section py-8 md:gap-section-lg md:py-12">
       {/* 1. Hero — redesign Task 3 */}
       <Hero labels={dictionary.home.hero} />
       {/* 2. About — redesign Task 3 */}

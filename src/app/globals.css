@@ -40,11 +40,11 @@
      UNVERIFIED terhadap referensi visual — butuh konfirmasi. */
   --space-section: 4rem;
   --space-section-lg: 6rem;
+  --space-section-xl: 8rem;
   --space-section-sm: 3rem;
   --space-grid: 1.5rem;
   --space-grid-lg: 2rem;
 }
-
 @layer base {
   body {
     background-color: var(--color-surface);
@@ -75,6 +75,9 @@
 @utility space-section-lg {
   margin-block: var(--space-section-lg);
 }
+@utility space-section-xl {
+  margin-block: var(--space-section-xl);
+}
 @utility space-section-sm {
   margin-block: var(--space-section-sm);
 }
@@ -83,6 +86,15 @@
 }
 @utility gap-grid-lg {
   gap: var(--space-grid-lg);
+}
+@utility gap-section {
+  gap: var(--space-section);
+}
+@utility gap-section-lg {
+  gap: var(--space-section-lg);
+}
+@utility gap-section-xl {
+  gap: var(--space-section-xl);
 }
 
 /* Hero Creative Motion (task 044): reveal + staggered, small + balanced.
