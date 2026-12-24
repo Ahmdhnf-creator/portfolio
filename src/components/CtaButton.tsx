@@ -1,8 +1,9 @@
-import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
+import { motion } from "framer-motion";
 
 // CtaButton — shared dark pill with white circle arrow (Task 1 redesign).
-// Server-safe (no hooks). Renders <Link> when href provided, else <button>.
+// Renders <motion.a> when href provided, else <motion.button>.
+// Motion: whileHover scale sedikit, whileTap scale mengecil.
 export function CtaButton({
   href,
   type = "button",
@@ -37,28 +38,32 @@ export function CtaButton({
     </svg>
   );
 
+  const hover = { whileHover: { scale: 1.02 }, whileTap: { scale: 0.98 } };
+
   if (href) {
     return (
-      <Link
+      <motion.a
         href={href}
         onClick={onClick}
         className={`${baseClasses} ${className}`}
+        {...hover}
       >
         {children}
         <span className={circleClasses}>{arrowSvg}</span>
-      </Link>
+      </motion.a>
     );
   }
 
   return (
-    <button
+    <motion.button
       type={type}
       onClick={onClick}
       disabled={disabled}
       className={`${baseClasses} disabled:pointer-events-none disabled:opacity-50 ${className}`}
+      {...hover}
     >
       {children}
       <span className={circleClasses}>{arrowSvg}</span>
-    </button>
+    </motion.button>
   );
 }

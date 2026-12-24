@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
 import { CtaButton } from "@/components/CtaButton";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { type Locale, defaultLocale } from "@/i18n/config";
+import { hoverLift } from "@/lib/motion";
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
+
+// Hover lift untuk nav link; wrap Link agar Next.js routing tetap bekerja.
 
 // Navbar redesign (Task 2): sticky plain bar dengan tautan anchor ke
 // section halaman utama (satu halaman panjang) + Get In Touch +
@@ -66,23 +70,28 @@ export function Navbar({ locale }: NavbarProps) {
   }, [open]);
 
   const linkClasses =
-    "rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none";
+    "rounded-full text-sm leading-none font-normal transition-colors focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none md:text-base";
   const inactiveClasses = "text-muted hover:text-ink";
-  const activeClasses = "bg-zinc-100 text-ink";
+  const activeClasses = "text-ink";
 
   function renderLinks(onNavigate: () => void, className = "") {
     return links.map((link) => {
       const active = isActive(link.key);
       return (
         <li key={link.key}>
-          <Link
-            href={link.href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={`${linkClasses} ${active ? activeClasses : inactiveClasses} ${className}`}
+          <motion.span
+            whileHover={hoverLift.whileHover}
+            className="inline-block"
           >
-            {link.label}
-          </Link>
+            <Link
+              href={link.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={`${linkClasses} ${active ? activeClasses : inactiveClasses} ${className}`}
+            >
+              {link.label}
+            </Link>
+          </motion.span>
         </li>
       );
     });
@@ -99,17 +108,30 @@ export function Navbar({ locale }: NavbarProps) {
       >
         {dictionary.nav.skipToContent}
       </a>
-      <div className="page-container">
-        <nav aria-label={dictionary.nav.menu} className="p-2">
+      <div className="mx-auto w-full px-5 md:px-[10.25vw]">
+        <nav
+          aria-label={dictionary.nav.menu}
+          className="p-2 md:px-0 md:pt-[1.575vw] md:pb-0"
+        >
           <div className="flex items-center justify-between gap-3">
-            <ul className="hidden list-none items-center gap-grid md:flex">
+            <ul className="hidden list-none items-center md:mr-[1.28vw] md:flex md:flex-1 md:justify-between">
               {renderLinks(noop)}
+              <li>
+                <motion.span
+                  whileHover={hoverLift.whileHover}
+                  className="inline-block"
+                >
+                  <Link
+                    href={`${prefix}#contact`}
+                    className={`${linkClasses} ${inactiveClasses}`}
+                  >
+                    {dictionary.nav.getInTouch}
+                  </Link>
+                </motion.span>
+              </li>
             </ul>
-            <div className="hidden items-center gap-grid md:flex">
-              <CtaButton href={`${prefix}#contact`}>
-                {dictionary.nav.getInTouch}
-              </CtaButton>
-              <LanguageSwitch locale={locale} />
+            <div className="hidden items-center md:flex">
+              <LanguageSwitch locale={locale} variant="plain" />
             </div>
 
             <button

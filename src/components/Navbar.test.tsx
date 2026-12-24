@@ -13,10 +13,10 @@ mock.module("next/navigation", () => ({
 
 const { Navbar } = await import("./Navbar");
 
-test("responsive navbar: desktop inline md:flex hidden mobile, hamburger md:hidden, capsule page-container (094)", () => {
+test("responsive navbar: desktop inline md:flex hidden mobile, hamburger md:hidden, full-bleed 10.25vw (design baru)", () => {
   const html = renderToStaticMarkup(<Navbar locale="en" />);
 
-  assert.match(html, /page-container/);
+  assert.match(html, /md:px-\[10\.25vw\]/);
   assert.match(html, /sticky/);
   assert.match(html, /hidden[^"]*md:flex/); // desktop links hidden on mobile
   assert.match(html, /md:hidden/); // hamburger + panel container
@@ -52,4 +52,14 @@ test("responsive navbar id locale renders id prefix anchor links", () => {
   assert.match(html, /href="\/id#contact"/);
   assert.doesNotMatch(html, /href="\/id\/about"/);
   assert.doesNotMatch(html, /href="\/id\/contact"/);
+});
+
+test("Navbar renders motion-enabled nav links without crash", () => {
+  const html = renderToStaticMarkup(<Navbar locale="en" />);
+
+  // komponen render dengan framer-motion motion elemen (tanpa crash)
+  assert.match(html, /href="\/en#about"/);
+  assert.match(html, /href="\/en#works"/);
+  assert.match(html, /href="\/en#contact"/);
+  assert.ok(html.includes("Get In Touch"));
 });

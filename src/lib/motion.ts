@@ -1,4 +1,4 @@
-import type { Variants } from "framer-motion";
+import type { Variants, HTMLMotionProps } from "framer-motion";
 
 // Shared motion variants untuk animasi entrance dan hover di seluruh
 // komponen publik. Reduced motion ditangani oleh useReducedMotion()
@@ -6,7 +6,7 @@ import type { Variants } from "framer-motion";
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } },
 };
 
 export const staggerContainer: Variants = {
@@ -16,6 +16,6 @@ export const staggerContainer: Variants = {
   },
 };
 
-export const hoverLift = {
-  whileHover: { y: -4, transition: { duration: 0.2, ease: "easeOut" } },
+export const hoverLift: Pick<HTMLMotionProps<"div">, "whileHover"> = {
+  whileHover: { y: -4, transition: { duration: 0.2, ease: "easeOut" as const } },
 };
