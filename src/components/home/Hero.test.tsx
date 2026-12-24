@@ -39,3 +39,20 @@ test("Hero renders AHMAD/HANIF block spans, position, font-display, portrait pri
   assert.doesNotMatch(html, /<a /);
   assert.doesNotMatch(html, /<button/);
 });
+
+test("Hero uses motion elements for entrance animation", () => {
+  const html = renderToStaticMarkup(<Hero labels={en.home.hero} />);
+
+  // framer-motion merender motion elemen sebagai HTML biasa dengan inline
+  // style untuk state awal (opacity:0, transform:translateY(20px))
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "Hero harus menggunakan motion elemen dari framer-motion dengan state awal",
+  );
+
+  // semua konten utama masih muncul (regression)
+  assert.match(html, /<span class="block">AHMAD<\/span>/);
+  assert.match(html, /<span class="block">HANIF<\/span>/);
+  assert.ok(html.includes("Creative Designer &amp; Developer"));
+  assert.match(html, /hero-portrait\.webp/);
+});
