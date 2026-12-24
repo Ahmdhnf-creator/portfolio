@@ -45,3 +45,16 @@ test("WorkflowSection renders tools, 4 steps, 3 decorative arrows, CTA #contact,
   assert.match(html, /sm:grid-cols-2/);
   assert.match(html, /font-display/);
 });
+
+test("WorkflowSection uses motion element for entrance animation", () => {
+  const html = renderToStaticMarkup(
+    <WorkflowSection labels={en.home.workflow} />,
+  );
+
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "WorkflowSection harus menggunakan motion elemen dengan state awal",
+  );
+
+  assert.match(html, /id="workflow"/);
+});

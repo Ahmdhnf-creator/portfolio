@@ -6,7 +6,7 @@ import en from "@/i18n/messages/en.json";
 
 const { AboutSection } = await import("./AboutSection");
 
-test("AboutSection renders id=about, labels, bio, 3 photo bands with one alt, languages rows, no interactive elements", () => {
+test("AboutSection renders id=about, labels, bio, striped photo with one alt, languages rows, no interactive elements", () => {
   const html = renderToStaticMarkup(<AboutSection labels={en.about} />);
 
   assert.match(html, /id="about"/);
@@ -15,11 +15,10 @@ test("AboutSection renders id=about, labels, bio, 3 photo bands with one alt, la
   assert.ok(html.includes("MY BIO"));
   assert.ok(html.includes("never running out of things to try."));
 
-  // three photo bands
-  assert.match(html, /object-\[center_top\]/);
-  assert.match(html, /object-\[center_center\]/);
-  assert.match(html, /object-\[center_bottom\]/);
+  // foto bergaris: satu gambar + dua pita putih
   assert.match(html, /about-portrait\.webp/);
+  assert.match(html, /top-\[32\.7%\]/);
+  assert.match(html, /top-\[66\.32%\]/);
   const altCount = html.match(/alt="Portrait of Ahmad Hanif Abqari"/g) ?? [];
   assert.equal(altCount.length, 1);
 
@@ -37,4 +36,18 @@ test("AboutSection renders id=about, labels, bio, 3 photo bands with one alt, la
   // no interactive elements in this section
   assert.doesNotMatch(html, /<a /);
   assert.doesNotMatch(html, /<button/);
+});
+
+test("AboutSection uses motion element for entrance animation", () => {
+  const html = renderToStaticMarkup(<AboutSection labels={en.about} />);
+
+  // framer-motion merender motion elemen dengan state awal opacity:0
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "AboutSection harus menggunakan motion elemen dengan state awal",
+  );
+
+  // konten utama tetap muncul (regression)
+  assert.match(html, /id="about"/);
+  assert.ok(html.includes("ABOUT ME"));
 });

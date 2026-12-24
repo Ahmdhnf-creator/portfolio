@@ -27,3 +27,16 @@ test("TrustedBySection renders id=experience, label, heading, 4 cards, 2-col gri
   assert.match(html, /sm:grid-cols-2/);
   assert.match(html, /font-display/);
 });
+
+test("TrustedBySection uses motion element for entrance animation", () => {
+  const html = renderToStaticMarkup(
+    <TrustedBySection labels={en.home.trusted} />,
+  );
+
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "TrustedBySection harus menggunakan motion elemen dengan state awal",
+  );
+
+  assert.match(html, /id="experience"/);
+});
