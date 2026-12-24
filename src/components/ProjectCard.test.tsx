@@ -45,3 +45,19 @@ test("rendered card image uses next/image optimized + responsive sizes + quality
   );
   assert.doesNotMatch(html, /loading="eager"/);
 });
+
+test("ProjectCard uses motion element for entrance + hover lift", () => {
+  const html = renderToStaticMarkup(
+    <ProjectCard
+      project={project}
+      featuredLabel="Featured"
+      closeLabel="Close"
+    />,
+  );
+
+  // framer-motion merender motion.article dengan state awal opacity:0
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "ProjectCard harus menggunakan motion elemen dengan state awal",
+  );
+});

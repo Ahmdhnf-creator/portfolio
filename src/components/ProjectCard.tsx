@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 import { ProjectModal } from "@/components/ProjectModal";
+
+import { fadeUp, hoverLift } from "@/lib/motion";
 
 import type { PublishedProject } from "@/lib/repositories/project-repository";
 
@@ -15,6 +18,9 @@ export type ProjectCardProps = {
   project: PublishedProject;
   featuredLabel: string;
   closeLabel: string;
+  // "featured" mengikuti desain section Works di home: gambar besar,
+  // judul lalu kategori (tanpa badge/deskripsi). Default tidak berubah.
+  variant?: "default" | "featured";
 };
 
 function hasImage(value: string | null): boolean {
@@ -26,12 +32,26 @@ export function ProjectCard({
   project,
   featuredLabel,
   closeLabel,
+  variant = "default",
 }: ProjectCardProps) {
   const [open, setOpen] = useState(false);
+  const isFeatured = variant === "featured";
 
   return (
-    <article className="relative flex h-full min-w-0 flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border border-zinc-200">
+    <motion.article
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="visible"
+      whileHover={hoverLift}
+      className="relative flex h-full min-w-0 flex-col overflow-hidden bg-white"
+    >
+      <div
+        className={`relative w-full shrink-0 overflow-hidden ${
+          isFeatured
+            ? "aspect-[4/3] lg:aspect-[2218/1690]"
+            : "aspect-[4/3] border border-zinc-200"
+        }`}
+      >
         {hasImage(project.thumbnail) ? (
           <Image
             src={project.thumbnail}
@@ -52,25 +72,39 @@ export function ProjectCard({
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-grid pt-4">
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 text-xs font-medium tracking-wide text-muted">
+      {isFeatured ? (
+        <div className="flex flex-1 flex-col pt-4 lg:pt-[calc(113*var(--w))]">
+          <h3 className="text-base font-normal text-ink md:text-lg">
+            {project.title}
+          </h3>
+          <p className="mt-1 text-sm font-normal text-muted md:text-base">
             {project.category.name}
             {project.subCategory ? (
-              <span> · {project.subCategory.name}</span>
+              <span> - {project.subCategory.name}</span>
             ) : null}
           </p>
-          {project.featured ? (
-            <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-[0.6875rem] font-medium text-white">
-              {featuredLabel}
-            </span>
-          ) : null}
         </div>
-        <h3 className="text-h3 font-medium text-ink">{project.title}</h3>
-        <p className="line-clamp-3 text-sm leading-6 text-muted">
-          {project.description}
-        </p>
-      </div>
+      ) : (
+        <div className="flex flex-1 flex-col gap-grid pt-4">
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 text-xs font-medium tracking-wide text-muted">
+              {project.category.name}
+              {project.subCategory ? (
+                <span> · {project.subCategory.name}</span>
+              ) : null}
+            </p>
+            {project.featured ? (
+              <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-[0.6875rem] font-medium text-white">
+                {featuredLabel}
+              </span>
+            ) : null}
+          </div>
+          <h3 className="text-h3 font-medium text-ink">{project.title}</h3>
+          <p className="line-clamp-3 text-sm leading-6 text-muted">
+            {project.description}
+          </p>
+        </div>
+      )}
       <button
         type="button"
         aria-label={project.title}
@@ -83,6 +117,6 @@ export function ProjectCard({
         onClose={() => setOpen(false)}
         closeLabel={closeLabel}
       />
-    </article>
+    </motion.article>
   );
 }

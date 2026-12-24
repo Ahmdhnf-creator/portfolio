@@ -72,3 +72,24 @@ test("FeaturedSection with empty projects renders heading + CTA only, no cards",
   const liCount = html.match(/<li[ >]/g) ?? [];
   assert.equal(liCount.length, 0);
 });
+
+test("FeaturedSection uses motion elements for staggered entrance", () => {
+  const html = renderToStaticMarkup(
+    <FeaturedSection
+      locale="en"
+      projects={[
+        fixture("p1", "First Project"),
+        fixture("p2", "Second Project"),
+      ]}
+      labels={labels}
+    />,
+  );
+
+  // framer-motion merender motion elemen dengan state awal opacity:0
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "FeaturedSection harus menggunakan motion elemen dengan state awal",
+  );
+
+  assert.match(html, /id="works"/);
+});
