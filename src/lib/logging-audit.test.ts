@@ -10,6 +10,7 @@ import test from "node:test";
 const ALLOWED_DEPENDENCIES = [
   "@prisma/adapter-pg",
   "@prisma/client",
+  "framer-motion",
   "next",
   "react",
   "react-dom",

@@ -15,7 +15,7 @@ import en from "@/i18n/messages/en.json";
 
 const { InquiryForm, runInquirySubmit } = await import("./InquiryForm");
 
-test("InquiryForm renders fields, honeypot, no selects when options empty, aria-live status", () => {
+test("InquiryForm renders fields, selects, honeypot, aria-live status", () => {
   const html = renderToStaticMarkup(
     <InquiryForm labels={en.home.contact} locale="en" />,
   );
@@ -29,15 +29,17 @@ test("InquiryForm renders fields, honeypot, no selects when options empty, aria-
   assert.ok(html.includes("SEND INQUIRY"));
   assert.match(html, /type="submit"/);
   assert.match(html, /name="website"/);
-  assert.doesNotMatch(html, /<select/);
+  assert.match(html, /PROJECT TYPE/);
+  assert.match(html, /name="projectType"/);
+  assert.equal((html.match(/<select/g) ?? []).length, 1);
   assert.match(html, /aria-live="polite"/);
   assert.doesNotMatch(html, /\[\.\.\.\]/);
   assert.match(html, /text-red-600/);
   assert.match(html, /sm:grid-cols-2/);
   const labelCount = html.match(/<label for=/g) ?? [];
   assert.ok(
-    labelCount.length >= 3,
-    `expected >=3 associated labels, got ${labelCount.length}`,
+    labelCount.length >= 4,
+    `expected >=4 associated labels, got ${labelCount.length}`,
   );
 });
 
@@ -61,4 +63,19 @@ test("runInquirySubmit passes through ok true/false from submit", async () => {
     await runInquirySubmit(formData, async () => ({ ok: false })),
     false,
   );
+});
+
+test("InquiryForm uses motion element for entrance animation", () => {
+  const html = renderToStaticMarkup(
+    <InquiryForm labels={en.home.contact} locale="en" />,
+  );
+
+  // framer-motion merender motion elemen dengan state awal opacity:0
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "InquiryForm harus menggunakan motion elemen dengan state awal",
+  );
+
+  assert.match(html, /SEND INQUIRY/);
+  assert.match(html, /type="submit"/);
 });

@@ -1,14 +1,18 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { submitInquiryAction } from "@/app/[lang]/contact-inquiry/actions";
 import { CtaButton } from "@/components/CtaButton";
+import { fadeUp } from "@/lib/motion";
 import type { Locale } from "@/i18n/config";
 import en from "@/i18n/messages/en.json";
 
 const INPUT_CLASSES =
   "w-full border-b border-zinc-300 bg-transparent py-2 text-sm text-ink placeholder:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none";
+
+const LABEL_CLASSES = "text-sm font-semibold tracking-wide text-ink uppercase";
 
 function RequiredMarker() {
   return (
@@ -18,7 +22,27 @@ function RequiredMarker() {
   );
 }
 
+function Chevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="pointer-events-none absolute top-1/2 right-0 h-4 w-4 -translate-y-1/2 text-ink lg:h-[calc(68*var(--c))] lg:w-[calc(68*var(--c))]"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 type Status = "idle" | "sending" | "success" | "error";
+
+// Nilai sentinel untuk opsi "tulis sendiri" pada select.
+const OPTION_WRITE = "write";
 
 // Transport failures (network/RSC) must not wedge the form in
 // "sending": any throw from submit becomes a plain `false`.
@@ -33,9 +57,9 @@ export async function runInquirySubmit(
   }
 }
 
-// InquiryForm redesign (Task 5): form kontak fungsional lewat server
-// action Resend, dengan honeypot anti-spam. Dropdown hanya tampil
-// bila daftar opsi sudah diisi pemilik.
+// InquiryForm redesign: mengikuti docs/design/sectioncontact.
+// Form kontak fungsional lewat server action Resend, dengan honeypot
+// anti-spam. Dropdown hanya tampil bila daftar opsi sudah diisi pemilik.
 export function InquiryForm({
   labels,
   locale,
@@ -43,11 +67,13 @@ export function InquiryForm({
   labels: (typeof en)["home"]["contact"];
   locale: Locale;
 }) {
+  const isReducedMotion = useReducedMotion();
+  const motionInitial = isReducedMotion ? "visible" : "hidden";
   const [status, setStatus] = useState<Status>("idle");
+  const [customType, setCustomType] = useState(false);
   const nameId = useId();
   const emailId = useId();
   const projectTypeId = useId();
-  const budgetId = useId();
   const messageId = useId();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -59,15 +85,19 @@ export function InquiryForm({
     if (ok) {
       setStatus("success");
       form.reset();
+      setCustomType(false);
     } else {
       setStatus("error");
     }
   }
 
   return (
-    <form
+    <motion.form
+      variants={fadeUp}
+      initial={motionInitial}
+      whileInView="visible"
       onSubmit={handleSubmit}
-      className="grid w-full gap-grid-lg sm:grid-cols-2"
+      className="grid w-full gap-grid-lg sm:grid-cols-2 lg:mt-[calc(380*var(--c))] lg:gap-x-[calc(535*var(--c))]"
     >
       <input type="hidden" name="locale" value={locale} />
 
@@ -82,10 +112,7 @@ export function InquiryForm({
       </div>
 
       <div className="flex flex-col gap-grid">
-        <label
-          htmlFor={nameId}
-          className="text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <label htmlFor={nameId} className={LABEL_CLASSES}>
           {labels.fullName} <RequiredMarker />
         </label>
         <input
@@ -99,10 +126,7 @@ export function InquiryForm({
       </div>
 
       <div className="flex flex-col gap-grid">
-        <label
-          htmlFor={emailId}
-          className="text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <label htmlFor={emailId} className={LABEL_CLASSES}>
           {labels.email} <RequiredMarker />
         </label>
         <input
@@ -115,20 +139,21 @@ export function InquiryForm({
         />
       </div>
 
-      {labels.projectTypes.length > 0 ? (
-        <div className="flex flex-col gap-grid">
-          <label
-            htmlFor={projectTypeId}
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
-            {labels.projectType} <RequiredMarker />
-          </label>
+      <div className="flex flex-col gap-grid sm:col-span-2">
+        <label htmlFor={projectTypeId} className={LABEL_CLASSES}>
+          {labels.projectType} <RequiredMarker />
+        </label>
+        <div className="relative">
           <select
             id={projectTypeId}
             name="projectType"
             required
             defaultValue=""
-            className={INPUT_CLASSES}
+            disabled={customType}
+            onChange={(event) =>
+              setCustomType(event.target.value === OPTION_WRITE)
+            }
+            className={`${INPUT_CLASSES} appearance-none pr-6`}
           >
             <option value="" disabled>
               {labels.projectType}
@@ -138,42 +163,24 @@ export function InquiryForm({
                 {option}
               </option>
             ))}
+            <option value={OPTION_WRITE}>{labels.projectTypeWriteLabel}</option>
           </select>
+          <Chevron />
         </div>
-      ) : null}
-
-      {labels.budgets.length > 0 ? (
-        <div className="flex flex-col gap-grid">
-          <label
-            htmlFor={budgetId}
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
-            {labels.budget} <RequiredMarker />
-          </label>
-          <select
-            id={budgetId}
-            name="budget"
+        {customType ? (
+          <input
+            name="projectType"
+            type="text"
             required
-            defaultValue=""
+            placeholder={labels.projectTypeCustomPlaceholder}
+            aria-label={labels.projectTypeCustomPlaceholder}
             className={INPUT_CLASSES}
-          >
-            <option value="" disabled>
-              {labels.budgetPlaceholder}
-            </option>
-            {labels.budgets.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-      ) : null}
+          />
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-grid sm:col-span-2">
-        <label
-          htmlFor={messageId}
-          className="text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <label htmlFor={messageId} className={LABEL_CLASSES}>
           {labels.message} <RequiredMarker />
         </label>
         <textarea
@@ -182,15 +189,15 @@ export function InquiryForm({
           required
           rows={5}
           placeholder={labels.messagePlaceholder}
-          className={INPUT_CLASSES}
+          className={`${INPUT_CLASSES} resize-none`}
         />
       </div>
 
-      <div className="sm:col-span-2">
+      <div className="flex justify-center sm:col-span-2">
         <CtaButton
           type="submit"
           disabled={status === "sending"}
-          className="w-full"
+          className="lg:mt-[calc(211*var(--c))]"
         >
           {labels.submit}
         </CtaButton>
@@ -203,6 +210,6 @@ export function InquiryForm({
             ? labels.error
             : ""}
       </p>
-    </form>
+    </motion.form>
   );
 }

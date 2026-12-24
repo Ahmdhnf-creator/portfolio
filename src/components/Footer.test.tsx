@@ -35,10 +35,28 @@ test("responsive footer: page-container + flex-col mobile → md:flex-row deskto
     assert.match(html, /font-display/);
 
     // footer portrait photo (next/image rewrites src to optimizer URL)
-    assert.match(html, /footer-portrait\.webp/);
+    assert.match(html, /footer-portrait-2\.webp/);
     assert.match(html, /aria-hidden/);
 
     // social column absent (all values placeholder)
     assert.doesNotMatch(html, /instagram|linkedin|threads|github/);
   }
+});
+
+test("Footer uses motion element for entrance animation", () => {
+  const html = renderToStaticMarkup(
+    <>
+      <PortfolioBand locale="en" />
+      <Footer locale="en" />
+    </>,
+  );
+
+  // framer-motion merender motion elemen dengan state awal opacity:0
+  assert.ok(
+    html.includes('style="opacity:0;transform:translateY(20px)"'),
+    "Footer harus menggunakan motion elemen dengan state awal",
+  );
+
+  assert.match(html, /page-container/);
+  assert.match(html, /font-display/);
 });
