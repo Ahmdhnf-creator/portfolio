@@ -23,7 +23,13 @@ import {
   createAdminOtpChallenge,
   recordIncorrectOtpAttempt,
 } from "@/lib/admin-otp-challenge";
+import { sessionIdFromAccessToken } from "@/lib/admin-session";
 import { prisma } from "@/lib/db";
+import {
+  deactivateAllDeviceSessions,
+  isSessionRevoked,
+  recordDeviceLogin,
+} from "@/lib/device-tracking";
 import {
   notifyAccountLock,
   notifyLoginFailed,
@@ -174,7 +180,11 @@ async function clearPendingSession(): Promise<void> {
   (await cookies()).delete(ADMIN_PENDING_SESSION_COOKIE);
 }
 
-async function getRememberMeAdminEmail(): Promise<string | null> {
+async function getRememberMeAdmin(): Promise<{
+  adminId: string;
+  email: string;
+  sessionId: string | null;
+} | null> {
   const sessionCookieStore = await cookies();
   if (sessionCookieStore.get(ADMIN_REMEMBER_ME_COOKIE)?.value !== "1") {
     return null;
@@ -194,11 +204,16 @@ async function getRememberMeAdminEmail(): Promise<string | null> {
   if (!sessionToken) return null;
   const authUid = await verifySupabaseAccessToken(sessionToken);
   if (!authUid) return null;
+  const sessionId = sessionIdFromAccessToken(sessionToken);
+  if (await isSessionRevoked(sessionId)) return null;
   const admin = await prisma.admin.findUnique({
     where: { authUid },
-    select: { email: true },
+    select: { id: true, email: true },
   });
-  return admin?.email.trim().toLowerCase() || null;
+  if (!admin) return null;
+  const email = admin.email.trim().toLowerCase();
+  if (email === "") return null;
+  return { adminId: admin.id, email, sessionId };
 }
 
 async function loginSecurityContext(locale: string, email?: string) {
@@ -247,6 +262,11 @@ async function registerFailedLogin(
     };
     if (transition.sendLoginFailed) await notifyLoginFailed(securityContext);
     if (transition.sendAccountLock) {
+      const admin = await prisma.admin.findUnique({
+        where: { email: email.trim().toLowerCase() },
+        select: { id: true },
+      });
+      if (admin) await deactivateAllDeviceSessions(admin.id);
       await notifyAccountLock({
         ...securityContext,
         lockedUntil: transition.lockedUntil ?? undefined,
@@ -282,10 +302,9 @@ async function requestAdminLoginInner(
   }
   if (await isAccountLocked(email).catch(() => true)) return { ok: false };
 
-  const rememberMeAdminEmail = await getRememberMeAdminEmail().catch(
-    () => null,
-  );
-  if (rememberMeAdminEmail) {
+  const rememberMeAdmin = await getRememberMeAdmin().catch(() => null);
+  if (rememberMeAdmin) {
+    const rememberMeAdminEmail = rememberMeAdmin.email;
     if (await isAccountLocked(rememberMeAdminEmail).catch(() => true)) {
       return { ok: false };
     }
@@ -294,6 +313,13 @@ async function requestAdminLoginInner(
     } catch {
       return { ok: false };
     }
+    await recordDeviceLogin({
+      adminId: rememberMeAdmin.adminId,
+      sessionId: rememberMeAdmin.sessionId,
+      userAgent: requestContext.userAgent,
+      ip: requestContext.ip,
+      location: requestContext.location,
+    });
     await notifyLoginSuccess({
       ...requestContext,
       email: rememberMeAdminEmail,
@@ -464,8 +490,9 @@ async function verifyAdminOtpInner(
     await clearPendingSession();
     return { ok: false };
   }
+  let adminId: string;
   try {
-    await requireAdmin(async () => authUid); // server check + `rendered`.
+    adminId = await requireAdmin(async () => authUid); // server check.
   } catch {
     await prisma.adminOtpChallenge
       .delete({ where: { id: challengeId } })
@@ -481,7 +508,16 @@ async function verifyAdminOtpInner(
   } catch {
     return { ok: false };
   }
-  await notifyLoginSuccess(await loginSecurityContext(locale, challenge.email));
+
+  const loginContext = await loginSecurityContext(locale, challenge.email);
+  await recordDeviceLogin({
+    adminId,
+    sessionId: sessionIdFromAccessToken(pendingSession.accessToken),
+    userAgent: loginContext.userAgent,
+    ip: loginContext.ip,
+    location: loginContext.location,
+  });
+  await notifyLoginSuccess(loginContext);
 
   const rememberMaxAgeSeconds = Math.floor(REMEMBER_ME_MAX_MS / 1000);
   const sessionMaxAge = rememberMe

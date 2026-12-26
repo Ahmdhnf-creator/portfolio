@@ -1,109 +1,181 @@
-import Link from "next/link";
+"use client";
 
-import { SocialLinks } from "@/components/SocialLinks";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+
+import { TalkMiniForm } from "@/components/TalkMiniForm";
 import { type Locale, defaultLocale } from "@/i18n/config";
+import { fadeUp, hoverLift } from "@/lib/motion";
 import en from "@/i18n/messages/en.json";
 import id from "@/i18n/messages/id.json";
+import { listSocialChannels, type SocialKey } from "@/lib/social-channels";
 
-// Footer Creative (PRD §5.5 + §13 + §9.1, task 029). Komponen
-// self-contained ala Navbar/LanguageSwitch — cukup `locale`; semua teks
-// id/en (§8); tidak ada teks hardcoded; **menu tidak ditambah** (hanya
-// Home/About/Works/Contact per §5.5); sosial hanya kanal task 007.
-//
-// Konten pending PRD §14 + task 006/007 (TEMPLATE `[...]`, jangan
-// mengarang): tagline `[...]`; copyright `© [...] Hanif Abqari. [...]`;
-// nilai sosial `[...]`. Tagline final = task 006/PRD §14; kontak/sosial
-// final = task 007; copyright placeholder task 006.
+// Footer redesign: mengikuti docs/design/sectionfooter/full section footer.png
+// (canvas 5953x6400). Ukuran desktop memakai px desain lewat --f.
+// Motion: entrance reveal (fadeUp) saat masuk viewport + hover lift pada
+// link. Reduced motion → elemen langsung visible (tanpa transisi).
 const messages: Record<Locale, typeof en> = { en, id };
 
 type FooterProps = {
   locale: Locale;
 };
 
-// Placeholder konvensi repo. Nilai `[...]`, kosong, atau `null` =
-// kanal tersembunyi (task 007: kanal kosong tidak ditampilkan; tidak ada
-// tautan rusak). Pemilik mengisi nilai final + menghapus placeholder.
+const SOCIAL_TEXT_KEYS: SocialKey[] = [
+  "instagram",
+  "linkedin",
+  "threads",
+  "github",
+];
+
 export function Footer({ locale }: FooterProps) {
   const dictionary = messages[locale] ?? messages[defaultLocale];
   const prefix = `/${locale}`;
+  const isReducedMotion = useReducedMotion();
+  const motionInitial = isReducedMotion ? "visible" : "hidden";
 
-  // Sama dengan Navbar §4.1. (Conflict label id task 006 vs task 025
-  // dicatat task 028; reuse `nav.*` ter-commit.)
   const links = [
     { key: "home", label: dictionary.nav.home, href: prefix },
-    { key: "about", label: dictionary.nav.about, href: `${prefix}/about` },
-    { key: "works", label: dictionary.nav.works, href: `${prefix}/works` },
+    { key: "about", label: dictionary.nav.about, href: `${prefix}#about` },
+    {
+      key: "workflow",
+      label: dictionary.footer.workflow,
+      href: `${prefix}#workflow`,
+    },
+    {
+      key: "experience",
+      label: dictionary.footer.experience,
+      href: `${prefix}#experience`,
+    },
     {
       key: "contact",
       label: dictionary.nav.contact,
-      href: `${prefix}/contact`,
+      href: `${prefix}#contact`,
     },
   ] as const;
 
+  const socialLabels = {
+    email: dictionary.footer.email,
+    whatsapp: dictionary.footer.whatsapp,
+    instagram: dictionary.footer.instagram,
+    github: dictionary.footer.github,
+    linkedin: dictionary.footer.linkedin,
+    threads: dictionary.footer.threads,
+  };
+  const socialLinks = listSocialChannels(socialLabels);
+  const socialItems = SOCIAL_TEXT_KEYS.map((key) => ({
+    key,
+    label: socialLabels[key],
+    href: socialLinks.find((social) => social.key === key)?.href ?? null,
+  }));
+
   return (
-    <footer className="mt-16 border-t border-zinc-200 bg-surface pt-12 pb-8">
-      <div className="page-container flex flex-col gap-10">
-        {/* Tipografi besar + tagline + aksen warna + elemen grafis. */}
-        <div className="flex flex-col gap-5">
-          <div aria-hidden="true" className="flex items-center gap-3">
-            {/* aksen warna terarah (§9.1); warna hanya red-600 sanctioned */}
-            <span className="h-1.5 w-24 rounded-full bg-red-600" />
-            {/* elemen grafis inline */}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5 text-ink"
-            >
-              <path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5" />
-            </svg>
-          </div>
-          <p className="text-display font-semibold tracking-tight text-ink">
-            {dictionary.footer.name}
-          </p>
-          <p className="max-w-xl text-lead text-muted">
-            {dictionary.footer.tagline}
+    <footer className="relative pb-8 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--f:calc(100vw/5953)]">
+      <div className="page-container lg:max-w-none lg:px-[calc(615*var(--f))]">
+        {/* Band judul */}
+        <div className="flex h-40 items-center justify-center bg-ink lg:h-[calc(916*var(--f))]">
+          <p className="font-display text-2xl font-semibold text-white uppercase lg:text-[calc(5.963*var(--u))] lg:leading-none">
+            {dictionary.footer.bandTitle}
           </p>
         </div>
 
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          {/* Navigasi utama (tidak menambah tautan/menu). */}
-          <nav
-            aria-label={dictionary.footer.navLabel}
-            className="flex flex-col gap-1"
+        <div className="flex flex-col gap-grid-lg md:flex-row md:items-start md:justify-between lg:mt-[calc(314*var(--f))] lg:block">
+          <motion.div
+            variants={fadeUp}
+            initial={motionInitial}
+            whileInView="visible"
+            className="flex flex-col gap-section"
           >
-            <ul className="flex list-none flex-col gap-2">
-              {links.map((link) => (
-                <li key={link.key}>
-                  <Link
-                    href={link.href}
-                    className="rounded-sm text-sm font-medium text-ink transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            <div className="flex flex-col gap-grid-lg md:flex-row md:gap-section lg:gap-[calc(203*var(--f))]">
+              <nav
+                aria-label={dictionary.footer.navLabel}
+                className="flex flex-col gap-grid-lg lg:gap-0"
+              >
+                <p className="text-sm leading-none font-normal text-muted uppercase md:text-base">
+                  {dictionary.footer.pagesLabel}
+                </p>
+                <ul className="flex list-none flex-col lg:mt-[calc(163*var(--f))] lg:w-[calc(1347*var(--f))]">
+                  {links.map((link) => (
+                    <li
+                      key={link.key}
+                      className="border-b border-zinc-200 py-2 first:border-t lg:flex lg:h-[calc(300*var(--f))] lg:items-center lg:border-t-0 lg:border-zinc-300 lg:py-0 lg:first:border-t-0"
+                    >
+                      <motion.span
+                        whileHover={hoverLift.whileHover}
+                        className="inline-block"
+                      >
+                        <Link
+                          href={link.href}
+                          className="rounded-sm font-display text-lg font-medium text-ink uppercase transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none lg:text-[calc(150*var(--f))] lg:leading-none"
+                        >
+                          {link.label}
+                        </Link>
+                      </motion.span>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
 
-          {/* Ikon sosial (task 007): render hanya kanal terisi; kanal
-              kosong / `[...]` disembunyikan; tidak ada tautan rusak. */}
-          <SocialLinks
-            label={dictionary.footer.socialLabel}
-            labels={{
-              email: dictionary.footer.email,
-              whatsapp: dictionary.footer.whatsapp,
-              instagram: dictionary.footer.instagram,
-              github: dictionary.footer.github,
-              linkedin: dictionary.footer.linkedin,
-            }}
+              <nav
+                aria-label={dictionary.footer.socialLabel}
+                className="flex flex-col gap-grid-lg lg:gap-0"
+              >
+                <p className="text-sm leading-none font-normal text-muted uppercase md:text-base">
+                  {dictionary.footer.socialPagesLabel}
+                </p>
+                <ul className="flex list-none flex-col lg:mt-[calc(163*var(--f))] lg:w-[calc(1347*var(--f))]">
+                  {socialItems.map((social) => (
+                    <li
+                      key={social.key}
+                      className="border-b border-zinc-200 py-2 first:border-t lg:flex lg:h-[calc(300*var(--f))] lg:items-center lg:border-t-0 lg:border-zinc-300 lg:py-0 lg:first:border-t-0"
+                    >
+                      {social.href ? (
+                        <motion.span
+                          whileHover={hoverLift.whileHover}
+                          className="inline-block"
+                        >
+                          <a
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-sm font-display text-lg font-medium text-ink uppercase transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none lg:text-[calc(150*var(--f))] lg:leading-none"
+                          >
+                            {social.label}
+                          </a>
+                        </motion.span>
+                      ) : (
+                        <span className="font-display text-lg font-medium text-muted uppercase lg:text-[calc(150*var(--f))] lg:leading-none">
+                          {social.label}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            <TalkMiniForm
+              labels={{
+                talkLabel: dictionary.footer.talkLabel,
+                talkNamePlaceholder: dictionary.footer.talkNamePlaceholder,
+                workTogether: dictionary.footer.workTogether,
+              }}
+            />
+          </motion.div>
+
+          <Image
+            src="/design/footer-portrait-2.webp"
+            alt=""
+            aria-hidden="true"
+            width={1275}
+            height={2200}
+            className="hidden h-auto shrink-0 self-center object-contain md:w-72 lg:absolute lg:top-[calc(1600*var(--f))] lg:right-[calc(53*var(--f))] lg:block lg:w-[calc(2550*var(--f))]"
           />
         </div>
+      </div>
 
-        <p className="border-t border-zinc-200 pt-5 text-xs text-muted">
+      <div className="page-container lg:mt-[calc(100*var(--f))] lg:max-w-none lg:px-[calc(615*var(--f))]">
+        <p className="space-section-sm border-t border-zinc-200 pt-5 text-xs text-muted lg:text-[calc(60*var(--f))]">
           {dictionary.footer.copyright}
         </p>
       </div>

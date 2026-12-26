@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ResetPasswordForm } from "@/components/ResetPasswordForm";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
-import { createPageMetadata } from "@/i18n/metadata";
+import { adminPageMetadata } from "@/i18n/metadata";
 
 type PageParams = { params: Promise<{ lang: string }> };
 
@@ -14,12 +14,7 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dictionary = await getDictionary(lang);
-  return createPageMetadata({
-    locale: lang,
-    title: dictionary.adminResetPassword.title,
-    description: dictionary.adminResetPassword.title,
-    path: `/${lang}/admin/reset-password`,
-  });
+  return adminPageMetadata(dictionary.adminResetPassword.title);
 }
 
 export default async function ResetPasswordPage({ params }: PageParams) {
@@ -40,6 +35,7 @@ export default async function ResetPasswordPage({ params }: PageParams) {
         labels={labels}
         lang={lang}
         loginHref={`/${lang}/admin/login`}
+        feedback={dictionary.adminFeedback}
       />
     </section>
   );

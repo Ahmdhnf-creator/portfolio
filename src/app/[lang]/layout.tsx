@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Big_Shoulders, Poppins } from "next/font/google";
+import { headers } from "next/headers";
 
+import { getAdminLanguage } from "@/lib/admin-language";
+import { getAdminTheme } from "@/lib/admin-theme";
+import { AdminLayout } from "@/components/AdminLayout";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { defaultLocale, hasLocale, locales } from "@/i18n/config";
+import { PortfolioBand } from "@/components/PortfolioBand";
+import { type Locale, defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
-import { baseUrl } from "@/i18n/metadata";
+import { SITE_NAME, baseUrl, metaText } from "@/i18n/metadata";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -16,6 +24,17 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const bigShoulders = Big_Shoulders({
+  variable: "--font-big-shoulders",
+  subsets: ["latin"],
+});
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 // Root layout berada di dalam [lang] (pola resmi i18n Next 16) —
@@ -37,13 +56,57 @@ export async function generateMetadata({
   const dictionary = await getDictionary(lang);
   const metadataBaseUrl = baseUrl(); // SITE_URL / Vercel; `[...]` pending
   return {
-    title: dictionary.meta.title,
-    description: dictionary.meta.description,
+    title: metaText(dictionary.meta.title, SITE_NAME),
+    description: metaText(dictionary.meta.description, SITE_NAME),
     // Halaman memakai `createPageMetadata` per-locale + per-halaman;
     // `metadataBase` di sini hanya me-resolve URL relatif (canonical +
     // share image) bila URL produksi pemilik tersedia. Tidak mengarang.
     ...(metadataBaseUrl ? { metadataBase: metadataBaseUrl } : {}),
   };
+}
+
+async function SiteShell({
+  locale,
+  children,
+}: {
+  locale: Locale;
+  children: ReactNode;
+}) {
+  const isAdminDashboard =
+    (await headers()).get("x-admin-dashboard") === "true";
+  const renderLocale = isAdminDashboard ? await getAdminLanguage() : locale;
+  const renderTheme = isAdminDashboard ? await getAdminTheme() : "light";
+  const dictionary = await getDictionary(renderLocale);
+
+  if (isAdminDashboard) {
+    return (
+      <AdminLayout
+        locale={renderLocale}
+        theme={renderTheme}
+        labels={dictionary.adminSidebar}
+        logoutLabels={dictionary.adminLogout}
+        themeLabels={dictionary.adminTheme}
+        feedbackLabels={dictionary.adminFeedback}
+      >
+        {children}
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <div className="public-site page-grid">
+      <Navbar locale={locale} />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="page-container flex flex-1 flex-col py-10 focus:outline-none"
+      >
+        {children}
+      </main>
+      <PortfolioBand locale={locale} />
+      <Footer locale={locale} />
+    </div>
+  );
 }
 
 export default async function RootLayout({
@@ -58,20 +121,12 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bigShoulders.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Navbar Floating Capsule sticky + mobile + CV + language switch
-            (§4.1, task 028); z-index di atas konten; <main> tidak memiliki
-            overflow agar sticky bekerja relatif terhadap scroll body. */}
-        <Navbar locale={locale} />
-        {/* Shell responsif publik (§9.2): container + tipografi global. */}
-        <main className="page-container flex flex-1 flex-col py-10">
-          {children}
-        </main>
-        {/* Footer Creative (§5.5, task 029): identitas + tagline + tautan
-            utama + sosial (task 007, render bila terisi) + copyright. */}
-        <Footer locale={locale} />
+        <Suspense fallback={null}>
+          <SiteShell locale={locale}>{children}</SiteShell>
+        </Suspense>
       </body>
     </html>
   );

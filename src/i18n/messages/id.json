@@ -5,7 +5,9 @@
     "works": "Karya",
     "contact": "Kontak",
     "downloadCv": "Unduh CV",
-    "menu": "Menu"
+    "menu": "Menu",
+    "skipToContent": "Lewati ke konten",
+    "getInTouch": "Hubungi Saya"
   },
   "language": {
     "label": "Bahasa",
@@ -15,12 +17,28 @@
     }
   },
   "meta": {
-    "title": "[Judul Portfolio]",
-    "description": "[Deskripsi singkat portfolio]"
+    "title": "Hanif Abqari — Creative Designer & Developer",
+    "description": "Portofolio Hanif Abqari, desainer kreatif dan developer yang menyusun visual yang jelas dan pengalaman digital yang andal di bidang branding, UI/UX, web, dan aplikasi."
   },
   "home": {
     "contact": {
-      "intro": "[...]"
+      "intro": "Punya proyek dalam pikiran atau sekadar ingin menyapa? Silakan hubungi saya melalui kanal di bawah ini.",
+      "label": "MARI BEKERJA BERSAMA",
+      "heading": "MARI CIPTAKAN SESUATU YANG BERARTI BERSAMA",
+      "fullName": "NAMA LENGKAP",
+      "fullNamePlaceholder": "Nama Anda",
+      "email": "ALAMAT EMAIL",
+      "emailPlaceholder": "Email Anda",
+      "projectType": "JENIS PROYEK",
+      "budget": "ANGGARAN PROYEK",
+      "budgetPlaceholder": "Pilih Anggaran Anda",
+      "message": "CERITAKAN PROYEK ANDA",
+      "messagePlaceholder": "Deskripsikan Proyek, Tujuan, dan Kebutuhan Anda...",
+      "submit": "KIRIM PERMINTAAN",
+      "success": "Terima kasih! Inquiry Anda telah dikirim.",
+      "error": "Maaf, pesan Anda tidak dapat dikirim. Silakan coba lagi.",
+      "projectTypes": [],
+      "budgets": []
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
@@ -32,15 +50,15 @@
       "appDevelopment": "App Development"
     },
     "aboutPreview": {
-      "intro": "[...]",
-      "cta": "[...]"
+      "intro": "Saya memadukan desain visual dengan pengembangan front-end untuk mengubah ide menjadi pengalaman digital yang jelas dan mudah dipakai — dari identitas merek dan antarmuka hingga situs web dan aplikasi yang responsif.",
+      "cta": "Tentang saya"
     },
     "hero": {
-      "name": "Hanif Abqari",
+      "name": "AHMAD HANIF",
       "position": "Creative Designer & Developer",
       "exploreMyWork": "Explore My Work",
       "getInTouch": "Get in Touch",
-      "portraitAlt": "Foto portrait natural Hanif Abqari"
+      "portraitAlt": "Potret Ahmad Hanif Abqari"
     },
     "sections": {
       "hero": "Pembuka",
@@ -48,36 +66,111 @@
       "expertise": "Keahlian",
       "featuredWorks": "Karya Unggulan",
       "contact": "Kontak"
+    },
+    "featured": {
+      "label": "KARYA UNGGULAN",
+      "heading": "DI DALAM PROSES DI BALIK KARYA TERBAIK SAYA",
+      "cta": "KARYA UNGGULAN LAINNYA"
+    },
+    "workflow": {
+      "label": "KARYA UNGGULAN",
+      "heading": "DI DALAM PROSES DI BALIK KARYA TERBAIK SAYA",
+      "toolsLabel": "ALAT YANG SAYA GUNAKAN :",
+      "tools": [
+        "FIGMA",
+        "INKSCAPE",
+        "CANVA",
+        "HTML & CSS",
+        "JAVASCRIPT",
+        "GIT"
+      ],
+      "steps": [
+        {
+          "title": "DISCOVERY & RESEARCH",
+          "body": "Saya mengeksplorasi tujuan proyek, audiens target, kompetitor, dan persyaratan untuk menentukan arah kreatif dan teknis yang tepat."
+        },
+        {
+          "title": "PLANNING & DESIGN",
+          "body": "Saya menyusun struktur situs, membuat alur pengguna dan wireframe, serta mengembangkan konsep visual melalui desain UI/UX dan branding."
+        },
+        {
+          "title": "DEVELOPMENT & IMPLEMENTATION",
+          "body": "Saya mengubah desain menjadi situs web responsif menggunakan kode yang bersih, elemen interaktif, dan fitur yang berfungsi."
+        },
+        {
+          "title": "TESTING & DELIVERY",
+          "body": "Saya menguji fungsionalitas, mengoptimalkan performa, memperbaiki masalah, dan menghadirkan pengalaman digital yang rapi dan siap diluncurkan."
+        }
+      ],
+      "cta": "HUBUNGI SAYA"
+    },
+    "trusted": {
+      "label": "DIPERCAYA OLEH",
+      "heading": "BERBAGAI INSTITUSI DAN ACARA",
+      "cards": [
+        {
+          "name": "Laista",
+          "body": "Satu tahun menciptakan visual, mendefinisikan ulang identitas klub, dan menghidupkan merchandise."
+        },
+        {
+          "name": "Islamic Boarding School",
+          "body": "Satu tahun menciptakan visual digital dan desain cetak untuk institusi pendidikan."
+        },
+        {
+          "name": "Mufqu",
+          "body": "Memimpin kehadiran visual acara, menciptakan konten digital, grafis live, visual panggung, dan materi cetak untuk Mufqu."
+        },
+        {
+          "name": "Lucta",
+          "body": "Desainer tetap, menghadirkan ide segar dan nuansa kreatif pada brand melalui media sosial, merch, dan desain produk."
+        }
+      ]
     }
   },
   "about": {
     "metadata": {
-      "title": "[...]",
-      "description": "[...]"
+      "title": "Tentang — Hanif Abqari",
+      "description": "Tentang Hanif Abqari — desainer kreatif dan developer yang berkarya di bidang desain grafis, UI/UX design, web, dan pengembangan aplikasi."
     },
-    "title": "[...]",
+    "title": "TENTANG SAYA",
     "personalIntroduction": {
-      "title": "Personal Introduction",
-      "body": "[...]"
+      "title": "BIO SAYA",
+      "body": "Di antara piksel dan kode, di situlah saya berkarya. Saya senang bereksperimen dengan visual, membangun karya digital yang keren, dan menghidupkan ide dengan cara saya sendiri. Selalu penasaran, selalu berkarya, dan tidak pernah kehabisan hal untuk dicoba."
     },
     "skills": {
       "title": "Skills & Expertise",
       "groups": [
         {
           "name": "Graphic Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Desain identitas merek & logo",
+            "Tipografi & tata letak",
+            "Ilustrasi & aset visual"
+          ]
         },
         {
           "name": "UI/UX Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Wireframing & prototyping",
+            "Desain interaksi",
+            "Sistem desain"
+          ]
         },
         {
           "name": "Web Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Situs web responsif",
+            "Pengembangan front-end (React / Next.js)",
+            "Dari desain ke kode"
+          ]
         },
         {
           "name": "App Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Antarmuka aplikasi mobile",
+            "UI lintas platform",
+            "Prototipe aplikasi"
+          ]
         }
       ]
     },
@@ -86,40 +179,239 @@
       "groups": [
         {
           "name": "Design Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Figma", "Adobe Photoshop", "Adobe Illustrator"]
         },
         {
           "name": "Programming Languages",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["JavaScript", "TypeScript", "HTML & CSS"]
         },
         {
           "name": "Frameworks & Libraries",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["React", "Next.js", "Tailwind CSS"]
         },
         {
           "name": "Development Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Git & GitHub", "Visual Studio Code", "npm"]
         }
       ]
     },
     "portrait": {
-      "alt": "[...]",
-      "pending": "[...]"
+      "alt": "Potret Ahmad Hanif Abqari",
+      "pending": "Potret segera hadir"
+    },
+    "headline": "DESAINER KREATIF DAN PENGEMBANG WEB",
+    "languages": {
+      "label": "Bahasa",
+      "items": [
+        {
+          "name": "Arab",
+          "percent": 70
+        },
+        {
+          "name": "Inggris",
+          "percent": 50
+        },
+        {
+          "name": "Indonesia",
+          "percent": 100
+        }
+      ]
     }
   },
   "works": {
-    "filters": {
-      "label": "Filter project",
-      "category": "Kategori",
-      "subCategory": "Subkategori",
-      "allCategories": "Semua kategori",
-      "allSubCategories": "Semua subkategori",
-      "apply": "Terapkan filter",
-      "reset": "Reset"
-    },
     "modal": {
       "close": "Tutup"
+    },
+    "categories": {
+      "graphicDesign": "Desain Grafis",
+      "webDevelopment": "Pengembangan Web",
+      "uiDesign": "UI Design",
+      "label": "Kategori",
+      "empty": "Belum ada project di kategori ini."
     }
+  },
+  "adminLogout": {
+    "title": "Keluar dari Dashboard?",
+    "message": "Apakah kamu yakin ingin keluar dari Dashboard Admin?",
+    "cancel": "Batal",
+    "logout": "Logout"
+  },
+  "adminSidebar": {
+    "menu": "Navigasi admin",
+    "dashboard": "Dashboard",
+    "projects": "Proyek",
+    "categories": "Kategori",
+    "archive": "Arsip",
+    "viewPortfolio": "Lihat Portofolio",
+    "logout": "Logout",
+    "skipToContent": "Lewati ke konten"
+  },
+  "adminTheme": {
+    "label": "Tema",
+    "toggle": "Ganti tema",
+    "light": "Terang",
+    "dark": "Gelap"
+  },
+  "adminDashboard": {
+    "title": "Dashboard",
+    "totalProjects": "Total Proyek",
+    "published": "Dipublikasikan",
+    "draft": "Draf",
+    "archived": "Diarsipkan",
+    "recentProjects": "Project Terbaru",
+    "noRecentProjects": "Belum ada project.",
+    "statuses": {
+      "Published": "Dipublikasikan",
+      "Draft": "Draf",
+      "Archived": "Diarsipkan"
+    }
+  },
+  "adminPassword": {
+    "title": "Ubah Password",
+    "currentPassword": "Password lama",
+    "newPassword": "Password baru",
+    "confirmPassword": "Konfirmasi password baru",
+    "submit": "Ubah password",
+    "passwordUpdated": "Password diperbarui. Perangkat lain telah logout.",
+    "currentPasswordIncorrect": "Password lama salah.",
+    "passwordMismatch": "Password tidak cocok.",
+    "passwordRequired": "Semua field password wajib diisi.",
+    "passwordInvalid": "Password tidak dapat diubah. Coba lagi."
+  },
+  "adminDevices": {
+    "title": "Manajemen Perangkat",
+    "name": "Nama perangkat",
+    "browser": "Browser",
+    "os": "Sistem operasi",
+    "ip": "IP",
+    "location": "Perkiraan lokasi",
+    "lastLoginAt": "Login terakhir",
+    "active": "Aktif",
+    "inactive": "Tidak aktif",
+    "current": "Perangkat saat ini",
+    "logout": "Logout",
+    "logoutAllOther": "Logout dari semua perangkat lain",
+    "noDevices": "Belum ada perangkat.",
+    "failed": "Perangkat tidak dapat di-logout. Coba lagi."
+  },
+  "adminFeedback": {
+    "success": "Aksi berhasil.",
+    "failure": "Aksi gagal. Coba lagi.",
+    "dismiss": "Tutup"
+  },
+  "adminCreateProject": {
+    "title": "Buat Project",
+    "projectTitle": "Judul Project",
+    "category": "Kategori",
+    "noCategory": "Pilih kategori",
+    "subCategory": "Subkategori",
+    "noSubCategory": "Tanpa subkategori",
+    "thumbnail": "Thumbnail",
+    "thumbnailHint": "JPG, JPEG, PNG, atau WebP. Maksimum 10 MB. Satu gambar.",
+    "description": "Deskripsi",
+    "status": "Status",
+    "statuses": {
+      "Draft": "Draf",
+      "Published": "Dipublikasikan",
+      "Archived": "Diarsipkan"
+    },
+    "featured": "Featured",
+    "submit": "Buat Project",
+    "errors": {
+      "titleRequired": "Judul Project wajib diisi.",
+      "categoryRequired": "Kategori wajib diisi.",
+      "subCategoryInvalid": "Subkategori harus sesuai Kategori yang dipilih.",
+      "thumbnailRequired": "Satu gambar Thumbnail wajib diisi.",
+      "thumbnailUnsupportedType": "Thumbnail harus JPG, JPEG, PNG, atau WebP.",
+      "thumbnailTooLarge": "Thumbnail maksimum 10 MB.",
+      "thumbnailMultiple": "Pilih tepat satu gambar Thumbnail.",
+      "thumbnailInvalid": "Thumbnail tidak valid.",
+      "descriptionRequired": "Deskripsi wajib diisi.",
+      "statusRequired": "Status wajib diisi.",
+      "statusInvalid": "Status harus Draft, Published, atau Archived."
+    }
+  },
+  "adminEditProject": {
+    "title": "Edit Project",
+    "submit": "Simpan Project"
+  },
+  "adminDeleteProject": {
+    "action": "Hapus",
+    "title": "Hapus Project?",
+    "message": "Apakah kamu yakin ingin menghapus project ini?",
+    "cancel": "Batal",
+    "confirm": "Hapus"
+  },
+  "adminProjects": {
+    "title": "Proyek",
+    "create": "Buat Project",
+    "edit": "Edit Project",
+    "changeStatus": "Ubah status",
+    "name": "Nama",
+    "status": "Status",
+    "category": "Kategori",
+    "subCategory": "Subkategori",
+    "description": "Deskripsi",
+    "createdAt": "Dibuat",
+    "updatedAt": "Diperbarui",
+    "featured": "Featured",
+    "notFeatured": "Bukan Featured",
+    "noProjects": "Belum ada project.",
+    "statuses": {
+      "Draft": "Draf",
+      "Published": "Dipublikasikan",
+      "Archived": "Diarsipkan"
+    }
+  },
+  "adminCategories": {
+    "title": "Kategori",
+    "name": "Nama kategori",
+    "createSubmit": "Tambah Kategori",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "subCategories": "Subkategori",
+    "noCategories": "Belum ada kategori.",
+    "noSubCategories": "Belum ada subkategori.",
+    "dialog": {
+      "title": "Hapus Kategori?",
+      "message": "Apakah kamu yakin ingin menghapus kategori ini?",
+      "cancel": "Batal",
+      "confirm": "Hapus"
+    },
+    "errors": {
+      "nameRequired": "Nama kategori wajib diisi.",
+      "subCategoryNameRequired": "Nama subkategori wajib diisi."
+    },
+    "subCategoryName": "Nama subkategori",
+    "createSubCategory": "Tambah Subkategori",
+    "moveSubCategory": "Pindah subkategori",
+    "subCategoryDialog": {
+      "title": "Hapus Subkategori?",
+      "message": "Apakah kamu yakin ingin menghapus subkategori ini?",
+      "cancel": "Batal",
+      "confirm": "Hapus"
+    }
+  },
+  "adminArchive": {
+    "title": "Arsip",
+    "empty": "Belum ada project diarsipkan.",
+    "restore": "Pulihkan",
+    "restoreStatus": "Status pulihkan"
+  },
+  "adminProfile": {
+    "title": "Pengaturan Profil",
+    "name": "Nama admin",
+    "save": "Simpan",
+    "photo": "Foto profil",
+    "photoAlt": "Foto profil admin",
+    "choosePhoto": "Pilih foto",
+    "uploadPhoto": "Unggah foto",
+    "email": "Email",
+    "currentEmail": "Email saat ini",
+    "newEmail": "Email baru",
+    "requestVerification": "Kirim verifikasi",
+    "emailVerificationSent": "Periksa email Anda untuk memverifikasi alamat baru.",
+    "emailInvalid": "Verifikasi untuk email tersebut tidak dapat dikirim."
   },
   "adminLogin": {
     "title": "Login Admin",
@@ -168,20 +460,34 @@
   },
   "footer": {
     "name": "HANIF ABQARI",
-    "tagline": "[...]",
-    "copyright": "© [...] Hanif Abqari. [...]",
+    "tagline": "Visual yang jelas, pengalaman digital yang andal.",
+    "copyright": "© 2026 Hanif Abqari. Hak cipta dilindungi.",
     "socialLabel": "Media sosial",
     "navLabel": "Navigasi situs",
     "email": "Email",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "pagesLabel": "HALAMAN",
+    "socialPagesLabel": "HALAMAN",
+    "talkLabel": "MARI BICARA",
+    "talkNamePlaceholder": "Ahmad Hanif Abqari",
+    "workTogether": "MARI BEKERJA BERSAMA",
+    "bandTitle": "PERSONAL PORTFOLIO",
+    "threads": "Threads",
+    "workflow": "Alur Kerja",
+    "experience": "Pengalaman"
   },
   "notFound": {
     "title": "Halaman tidak ditemukan",
     "message": "Halaman yang Anda cari tidak ada atau sudah dipindahkan.",
     "backHome": "Kembali ke Beranda",
     "viewWorks": "Lihat Karya"
+  },
+  "errorPage": {
+    "title": "Terjadi kesalahan",
+    "message": "Terjadi kesalahan tak terduga. Silakan coba lagi.",
+    "retry": "Coba lagi"
   }
 }

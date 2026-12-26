@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
-import { createPageMetadata } from "@/i18n/metadata";
+import { adminPageMetadata } from "@/i18n/metadata";
 
 type PageParams = { params: Promise<{ lang: string }> };
 
@@ -14,12 +14,7 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dictionary = await getDictionary(lang);
-  return createPageMetadata({
-    locale: lang,
-    title: dictionary.adminForgotPassword.title,
-    description: dictionary.adminForgotPassword.title,
-    path: `/${lang}/admin/forgot-password`,
-  });
+  return adminPageMetadata(dictionary.adminForgotPassword.title);
 }
 
 export default async function ForgotPasswordPage({ params }: PageParams) {
@@ -40,6 +35,7 @@ export default async function ForgotPasswordPage({ params }: PageParams) {
         labels={labels}
         lang={lang}
         loginHref={`/${lang}/admin/login`}
+        feedback={dictionary.adminFeedback}
       />
     </section>
   );

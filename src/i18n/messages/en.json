@@ -5,7 +5,9 @@
     "works": "Works",
     "contact": "Contact",
     "downloadCv": "Download CV",
-    "menu": "Menu"
+    "menu": "Menu",
+    "skipToContent": "Skip to content",
+    "getInTouch": "Get In Touch"
   },
   "language": {
     "label": "Language",
@@ -15,12 +17,28 @@
     }
   },
   "meta": {
-    "title": "[Portfolio Title]",
-    "description": "[Short portfolio description]"
+    "title": "Hanif Abqari — Creative Designer & Developer",
+    "description": "Portfolio of Hanif Abqari, a creative designer and developer crafting clear visuals and dependable digital experiences across branding, UI/UX, web, and apps."
   },
   "home": {
     "contact": {
-      "intro": "[...]"
+      "intro": "Have a project in mind or just want to say hello? Feel free to reach out through any of these channels.",
+      "label": "LET'S WORK TOGETHER",
+      "heading": "LET'S CREATE SOMETHING MEANINGFUL TOGETHER",
+      "fullName": "FULL NAME",
+      "fullNamePlaceholder": "Your Name",
+      "email": "EMAIL ADDRESS",
+      "emailPlaceholder": "Your Email",
+      "projectType": "PROJECT TYPE",
+      "budget": "PROJECT BUDGET",
+      "budgetPlaceholder": "Select Your Budjet",
+      "message": "TELL ME ABOUT YOUR PROJECT",
+      "messagePlaceholder": "Describe Your Project, Goals, and Requirments...",
+      "submit": "SEND INQUIRY",
+      "success": "Thank you! Your inquiry has been sent.",
+      "error": "Sorry, your message could not be sent. Please try again.",
+      "projectTypes": [],
+      "budgets": []
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
@@ -32,15 +50,15 @@
       "appDevelopment": "App Development"
     },
     "aboutPreview": {
-      "intro": "[...]",
-      "cta": "[...]"
+      "intro": "I blend visual design with front-end development to turn ideas into clear, usable digital experiences — from brand identities and interfaces to responsive websites and apps.",
+      "cta": "More about me"
     },
     "hero": {
-      "name": "Hanif Abqari",
+      "name": "AHMAD HANIF",
       "position": "Creative Designer & Developer",
       "exploreMyWork": "Explore My Work",
       "getInTouch": "Get in Touch",
-      "portraitAlt": "Natural portrait of Hanif Abqari"
+      "portraitAlt": "Portrait of Ahmad Hanif Abqari"
     },
     "sections": {
       "hero": "Hero",
@@ -48,36 +66,111 @@
       "expertise": "Expertise",
       "featuredWorks": "Featured Works",
       "contact": "Contact"
+    },
+    "featured": {
+      "label": "FEATURED WORK",
+      "heading": "INSIDE THE PROCESS BEHIND MY BEST WORK",
+      "cta": "MORE FEATURED WORK"
+    },
+    "workflow": {
+      "label": "FEATURED WORK",
+      "heading": "INSIDE THE PROCESS BEHIND MY BEST WORK",
+      "toolsLabel": "TOOLS I USE :",
+      "tools": [
+        "FIGMA",
+        "INKSCAPE",
+        "CANVA",
+        "HTML & CSS",
+        "JAVASCRIPT",
+        "GIT"
+      ],
+      "steps": [
+        {
+          "title": "DISCOVERY & RESEARCH",
+          "body": "I explore project goals, target audiences, competitors, and requirements to define the right creative and technical direction."
+        },
+        {
+          "title": "PLANNING & DESIGN",
+          "body": "I structure the website, create user flows, wireframes, and develop visual concepts through UI/UX design and branding."
+        },
+        {
+          "title": "DEVELOPMENT & IMPLEMENTATION",
+          "body": "I transform designs into responsive websites using clean code, interactive elements, and functional features."
+        },
+        {
+          "title": "TESTING & DELIVERY",
+          "body": "I test functionality, optimize performance, fix issues, and deliver a polished digital experience ready for launch."
+        }
+      ],
+      "cta": "CONTACT ME"
+    },
+    "trusted": {
+      "label": "TRUSTED BY",
+      "heading": "VARIOUS INSTITUTIONS AND EVENT",
+      "cards": [
+        {
+          "name": "Laista",
+          "body": "A year of creating visuals, redefining the club's identity, and bringing merchandise to life."
+        },
+        {
+          "name": "Islamic Boarding School",
+          "body": "One year of creating digital visuals and print designs for an educational institution."
+        },
+        {
+          "name": "Mufqu",
+          "body": "Led the event's visual presence, creating digital content, live graphics, stage visuals, and print materials for Mufqu."
+        },
+        {
+          "name": "Lucta",
+          "body": "Permanent designer, bringing fresh ideas and creative vibes to the brand through social media, merch, and product design."
+        }
+      ]
     }
   },
   "about": {
     "metadata": {
-      "title": "[...]",
-      "description": "[...]"
+      "title": "About — Hanif Abqari",
+      "description": "About Hanif Abqari — creative designer and developer working across graphic design, UI/UX design, web, and app development."
     },
-    "title": "[...]",
+    "title": "ABOUT ME",
     "personalIntroduction": {
-      "title": "Personal Introduction",
-      "body": "[...]"
+      "title": "MY BIO",
+      "body": "Somewhere between pixels and code, that's where I do my thing. I love messing around with visuals, building cool digital stuff, and bringing ideas to life in my own way. Always curious, always creating, and never running out of things to try."
     },
     "skills": {
       "title": "Skills & Expertise",
       "groups": [
         {
           "name": "Graphic Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Brand identity & logo design",
+            "Typography & layout",
+            "Illustration & visual assets"
+          ]
         },
         {
           "name": "UI/UX Design",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Wireframing & prototyping",
+            "Interaction design",
+            "Design systems"
+          ]
         },
         {
           "name": "Web Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Responsive websites",
+            "Front-end development (React / Next.js)",
+            "Design-to-code"
+          ]
         },
         {
           "name": "App Development",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": [
+            "Mobile app interfaces",
+            "Cross-platform UI",
+            "App prototyping"
+          ]
         }
       ]
     },
@@ -86,40 +179,239 @@
       "groups": [
         {
           "name": "Design Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Figma", "Adobe Photoshop", "Adobe Illustrator"]
         },
         {
           "name": "Programming Languages",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["JavaScript", "TypeScript", "HTML & CSS"]
         },
         {
           "name": "Frameworks & Libraries",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["React", "Next.js", "Tailwind CSS"]
         },
         {
           "name": "Development Tools",
-          "items": ["[...]", "[...]", "[...]"]
+          "items": ["Git & GitHub", "Visual Studio Code", "npm"]
         }
       ]
     },
     "portrait": {
-      "alt": "[...]",
-      "pending": "[...]"
+      "alt": "Portrait of Ahmad Hanif Abqari",
+      "pending": "Portrait coming soon"
+    },
+    "headline": "CREATIVE DESIGNER AND WEB DEVELOPER",
+    "languages": {
+      "label": "Languages",
+      "items": [
+        {
+          "name": "Arabic",
+          "percent": 70
+        },
+        {
+          "name": "English",
+          "percent": 50
+        },
+        {
+          "name": "Indonesian",
+          "percent": 100
+        }
+      ]
     }
   },
   "works": {
-    "filters": {
-      "label": "Filter projects",
-      "category": "Category",
-      "subCategory": "Subcategory",
-      "allCategories": "All categories",
-      "allSubCategories": "All subcategories",
-      "apply": "Apply filters",
-      "reset": "Reset"
-    },
     "modal": {
       "close": "Close"
+    },
+    "categories": {
+      "graphicDesign": "Graphic Design",
+      "webDevelopment": "Web Development",
+      "uiDesign": "UI Design",
+      "label": "Categories",
+      "empty": "No projects in this category yet."
     }
+  },
+  "adminLogout": {
+    "title": "Leave Dashboard?",
+    "message": "Are you sure you want to leave the Admin Dashboard?",
+    "cancel": "Cancel",
+    "logout": "Logout"
+  },
+  "adminSidebar": {
+    "menu": "Admin navigation",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "categories": "Categories",
+    "archive": "Archive",
+    "viewPortfolio": "View Portfolio",
+    "logout": "Logout",
+    "skipToContent": "Skip to content"
+  },
+  "adminTheme": {
+    "label": "Theme",
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "adminDashboard": {
+    "title": "Dashboard",
+    "totalProjects": "Total Projects",
+    "published": "Published",
+    "draft": "Draft",
+    "archived": "Archived",
+    "recentProjects": "Recent Projects",
+    "noRecentProjects": "No recent projects.",
+    "statuses": {
+      "Published": "Published",
+      "Draft": "Draft",
+      "Archived": "Archived"
+    }
+  },
+  "adminPassword": {
+    "title": "Change Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Change password",
+    "passwordUpdated": "Password updated. Other devices were logged out.",
+    "currentPasswordIncorrect": "Current password is incorrect.",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordRequired": "All password fields are required.",
+    "passwordInvalid": "Password could not be changed. Please try again."
+  },
+  "adminDevices": {
+    "title": "Device Management",
+    "name": "Device name",
+    "browser": "Browser",
+    "os": "Operating system",
+    "ip": "IP",
+    "location": "Approximate location",
+    "lastLoginAt": "Last login",
+    "active": "Active",
+    "inactive": "Inactive",
+    "current": "Current device",
+    "logout": "Logout",
+    "logoutAllOther": "Logout from all other devices",
+    "noDevices": "No devices found.",
+    "failed": "Device could not be logged out. Please try again."
+  },
+  "adminFeedback": {
+    "success": "Action completed successfully.",
+    "failure": "Action failed. Please try again.",
+    "dismiss": "Dismiss"
+  },
+  "adminCreateProject": {
+    "title": "Create Project",
+    "projectTitle": "Project Title",
+    "category": "Category",
+    "noCategory": "Select category",
+    "subCategory": "Subcategory",
+    "noSubCategory": "No subcategory",
+    "thumbnail": "Thumbnail",
+    "thumbnailHint": "JPG, JPEG, PNG, or WebP. Maximum 10 MB. One image.",
+    "description": "Description",
+    "status": "Status",
+    "statuses": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Archived": "Archived"
+    },
+    "featured": "Featured",
+    "submit": "Create Project",
+    "errors": {
+      "titleRequired": "Project Title is required.",
+      "categoryRequired": "Category is required.",
+      "subCategoryInvalid": "Subcategory must belong to the selected Category.",
+      "thumbnailRequired": "One Thumbnail image is required.",
+      "thumbnailUnsupportedType": "Thumbnail must be JPG, JPEG, PNG, or WebP.",
+      "thumbnailTooLarge": "Thumbnail must not exceed 10 MB.",
+      "thumbnailMultiple": "Choose exactly one Thumbnail image.",
+      "thumbnailInvalid": "Thumbnail is invalid.",
+      "descriptionRequired": "Description is required.",
+      "statusRequired": "Status is required.",
+      "statusInvalid": "Status must be Draft, Published, or Archived."
+    }
+  },
+  "adminEditProject": {
+    "title": "Edit Project",
+    "submit": "Save Project"
+  },
+  "adminDeleteProject": {
+    "action": "Delete",
+    "title": "Delete Project?",
+    "message": "Are you sure you want to delete this project?",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "adminProjects": {
+    "title": "Projects",
+    "create": "Create Project",
+    "edit": "Edit Project",
+    "changeStatus": "Change status",
+    "name": "Name",
+    "status": "Status",
+    "category": "Category",
+    "subCategory": "Subcategory",
+    "description": "Description",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at",
+    "featured": "Featured",
+    "notFeatured": "Not Featured",
+    "noProjects": "No projects found.",
+    "statuses": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Archived": "Archived"
+    }
+  },
+  "adminCategories": {
+    "title": "Categories",
+    "name": "Category name",
+    "createSubmit": "Create Category",
+    "save": "Save",
+    "delete": "Delete",
+    "subCategories": "Subcategories",
+    "noCategories": "No categories found.",
+    "noSubCategories": "No subcategories.",
+    "dialog": {
+      "title": "Delete Category?",
+      "message": "Are you sure you want to delete this category?",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "errors": {
+      "nameRequired": "Category name is required.",
+      "subCategoryNameRequired": "Subcategory name is required."
+    },
+    "subCategoryName": "Subcategory name",
+    "createSubCategory": "Create Subcategory",
+    "moveSubCategory": "Move subcategory",
+    "subCategoryDialog": {
+      "title": "Delete Subcategory?",
+      "message": "Are you sure you want to delete this subcategory?",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    }
+  },
+  "adminArchive": {
+    "title": "Archive",
+    "empty": "No archived projects.",
+    "restore": "Restore",
+    "restoreStatus": "Restore status"
+  },
+  "adminProfile": {
+    "title": "Profile Settings",
+    "name": "Admin name",
+    "save": "Save",
+    "photo": "Profile photo",
+    "photoAlt": "Admin profile photo",
+    "choosePhoto": "Choose photo",
+    "uploadPhoto": "Upload photo",
+    "email": "Email",
+    "currentEmail": "Current email",
+    "newEmail": "New email",
+    "requestVerification": "Send verification",
+    "emailVerificationSent": "Check your email to verify the new address.",
+    "emailInvalid": "We couldn't send verification for that email."
   },
   "adminLogin": {
     "title": "Admin login",
@@ -168,20 +460,34 @@
   },
   "footer": {
     "name": "HANIF ABQARI",
-    "tagline": "[...]",
-    "copyright": "© [...] Hanif Abqari. [...]",
+    "tagline": "Clear visuals, dependable digital experiences.",
+    "copyright": "© 2026 Hanif Abqari. All rights reserved.",
     "socialLabel": "Social media",
     "navLabel": "Site navigation",
     "email": "Email",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "pagesLabel": "PAGES",
+    "socialPagesLabel": "PAGES",
+    "talkLabel": "LET'S TALK",
+    "talkNamePlaceholder": "Ahmad Hanif Abqari",
+    "workTogether": "LET'S WORK TOGETHER",
+    "bandTitle": "PERSONAL PORTFOLIO",
+    "threads": "Threads",
+    "workflow": "Workflow",
+    "experience": "Experience"
   },
   "notFound": {
     "title": "Page not found",
     "message": "The page you're looking for doesn't exist or has been moved.",
     "backHome": "Back to Home",
     "viewWorks": "View Works"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
   }
 }

@@ -132,6 +132,25 @@ enum AdminLanguage {
 // Admin profil app (PRD §3.2 + §6.8 + §15.2; task 036; task 016).
 // Satu akun admin; no multi-user. Password/email verification/session
 // ditangani Supabase Auth; no password stored.
+model Device {
+  id String @id @default(cuid())
+
+  adminId     String
+  name        String
+  browser     String
+  os          String
+  ip          String?
+  location    String?
+  lastLoginAt DateTime @default(now()) @db.Timestamptz(3)
+  isActive    Boolean  @default(true)
+  sessionId   String   @unique
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId])
+  @@index([isActive])
+}
+
 model Admin {
   id String @id @default(cuid())
 
@@ -142,4 +161,5 @@ model Admin {
 
   theme    AdminTheme    @default(light)
   language AdminLanguage @default(en)
+  devices  Device[]
 }

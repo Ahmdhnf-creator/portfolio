@@ -2,6 +2,9 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 
+import { sessionIdFromAccessToken } from "@/lib/admin-session";
+import { isSessionRevoked } from "@/lib/device-tracking";
+
 import { prisma } from "./db";
 import {
   ADMIN_SESSION_COOKIE,
@@ -28,7 +31,7 @@ export class AdminAuthorizationError extends Error {
 
 export async function requireAdmin(
   getAuthenticatedAdminUid: GetAuthenticatedAdminUid,
-): Promise<void> {
+): Promise<string> {
   if (typeof getAuthenticatedAdminUid !== "function") {
     throw new TypeError("getAuthenticatedAdminUid wajib server verifier.");
   }
@@ -43,15 +46,20 @@ export async function requireAdmin(
     select: { id: true },
   });
   if (!admin) throw new AdminAuthorizationError();
+  return admin.id;
 }
 
 export async function getAuthenticatedAdminUid(): Promise<string | null> {
+  const sessionToken = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
+  if (await isSessionRevoked(sessionIdFromAccessToken(sessionToken ?? ""))) {
+    return null;
+  }
+
   // Proxy verifies + removes client-supplied `x-auth-uid`, sets it only
   // after Supabase server verification. Fallback verifies server session.
   const injectedAuthUid = (await headers()).get("x-auth-uid");
   if (injectedAuthUid?.trim()) return injectedAuthUid.trim();
 
-  const sessionToken = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   if (!sessionToken) return null;
   return verifySupabaseAccessToken(sessionToken);
 }

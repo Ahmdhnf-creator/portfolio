@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import {
   LOCALE_COOKIE,
@@ -21,15 +21,21 @@ const messages: Record<Locale, typeof en> = { en, id };
 type LanguageSwitchProps = {
   locale: Locale;
   className?: string;
+  onSelect?: (target: Locale) => void | Promise<void>;
 };
 
-export function LanguageSwitch({ locale, className }: LanguageSwitchProps) {
+export function LanguageSwitch({
+  locale,
+  className,
+  onSelect,
+}: LanguageSwitchProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const dictionary = messages[locale] ?? messages[defaultLocale];
 
   // Path yang sama di bawah locale lain: /en/about -> /id/about.
   function hrefFor(target: Locale): string {
-    const segments = pathname.split("/");
+    const segments = (pathname ?? "").split("/");
     segments[1] = target;
     return segments.join("/") || "/";
   }
@@ -55,11 +61,15 @@ export function LanguageSwitch({ locale, className }: LanguageSwitchProps) {
           lang={target}
           aria-label={dictionary.language.names[target]}
           aria-current={target === locale ? "true" : undefined}
-          onClick={() => {
+          onClick={async (event) => {
             // Mutasi cookie hanya di dalam event handler (PRD §8).
             document.cookie = cookieFor(target);
+            if (!onSelect) return;
+            event.preventDefault();
+            await onSelect(target);
+            router.push(hrefFor(target));
           }}
-          className={`rounded-full px-2.5 py-1 transition-colors ${
+          className={`rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none ${
             target === locale
               ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
               : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
