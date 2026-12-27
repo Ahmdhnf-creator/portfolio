@@ -93,8 +93,8 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
           <Image
             src="/design/hero-portrait.webp"
             alt={labels.portraitAlt}
-            width={2184}
-            height={1672}
+            width={1382}
+            height={1363}
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="h-auto w-full object-contain lg:h-full lg:w-auto"
