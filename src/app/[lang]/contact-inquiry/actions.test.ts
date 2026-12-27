@@ -33,6 +33,7 @@ function validFormData(overrides: Record<string, string> = {}): FormData {
     name: "Jane Doe",
     email: "jane@example.com",
     message: "A project about a new portfolio site.",
+    projectType: "Graphic Design",
     website: "",
     ...overrides,
   };

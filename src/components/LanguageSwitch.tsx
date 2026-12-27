@@ -22,12 +22,16 @@ type LanguageSwitchProps = {
   locale: Locale;
   className?: string;
   onSelect?: (target: Locale) => void | Promise<void>;
+  // "boxed" (default) untuk admin; "plain" mengikuti desain navbar publik
+  // (pill gelap hanya untuk bahasa aktif, tanpa bingkai luar).
+  variant?: "boxed" | "plain";
 };
 
 export function LanguageSwitch({
   locale,
   className,
   onSelect,
+  variant = "boxed",
 }: LanguageSwitchProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -47,11 +51,17 @@ export function LanguageSwitch({
     return `${LOCALE_COOKIE}=${target}; path=/; max-age=31536000; samesite=lax${secure}`;
   }
 
+  const plain = variant === "plain";
+
   return (
     <div
       role="group"
       aria-label={dictionary.language.label}
-      className={`inline-flex items-center gap-0.5 rounded-full border border-zinc-200 bg-white/80 p-0.5 text-sm font-medium dark:border-zinc-700 dark:bg-black/60 ${className ?? ""}`}
+      className={`inline-flex items-center ${
+        plain
+          ? "gap-3 text-sm font-normal md:text-base md:leading-none"
+          : "gap-0.5 rounded-full border border-zinc-200 bg-white/80 p-0.5 text-sm font-medium dark:border-zinc-700 dark:bg-black/60"
+      } ${className ?? ""}`}
     >
       {locales.map((target) => (
         <Link
@@ -69,11 +79,19 @@ export function LanguageSwitch({
             await onSelect(target);
             router.push(hrefFor(target));
           }}
-          className={`rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none ${
-            target === locale
-              ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-              : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
-          }`}
+          className={
+            plain
+              ? `rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none ${
+                  target === locale
+                    ? "bg-zinc-900 px-4 py-1 text-white"
+                    : "px-1 text-zinc-600 hover:text-zinc-950"
+                }`
+              : `rounded-full px-2.5 py-1 transition-colors focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none ${
+                  target === locale
+                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+                }`
+          }
         >
           {target.toUpperCase()}
         </Link>

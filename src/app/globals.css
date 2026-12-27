@@ -146,9 +146,50 @@
   }
 }
 
-/* Public site wrapper (Task 1 redesign): Poppins body font + dashed grid background */
+/* Public site wrapper (Task 1 redesign): Poppins body font + dashed grid background.
+   isolation membuat dekorasi -z-10 berada di atas latar grid tapi di bawah konten. */
 .public-site {
   font-family: var(--font-body);
+  isolation: isolate;
+}
+
+/* Spike: reveal section saat discroll - blok di dalamnya muncul bergiliran
+   dengan variasi arah. Hanya aktif bila JavaScript jalan, dan dimatikan
+   untuk reduced motion. */
+@media (scripting: enabled) {
+  .reveal > * > *:not([data-decoration]) {
+    opacity: 0;
+    filter: blur(16px);
+    transition:
+      opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1000ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal > * > *:not([data-decoration])[data-reveal="from-up"] {
+    transform: translateY(3.5rem) scale(0.97);
+  }
+  .reveal > * > *:not([data-decoration])[data-reveal="from-right"] {
+    transform: translateX(4rem) scale(0.97);
+  }
+  .reveal > * > *:not([data-decoration])[data-reveal="from-left"] {
+    transform: translateX(-4rem) scale(0.97);
+  }
+  .reveal > * > *:not([data-decoration])[data-reveal="zoom"] {
+    transform: scale(0.9);
+  }
+  .reveal[data-revealed="true"] > * > *:not([data-decoration]) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal > * > *:not([data-decoration]) {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      transition: none;
+    }
+  }
 }
 
 /* Page grid utility (Task 1 redesign): dashed SVG tile background, 22rem x 22rem */

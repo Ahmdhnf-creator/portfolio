@@ -11,7 +11,7 @@ import {
   type AdminFeedbackMessages,
 } from "@/components/AdminFeedback";
 import { Button, FormField, Input } from "@/components/ui";
-import { ToastProvider, useToast } from "@/components/ui";
+import { useToast } from "@/components/ui";
 
 type RecoveryCredentials = {
   accessToken: string;
@@ -90,120 +90,116 @@ export function ResetPasswordForm({
 
   if (checked && !ready) {
     return (
-      <ToastProvider closeLabel={feedback.dismiss}>
-        <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-zinc-200 bg-surface p-5 shadow-sm shadow-black/5 sm:p-6">
-          <p role="alert" className="text-sm text-red-700">
-            {labels.invalidLink}
-          </p>
-          <Link
-            href={loginHref}
-            className="rounded-sm text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
-          >
-            {labels.backToLogin}
-          </Link>
-        </div>
-      </ToastProvider>
-    );
-  }
-
-  return (
-    <ToastProvider closeLabel={feedback.dismiss}>
-      <form
-        noValidate
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (!checked || !ready) {
-            setFormError(labels.errors.invalidLink);
-            showError();
-            return;
-          }
-
-          const form = event.currentTarget;
-          const formData = new FormData(form);
-          const newPassword = String(formData.get("newPassword") ?? "");
-          const confirmPassword = String(formData.get("confirmPassword") ?? "");
-          const errors: typeof fieldErrors = {};
-
-          if (newPassword === "")
-            errors.password = labels.errors.passwordRequired;
-          if (confirmPassword === "" || confirmPassword !== newPassword) {
-            errors.confirmPassword = labels.errors.passwordMismatch;
-          }
-          setFieldErrors(errors);
-          if (Object.keys(errors).length > 0) {
-            setFormError(labels.errors.form);
-            showError();
-            return;
-          }
-
-          formData.set("accessToken", recovery.accessToken);
-          formData.set("tokenHash", recovery.tokenHash);
-          formData.set("type", recovery.type);
-
-          setFormError("");
-          try {
-            const result = await resetPassword(formData, lang);
-            if (result?.ok === false) {
-              setFormError(labels.errors.invalidLink);
-              showError();
-            }
-          } catch (error) {
-            if (isRedirectError(error)) {
-              show({
-                message: feedback.success,
-                tone: "success",
-                durationMs: ADMIN_FEEDBACK_DURATION_MS,
-              });
-              throw error;
-            }
-            setFormError(labels.errors.invalidLink); // no raw error output.
-            showError();
-          }
-        }}
-        className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-zinc-200 bg-surface p-5 shadow-sm shadow-black/5 sm:p-6"
-      >
-        <h2 className="text-base font-semibold text-ink">{labels.title}</h2>
-        <FormField label={labels.newPassword} error={fieldErrors.password}>
-          <Input
-            name="newPassword"
-            type="password"
-            required
-            invalid={Boolean(fieldErrors.password)}
-            autoComplete="new-password"
-            autoFocus
-          />
-        </FormField>
-        <FormField
-          label={labels.confirmPassword}
-          error={fieldErrors.confirmPassword}
-        >
-          <Input
-            name="confirmPassword"
-            type="password"
-            required
-            invalid={Boolean(fieldErrors.confirmPassword)}
-            autoComplete="new-password"
-          />
-        </FormField>
-        {formError ? (
-          <p
-            id="reset-password-error"
-            role="alert"
-            className="text-sm text-red-700"
-          >
-            {formError}
-          </p>
-        ) : null}
-        <Button type="submit" className="w-full">
-          {labels.submit}
-        </Button>
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-zinc-200 bg-surface p-5 shadow-sm shadow-black/5 sm:p-6">
+        <p role="alert" className="text-sm text-red-700">
+          {labels.invalidLink}
+        </p>
         <Link
           href={loginHref}
           className="rounded-sm text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
         >
           {labels.backToLogin}
         </Link>
-      </form>
-    </ToastProvider>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!checked || !ready) {
+          setFormError(labels.errors.invalidLink);
+          showError();
+          return;
+        }
+
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const newPassword = String(formData.get("newPassword") ?? "");
+        const confirmPassword = String(formData.get("confirmPassword") ?? "");
+        const errors: typeof fieldErrors = {};
+
+        if (newPassword === "")
+          errors.password = labels.errors.passwordRequired;
+        if (confirmPassword === "" || confirmPassword !== newPassword) {
+          errors.confirmPassword = labels.errors.passwordMismatch;
+        }
+        setFieldErrors(errors);
+        if (Object.keys(errors).length > 0) {
+          setFormError(labels.errors.form);
+          showError();
+          return;
+        }
+
+        formData.set("accessToken", recovery.accessToken);
+        formData.set("tokenHash", recovery.tokenHash);
+        formData.set("type", recovery.type);
+
+        setFormError("");
+        try {
+          const result = await resetPassword(formData, lang);
+          if (result?.ok === false) {
+            setFormError(labels.errors.invalidLink);
+            showError();
+          }
+        } catch (error) {
+          if (isRedirectError(error)) {
+            show({
+              message: feedback.success,
+              tone: "success",
+              durationMs: ADMIN_FEEDBACK_DURATION_MS,
+            });
+            throw error;
+          }
+          setFormError(labels.errors.invalidLink); // no raw error output.
+          showError();
+        }
+      }}
+      className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-zinc-200 bg-surface p-5 shadow-sm shadow-black/5 sm:p-6"
+    >
+      <h2 className="text-base font-semibold text-ink">{labels.title}</h2>
+      <FormField label={labels.newPassword} error={fieldErrors.password}>
+        <Input
+          name="newPassword"
+          type="password"
+          required
+          invalid={Boolean(fieldErrors.password)}
+          autoComplete="new-password"
+          autoFocus
+        />
+      </FormField>
+      <FormField
+        label={labels.confirmPassword}
+        error={fieldErrors.confirmPassword}
+      >
+        <Input
+          name="confirmPassword"
+          type="password"
+          required
+          invalid={Boolean(fieldErrors.confirmPassword)}
+          autoComplete="new-password"
+        />
+      </FormField>
+      {formError ? (
+        <p
+          id="reset-password-error"
+          role="alert"
+          className="text-sm text-red-700"
+        >
+          {formError}
+        </p>
+      ) : null}
+      <Button type="submit" className="w-full">
+        {labels.submit}
+      </Button>
+      <Link
+        href={loginHref}
+        className="rounded-sm text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none"
+      >
+        {labels.backToLogin}
+      </Link>
+    </form>
   );
 }

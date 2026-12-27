@@ -4,13 +4,14 @@ import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "./db";
 
-// Guard Featured maksimal tiga (PRD §6.2 + §12.3; task 037). Server-side
+// Guard Featured maksimal empat (PRD §6.2 + §12.3; task 037; dinaikkan
+// dari 3 ke 4 atas permintaan pemilik agar grid Works 2x2 penuh). Server-side
 // race-safe: `Serializable`, hitung `featured` + update dalam transaction
 // atomic, retry satu kali pada P2034 serialization conflict. No UI-only
 // check. Semua caller yang mengubah `featured` harus memakai helper ini
 // (repository/admin tasks berikutnya); `featured=false` tidak pernah
 // menambah featured + tetap harus lewat server.
-export const MAX_FEATURED = 3;
+export const MAX_FEATURED = 4;
 
 export class FeaturedLimitError extends Error {
   readonly maxFeatured = MAX_FEATURED;

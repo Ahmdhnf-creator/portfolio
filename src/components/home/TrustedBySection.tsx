@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 
+import { Decoration } from "@/components/Decoration";
 import { fadeUp } from "@/lib/motion";
 
 import en from "@/i18n/messages/en.json";
@@ -20,8 +21,18 @@ export function TrustedBySection({
     <section
       id="experience"
       aria-labelledby="experience-title"
-      className="scroll-mt-24 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--e:calc(100vw/5952)] lg:px-[calc(611*var(--e))]"
+      className="relative scroll-mt-24 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--e:calc(100vw/5952)] lg:px-[calc(611*var(--e))]"
     >
+      <Decoration
+        name="html"
+        className="-z-10"
+        style={{
+          left: "-30.85vw",
+          top: "-34.02vw",
+          width: "54.92vw",
+          height: "55.04vw",
+        }}
+      />
       <motion.div
         variants={fadeUp}
         initial="hidden"

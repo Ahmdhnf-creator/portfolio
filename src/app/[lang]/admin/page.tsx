@@ -11,6 +11,11 @@ import { getAdminDashboardOverview } from "@/lib/repositories/admin-dashboard-re
 
 type PageParams = { params: Promise<{ lang: string }> };
 
+// Dashboard admin selalu dinamis (cookie sesi + cek perangkat ke database),
+// jadi route ini sengaja "blocking" agar tidak diperingatkan soal instant
+// prerendering (Next 16 Cache Components).
+export const instant = false;
+
 export async function generateMetadata({
   params,
 }: PageParams): Promise<Metadata> {
