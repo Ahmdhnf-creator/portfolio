@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 
+import { Decoration } from "@/components/Decoration";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 
 import en from "@/i18n/messages/en.json";
@@ -26,10 +27,18 @@ const TOOLS = [
 export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
   return (
     <section id="hero" className="scroll-mt-24">
-      <div className="relative flex flex-col gap-grid-lg lg:mx-[calc(50%-50vw)] lg:h-[calc(var(--hero-w)*0.563)] lg:w-screen lg:max-w-none">
-        <div
-          className="relative z-10 flex flex-col items-start gap-grid lg:absolute lg:inset-0 lg:w-full lg:justify-start lg:gap-0 lg:pt-[calc(8.47*var(--u))] lg:pr-[10.25vw] lg:pl-[calc(10.25vw-4px)]"
-        >
+      <div className="relative isolate flex flex-col gap-grid-lg lg:mx-[calc(50%-50vw)] lg:h-[calc(var(--hero-w)*0.563)] lg:w-screen lg:max-w-none">
+        <Decoration
+          name="canva"
+          className="-z-10"
+          style={{
+            left: "26.41vw",
+            top: "3.71vw",
+            width: "20.96vw",
+            height: "14.12vw",
+          }}
+        />
+        <div className="relative z-10 flex flex-col items-start gap-grid lg:absolute lg:inset-0 lg:w-full lg:justify-start lg:gap-0 lg:pt-[calc(8.47*var(--u))] lg:pr-[10.25vw] lg:pl-[calc(10.25vw-4px)]">
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -89,6 +98,16 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="h-auto w-full object-contain lg:h-full lg:w-auto"
+          />
+          <Decoration
+            name="javascript"
+            className="z-20"
+            style={{
+              left: "21%",
+              top: "72.11%",
+              width: "38.15%",
+              height: "51.28%",
+            }}
           />
         </motion.div>
       </div>

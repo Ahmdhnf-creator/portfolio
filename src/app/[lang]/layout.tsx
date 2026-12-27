@@ -10,7 +10,6 @@ import { getAdminTheme } from "@/lib/admin-theme";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { PortfolioBand } from "@/components/PortfolioBand";
 import { type Locale, defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { SITE_NAME, baseUrl, metaText } from "@/i18n/metadata";
@@ -94,7 +93,7 @@ async function SiteShell({
   }
 
   return (
-    <div className="public-site page-grid">
+    <div className="public-site page-grid overflow-x-clip lg:[--hero-w:min(100vw,max(70vw,calc((100svh-6rem)*1.776)))] lg:[--u:calc(var(--hero-w)/100)]">
       <Navbar locale={locale} />
       <main
         id="main-content"
@@ -103,7 +102,6 @@ async function SiteShell({
       >
         {children}
       </main>
-      <PortfolioBand locale={locale} />
       <Footer locale={locale} />
     </div>
   );

@@ -43,10 +43,10 @@ beforeEach(() => {
   updateCalls = [];
 });
 
-test("100: Featured guard — 4th set rejected at limit 3, slot release + set under limit works, idempotent no-op", async () => {
-  expect(MAX_FEATURED).toBe(3);
+test("100: Featured guard — 5th set rejected at limit 4, slot release + set under limit works, idempotent no-op", async () => {
+  expect(MAX_FEATURED).toBe(4);
 
-  featuredCount = 3;
+  featuredCount = 4;
   let caught: unknown = null;
   try {
     await setProjectFeatured("project-id", true);
@@ -56,7 +56,7 @@ test("100: Featured guard — 4th set rejected at limit 3, slot release + set un
   expect(caught).toBeInstanceOf(FeaturedLimitError);
   expect(updateCalls).toEqual([]);
 
-  featuredCount = 2;
+  featuredCount = 3;
   await setProjectFeatured(" project-id ", true);
   expect(updateCalls).toEqual([
     { where: { id: "project-id" }, data: { featured: true } },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
+import { ToastProvider } from "@/components/ui";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionary";
 import { adminPageMetadata } from "@/i18n/metadata";
@@ -31,12 +32,14 @@ export default async function ForgotPasswordPage({ params }: PageParams) {
       <h1 id="forgot-password-title" className="text-h1 font-semibold text-ink">
         {labels.title}
       </h1>
-      <ForgotPasswordForm
-        labels={labels}
-        lang={lang}
-        loginHref={`/${lang}/admin/login`}
-        feedback={dictionary.adminFeedback}
-      />
+      <ToastProvider closeLabel={dictionary.adminFeedback.dismiss}>
+        <ForgotPasswordForm
+          labels={labels}
+          lang={lang}
+          loginHref={`/${lang}/admin/login`}
+          feedback={dictionary.adminFeedback}
+        />
+      </ToastProvider>
     </section>
   );
 }

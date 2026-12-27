@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 
+import { Decoration } from "@/components/Decoration";
 import { CtaButton } from "@/components/CtaButton";
 import { fadeUp } from "@/lib/motion";
 
@@ -28,8 +29,18 @@ export function WorkflowSection({
     <section
       id="workflow"
       aria-labelledby="workflow-title"
-      className="scroll-mt-24 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--wf:calc(100vw/5946)] lg:pr-[calc(620*var(--wf))] lg:pl-[calc(602*var(--wf))]"
+      className="relative scroll-mt-24 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--wf:calc(100vw/5946)] lg:pr-[calc(620*var(--wf))] lg:pl-[calc(602*var(--wf))]"
     >
+      <Decoration
+        name="figma"
+        className="-z-10"
+        style={{
+          left: "71.24vw",
+          top: "-40.56vw",
+          width: "62.09vw",
+          height: "72.80vw",
+        }}
+      />
       <motion.div
         variants={fadeUp}
         initial="hidden"

@@ -1,12 +1,13 @@
 "use client";
 
-import { ProjectCard } from "@/components/ProjectCard";
+import { Decoration } from "@/components/Decoration";
 import { CtaButton } from "@/components/CtaButton";
+import { ProjectCard } from "@/components/ProjectCard";
 import { motion } from "framer-motion";
 import type { Locale } from "@/i18n/config";
 import type { PublishedProject } from "@/lib/repositories/project-repository";
 
-import { fadeUp, staggerContainer } from "@/lib/motion";
+import { staggerContainer } from "@/lib/motion";
 
 // FeaturedSection redesign: mengikuti docs/design/sectionwork/full section work.png.
 // Canvas desain 5956x7205 dengan strip kosong ~228px di kiri, area konten
@@ -32,8 +33,18 @@ export function FeaturedSection({
     <section
       id="works"
       aria-labelledby="works-title"
-      className="scroll-mt-24 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--w:calc(100vw/5728)] lg:pr-[calc(610*var(--w))] lg:pl-[calc(610*var(--w))]"
+      className="relative scroll-mt-24 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--w:calc(100vw/5728)] lg:pr-[calc(610*var(--w))] lg:pl-[calc(610*var(--w))]"
     >
+      <Decoration
+        name="inkscape"
+        className="-z-10"
+        style={{
+          left: "-11.25vw",
+          top: "-8.13vw",
+          width: "34.18vw",
+          height: "24.65vw",
+        }}
+      />
       <div className="flex flex-col items-center gap-grid-lg lg:gap-0">
         <div className="flex flex-col items-center gap-grid-lg text-center lg:gap-0">
           <p className="text-sm leading-none font-normal text-ink uppercase md:text-base">

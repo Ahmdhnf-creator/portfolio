@@ -30,15 +30,19 @@
       "email": "ALAMAT EMAIL",
       "emailPlaceholder": "Email Anda",
       "projectType": "JENIS PROYEK",
-      "budget": "ANGGARAN PROYEK",
-      "budgetPlaceholder": "Pilih Anggaran Anda",
       "message": "CERITAKAN PROYEK ANDA",
       "messagePlaceholder": "Deskripsikan Proyek, Tujuan, dan Kebutuhan Anda...",
       "submit": "KIRIM PERMINTAAN",
       "success": "Terima kasih! Inquiry Anda telah dikirim.",
       "error": "Maaf, pesan Anda tidak dapat dikirim. Silakan coba lagi.",
-      "projectTypes": [],
-      "budgets": []
+      "projectTypes": [
+        "Graphic Design",
+        "UI/UX Design",
+        "Web Development",
+        "App Development"
+      ],
+      "projectTypeWriteLabel": "Tulis sendiri",
+      "projectTypeCustomPlaceholder": "Tulis jenis proyekmu"
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
@@ -73,8 +77,8 @@
       "cta": "KARYA UNGGULAN LAINNYA"
     },
     "workflow": {
-      "label": "KARYA UNGGULAN",
-      "heading": "DI DALAM PROSES DI BALIK KARYA TERBAIK SAYA",
+      "label": "PROSES KERJA",
+      "heading": "DARI IDE KREATIF MENJADI PENGALAMAN DIGITAL YANG FUNGSIONAL",
       "toolsLabel": "ALAT YANG SAYA GUNAKAN :",
       "tools": [
         "FIGMA",
@@ -470,7 +474,7 @@
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "pagesLabel": "HALAMAN",
-    "socialPagesLabel": "HALAMAN",
+    "socialPagesLabel": "MEDIA SOSIAL",
     "talkLabel": "MARI BICARA",
     "talkNamePlaceholder": "Ahmad Hanif Abqari",
     "workTogether": "MARI BEKERJA BERSAMA",

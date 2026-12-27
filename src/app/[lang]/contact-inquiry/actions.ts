@@ -38,16 +38,14 @@ export async function submitInquiryAction(
     // (6) Dropdown hanya divalidasi bila daftar opsinya terisi pemilik.
     // (Array JSON kosong ter-infer `never[]`; tipekan sebagai string[].)
     const projectTypes: string[] = contact.projectTypes;
-    const budgets: string[] = contact.budgets;
+    // Nilai boleh dari daftar atau teks kustom ("tulis sendiri");
+    // kustom dibatasi panjangnya.
+    const acceptable = (value: string, options: string[]) =>
+      options.includes(value) || (value.length > 0 && value.length <= 120);
     let projectType = "";
     if (projectTypes.length > 0) {
       projectType = String(formData.get("projectType") ?? "").trim();
-      if (!projectTypes.includes(projectType)) return { ok: false };
-    }
-    let budget = "";
-    if (budgets.length > 0) {
-      budget = String(formData.get("budget") ?? "").trim();
-      if (!budgets.includes(budget)) return { ok: false };
+      if (!acceptable(projectType, projectTypes)) return { ok: false };
     }
 
     // (7) Penerima dari DB.
@@ -59,7 +57,6 @@ export async function submitInquiryAction(
       `Name: ${name}`,
       `Email: ${email}`,
       ...(projectType !== "" ? [`Project type: ${projectType}`] : []),
-      ...(budget !== "" ? [`Budget: ${budget}`] : []),
       "",
       message,
     ];

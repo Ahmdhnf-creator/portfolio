@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
+import { Decoration } from "@/components/Decoration";
 import { TalkMiniForm } from "@/components/TalkMiniForm";
 import { type Locale, defaultLocale } from "@/i18n/config";
 import { fadeUp, hoverLift } from "@/lib/motion";
@@ -71,6 +72,26 @@ export function Footer({ locale }: FooterProps) {
 
   return (
     <footer className="relative pb-8 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--f:calc(100vw/5953)]">
+      <Decoration
+        name="javascript"
+        className="-z-10"
+        style={{
+          left: "-7.97vw",
+          top: "57.42vw",
+          width: "19.35vw",
+          height: "17.75vw",
+        }}
+      />
+      <Decoration
+        name="canva"
+        className="z-[60]"
+        style={{
+          left: "81.05vw",
+          bottom: "-10.31vw",
+          width: "32.68vw",
+          height: "24.61vw",
+        }}
+      />
       <div className="page-container lg:max-w-none lg:px-[calc(615*var(--f))]">
         {/* Band judul */}
         <div className="flex h-40 items-center justify-center bg-ink lg:h-[calc(916*var(--f))]">

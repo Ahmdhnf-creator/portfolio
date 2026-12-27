@@ -27,7 +27,7 @@ export async function setProjectFeaturedAction(
 
     await setProjectFeaturedAuthorized(trimmedId, featured, {
       getAuthenticatedAdminUid,
-    }); // race-safe max 3 + revalidateProjects in repo.
+    }); // race-safe max 4 + revalidateProjects in repo.
 
     return { ok: true };
   } catch {

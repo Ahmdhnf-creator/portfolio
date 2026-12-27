@@ -1,0 +1,57 @@
+import type { CSSProperties } from "react";
+
+const DECORATIONS = {
+  canva: { src: "/design/assethiasan/canva.webp", width: 996, height: 729 },
+  css: { src: "/design/assethiasan/css.webp", width: 1874, height: 1585 },
+  figma: {
+    src: "/design/assethiasan/figma.webp",
+    width: 1838,
+    height: 2168,
+  },
+  html: { src: "/design/assethiasan/html.webp", width: 1678, height: 1678 },
+  inkscape: {
+    src: "/design/assethiasan/inkscape.webp",
+    width: 1018,
+    height: 734,
+  },
+  javascript: {
+    src: "/design/assethiasan/javascript.webp",
+    width: 837,
+    height: 851,
+  },
+} as const;
+
+export type DecorationName = keyof typeof DECORATIONS;
+
+// Dekorasi latar dari docs/design/assethiasan. Non-interaktif dan
+// disembunyikan dari pembaca layar; hanya tampil di desktop (lg+).
+export function Decoration({
+  name,
+  className = "",
+  style,
+}: {
+  name: DecorationName;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const asset = DECORATIONS[name];
+
+  return (
+    <span
+      data-decoration=""
+      aria-hidden="true"
+      style={style}
+      className={`pointer-events-none absolute hidden select-none lg:block ${className}`.trim()}
+    >
+      <img
+        src={asset.src}
+        alt=""
+        aria-hidden="true"
+        width={asset.width}
+        height={asset.height}
+        decoding="async"
+        className="object-fill h-full w-full"
+      />
+    </span>
+  );
+}

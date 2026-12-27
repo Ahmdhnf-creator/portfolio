@@ -30,15 +30,19 @@
       "email": "EMAIL ADDRESS",
       "emailPlaceholder": "Your Email",
       "projectType": "PROJECT TYPE",
-      "budget": "PROJECT BUDGET",
-      "budgetPlaceholder": "Select Your Budjet",
       "message": "TELL ME ABOUT YOUR PROJECT",
       "messagePlaceholder": "Describe Your Project, Goals, and Requirments...",
       "submit": "SEND INQUIRY",
       "success": "Thank you! Your inquiry has been sent.",
       "error": "Sorry, your message could not be sent. Please try again.",
-      "projectTypes": [],
-      "budgets": []
+      "projectTypes": [
+        "Graphic Design",
+        "UI/UX Design",
+        "Web Development",
+        "App Development"
+      ],
+      "projectTypeWriteLabel": "Write your own",
+      "projectTypeCustomPlaceholder": "Type your project type"
     },
     "featuredWorks": {
       "featuredLabel": "Featured"
@@ -73,8 +77,8 @@
       "cta": "MORE FEATURED WORK"
     },
     "workflow": {
-      "label": "FEATURED WORK",
-      "heading": "INSIDE THE PROCESS BEHIND MY BEST WORK",
+      "label": "WORKING PROCESS",
+      "heading": "FROM CREATIVE IDEAS TO FUNCTIONAL DIGITAL EXPERIENCES",
       "toolsLabel": "TOOLS I USE :",
       "tools": [
         "FIGMA",
@@ -470,7 +474,7 @@
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "pagesLabel": "PAGES",
-    "socialPagesLabel": "PAGES",
+    "socialPagesLabel": "SOCIAL MEDIA",
     "talkLabel": "LET'S TALK",
     "talkNamePlaceholder": "Ahmad Hanif Abqari",
     "workTogether": "LET'S WORK TOGETHER",

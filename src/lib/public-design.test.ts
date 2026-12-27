@@ -49,6 +49,16 @@ test("globals.css defines font-display, font-body, .public-site, @utility page-g
   assert.match(css, /@layer\s+base\s*\{[^}]*font-family:\s*var\(--font-sans\)/);
 });
 
+test("public site wrapper isolates negative-z decorations", () => {
+  const css = readFileSync(
+    new URL("../app/globals.css", import.meta.url),
+    "utf8",
+  );
+  const block = css.match(/\.public-site\s*\{([^}]*)\}/)?.[1];
+  assert.ok(block, ".public-site rule not found");
+  assert.match(block, /isolation:\s*isolate/);
+});
+
 test("AdminLayout.tsx does not contain public-site, font-display, or page-grid", () => {
   const adminLayout = read("../components/AdminLayout.tsx");
 
@@ -61,7 +71,7 @@ test("design assets exist and are under 400KB each", () => {
   const assets = [
     "../../public/design/hero-portrait.webp",
     "../../public/design/about-portrait.webp",
-    "../../public/design/footer-portrait.webp",
+    "../../public/design/footer-portrait-2.webp",
     "../../public/design/tools/figma.png",
     "../../public/design/tools/inkscape.png",
     "../../public/design/tools/canva.png",
@@ -69,6 +79,12 @@ test("design assets exist and are under 400KB each", () => {
     "../../public/design/tools/css.png",
     "../../public/design/tools/javascript.png",
     "../../public/design/arrow.png",
+    "../../public/design/assethiasan/canva.webp",
+    "../../public/design/assethiasan/css.webp",
+    "../../public/design/assethiasan/figma.webp",
+    "../../public/design/assethiasan/html.webp",
+    "../../public/design/assethiasan/inkscape.webp",
+    "../../public/design/assethiasan/javascript.webp",
   ];
 
   for (const asset of assets) {
