@@ -24,7 +24,7 @@ mock.module("next/link", () => ({
 
 const { TalkMiniForm } = await import("./TalkMiniForm");
 
-test("TalkMiniForm renders label, input with placeholder, CtaButton submit, no form action", () => {
+test("TalkMiniForm renders label, input with placeholder, light pill submit button, no form action", () => {
   const labels = {
     talkLabel: "LET'S TALK",
     talkNamePlaceholder: "Ahmad Hanif Abqari",
@@ -35,7 +35,9 @@ test("TalkMiniForm renders label, input with placeholder, CtaButton submit, no f
   // SSR escapes apostrophe as &#x27;
   assert.match(html, /LET&#x27;S TALK/);
   assert.match(html, /placeholder="Ahmad Hanif Abqari"/);
-  assert.match(html, /bg-ink/);
+  // Desain baru: pill putih dengan lingkaran gelap + panah putih.
+  assert.match(html, /bg-white/);
+  assert.match(html, /bg-\[#444444\]/);
   assert.match(html, /focus-visible/);
   assert.match(html, /type="submit"/);
   assert.match(html, /LET&#x27;S WORK TOGETHER/);

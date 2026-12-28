@@ -229,10 +229,10 @@ test("Footer renders yellow javascript and canva decorations behind footer conte
   expectDecoration(html, "javascript.webp", {
     classes: ["-z-10"],
     style: {
-      left: "-7.97vw",
-      top: "57.42vw",
-      width: "19.35vw",
-      height: "17.75vw",
+      left: "-7.15vw",
+      top: "63.83vw",
+      width: "18.78vw",
+      height: "18.43vw",
     },
     width: 837,
     height: 851,

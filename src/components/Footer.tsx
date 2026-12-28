@@ -13,9 +13,11 @@ import id from "@/i18n/messages/id.json";
 import { listSocialChannels, type SocialKey } from "@/lib/social-channels";
 
 // Footer redesign: mengikuti docs/design/sectionfooter/full section footer.png
-// (canvas 5953x6400). Ukuran desktop memakai px desain lewat --f.
-// Motion: entrance reveal (fadeUp) saat masuk viewport + hover lift pada
-// link. Reduced motion → elemen langsung visible (tanpa transisi).
+// (canvas 2980x3205). Panel gelap membulat (#444444); ukuran desktop
+// memakai px desain lewat --f = 100vw/2980. Mobile memakai kartu gelap
+// yang sama dengan layout flow biasa.
+// Motion: entrance reveal (fadeUp) + hover lift pada link. Reduced motion
+// → elemen langsung visible (tanpa transisi).
 const messages: Record<Locale, typeof en> = { en, id };
 
 type FooterProps = {
@@ -28,6 +30,10 @@ const SOCIAL_TEXT_KEYS: SocialKey[] = [
   "threads",
   "github",
 ];
+
+// Warna desain: panel #444444, garis #909090, label/placeholder #878787.
+const PANEL_BG = "bg-[#444444]";
+const RULE_COLOR = "border-[#909090]";
 
 export function Footer({ locale }: FooterProps) {
   const dictionary = messages[locale] ?? messages[defaultLocale];
@@ -70,16 +76,21 @@ export function Footer({ locale }: FooterProps) {
     href: socialLinks.find((social) => social.key === key)?.href ?? null,
   }));
 
+  // Kelas link nav desktop: Big Shoulders 112px desain, sedikit lebih
+  // ramping dari glyph asli (scale-x 0.88) sesuai lebar teks desain.
+  const navLinkClass =
+    "rounded-sm font-display text-lg font-semibold text-white uppercase transition-colors hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none lg:inline-block lg:-ml-[calc(3.4*var(--f))] lg:text-[calc(112*var(--f))] lg:leading-none lg:origin-left lg:scale-x-[0.88]";
+
   return (
-    <footer className="relative pb-8 lg:mx-[calc(50%-50vw)] lg:w-screen lg:max-w-none lg:[--f:calc(100vw/5953)]">
+    <footer className="relative pb-8 lg:mx-[calc(50%-50vw)] lg:h-[calc(3205*var(--f))] lg:w-screen lg:max-w-none lg:pb-0 lg:[--f:calc(100vw/2980)]">
       <Decoration
         name="javascript"
         className="-z-10"
         style={{
-          left: "-7.97vw",
-          top: "57.42vw",
-          width: "19.35vw",
-          height: "17.75vw",
+          left: "-7.15vw",
+          top: "63.83vw",
+          width: "18.78vw",
+          height: "18.43vw",
         }}
       />
       <Decoration
@@ -92,43 +103,41 @@ export function Footer({ locale }: FooterProps) {
           height: "24.61vw",
         }}
       />
-      <div className="page-container lg:max-w-none lg:px-[calc(615*var(--f))]">
-        {/* Band judul */}
-        <div className="flex h-40 items-center justify-center bg-ink lg:h-[calc(916*var(--f))]">
-          <p className="font-display text-2xl font-semibold text-white uppercase lg:text-[calc(5.963*var(--u))] lg:leading-none">
-            {dictionary.footer.bandTitle}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-grid-lg md:flex-row md:items-start md:justify-between lg:mt-[calc(314*var(--f))] lg:block">
+      <div className="page-container lg:max-w-none">
+        {/* Panel gelap membulat — di mobile jadi kartu, di lg presisi desain */}
+        <div
+          className={`relative rounded-[2rem] px-6 pt-10 pb-12 md:px-10 lg:absolute lg:left-[calc(309*var(--f))] lg:top-[calc(181*var(--f))] lg:h-[calc(2796*var(--f))] lg:w-[calc(2363*var(--f))] lg:rounded-[calc(120*var(--f))] lg:p-0 ${PANEL_BG}`}
+        >
           <motion.div
             variants={fadeUp}
             initial={motionInitial}
             whileInView="visible"
-            className="flex flex-col gap-section"
+            className="lg:absolute lg:inset-0"
           >
-            <div className="flex flex-col gap-grid-lg md:flex-row md:gap-section lg:gap-[calc(203*var(--f))]">
+            {/* Band judul */}
+            <p className="mb-8 text-center font-display text-[2.5rem] leading-none font-semibold text-white uppercase md:text-5xl lg:absolute lg:top-[calc(115*var(--f))] lg:right-0 lg:left-0 lg:mb-0 lg:text-[calc(280*var(--f))] lg:scale-x-[0.904]">
+              {dictionary.footer.bandTitle}
+            </p>
+
+            <div className="flex flex-col gap-grid-lg md:flex-row md:items-start md:justify-between lg:block lg:gap-0">
               <nav
                 aria-label={dictionary.footer.navLabel}
-                className="flex flex-col gap-grid-lg lg:gap-0"
+                className="flex flex-col gap-grid-lg lg:absolute lg:top-[calc(606.5*var(--f))] lg:left-[calc(212*var(--f))] lg:block lg:w-[calc(674*var(--f))]"
               >
-                <p className="text-sm leading-none font-normal text-muted uppercase md:text-base">
+                <p className="text-sm leading-none font-normal text-zinc-300 uppercase lg:-ml-[calc(2*var(--f))] lg:text-[calc(52*var(--f))] lg:text-[#878787]">
                   {dictionary.footer.pagesLabel}
                 </p>
-                <ul className="flex list-none flex-col lg:mt-[calc(163*var(--f))] lg:w-[calc(1347*var(--f))]">
+                <ul className="flex list-none flex-col lg:mt-[calc(73.5*var(--f))] lg:w-full lg:border-t lg:border-t-[calc(3*var(--f))] lg:border-[#909090]">
                   {links.map((link) => (
                     <li
                       key={link.key}
-                      className="border-b border-zinc-200 py-2 first:border-t lg:flex lg:h-[calc(300*var(--f))] lg:items-center lg:border-t-0 lg:border-zinc-300 lg:py-0 lg:first:border-t-0"
+                      className={`border-b py-2 first:border-t lg:flex lg:h-[calc(221.4*var(--f))] lg:items-center lg:border-b-[calc(3*var(--f))] lg:border-t-0 lg:py-0 lg:pt-[calc(6*var(--f))] ${RULE_COLOR}`}
                     >
                       <motion.span
                         whileHover={hoverLift.whileHover}
                         className="inline-block"
                       >
-                        <Link
-                          href={link.href}
-                          className="rounded-sm font-display text-lg font-medium text-ink uppercase transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none lg:text-[calc(150*var(--f))] lg:leading-none"
-                        >
+                        <Link href={link.href} className={navLinkClass}>
                           {link.label}
                         </Link>
                       </motion.span>
@@ -139,16 +148,16 @@ export function Footer({ locale }: FooterProps) {
 
               <nav
                 aria-label={dictionary.footer.socialLabel}
-                className="flex flex-col gap-grid-lg lg:gap-0"
+                className="flex flex-col gap-grid-lg lg:absolute lg:top-[calc(606.5*var(--f))] lg:left-[calc(987*var(--f))] lg:block lg:w-[calc(674*var(--f))]"
               >
-                <p className="text-sm leading-none font-normal text-muted uppercase md:text-base">
+                <p className="text-sm leading-none font-normal text-zinc-300 uppercase lg:-ml-[calc(2*var(--f))] lg:text-[calc(52*var(--f))] lg:text-[#878787]">
                   {dictionary.footer.socialPagesLabel}
                 </p>
-                <ul className="flex list-none flex-col lg:mt-[calc(163*var(--f))] lg:w-[calc(1347*var(--f))]">
+                <ul className="flex list-none flex-col lg:mt-[calc(73.5*var(--f))] lg:w-full lg:border-t lg:border-t-[calc(3*var(--f))] lg:border-[#909090]">
                   {socialItems.map((social) => (
                     <li
                       key={social.key}
-                      className="border-b border-zinc-200 py-2 first:border-t lg:flex lg:h-[calc(300*var(--f))] lg:items-center lg:border-t-0 lg:border-zinc-300 lg:py-0 lg:first:border-t-0"
+                      className={`border-b py-2 first:border-t lg:flex lg:h-[calc(221.4*var(--f))] lg:items-center lg:border-b-[calc(3*var(--f))] lg:border-t-0 lg:py-0 lg:pt-[calc(6*var(--f))] ${RULE_COLOR}`}
                     >
                       {social.href ? (
                         <motion.span
@@ -159,15 +168,13 @@ export function Footer({ locale }: FooterProps) {
                             href={social.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-sm font-display text-lg font-medium text-ink uppercase transition-colors hover:text-muted focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none lg:text-[calc(150*var(--f))] lg:leading-none"
+                            className={navLinkClass}
                           >
                             {social.label}
                           </a>
                         </motion.span>
                       ) : (
-                        <span className="font-display text-lg font-medium text-muted uppercase lg:text-[calc(150*var(--f))] lg:leading-none">
-                          {social.label}
-                        </span>
+                        <span className={navLinkClass}>{social.label}</span>
                       )}
                     </li>
                   ))}
@@ -182,23 +189,17 @@ export function Footer({ locale }: FooterProps) {
                 workTogether: dictionary.footer.workTogether,
               }}
             />
+
+            <Image
+              src="/design/footer-portrait-2.webp"
+              alt=""
+              aria-hidden="true"
+              width={1275}
+              height={2200}
+              className="pointer-events-none mx-auto mt-10 hidden shrink-0 select-none object-contain md:block md:w-72 lg:absolute lg:top-[calc(575*var(--f))] lg:right-auto lg:left-[calc(1566*var(--f))] lg:z-10 lg:mt-0 lg:mx-0 lg:block lg:h-[calc(2200*var(--f))] lg:w-[calc(1275*var(--f))]"
+            />
           </motion.div>
-
-          <Image
-            src="/design/footer-portrait-2.webp"
-            alt=""
-            aria-hidden="true"
-            width={1275}
-            height={2200}
-            className="hidden h-auto shrink-0 self-center object-contain md:w-72 lg:absolute lg:top-[calc(1600*var(--f))] lg:right-[calc(53*var(--f))] lg:block lg:w-[calc(2550*var(--f))]"
-          />
         </div>
-      </div>
-
-      <div className="page-container lg:mt-[calc(100*var(--f))] lg:max-w-none lg:px-[calc(615*var(--f))]">
-        <p className="space-section-sm border-t border-zinc-200 pt-5 text-xs text-muted lg:text-[calc(60*var(--f))]">
-          {dictionary.footer.copyright}
-        </p>
       </div>
     </footer>
   );

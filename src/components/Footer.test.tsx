@@ -38,6 +38,11 @@ test("responsive footer: page-container + flex-col mobile → md:flex-row deskto
     assert.match(html, /footer-portrait-2\.webp/);
     assert.match(html, /aria-hidden/);
 
+    // desain baru: panel gelap membulat, tanpa baris copyright
+    assert.match(html, /bg-\[#444444\]/);
+    assert.match(html, /rounded-\[2rem\]/);
+    assert.doesNotMatch(html, /rights reserved|Hak cipta dilindungi/);
+
     // social column absent (all values placeholder)
     assert.doesNotMatch(html, /instagram|linkedin|threads|github/);
   }
