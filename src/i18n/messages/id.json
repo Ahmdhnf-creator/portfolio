@@ -114,19 +114,23 @@
       "cards": [
         {
           "name": "Laista",
-          "body": "Satu tahun menciptakan visual, mendefinisikan ulang identitas klub, dan menghidupkan merchandise."
+          "body": "Satu tahun menciptakan visual, mendefinisikan ulang identitas klub, dan menghidupkan merchandise.",
+          "image": "/design/trusted/laista.png"
         },
         {
           "name": "Islamic Boarding School",
-          "body": "Satu tahun menciptakan visual digital dan desain cetak untuk institusi pendidikan."
+          "body": "Satu tahun menciptakan visual digital dan desain cetak untuk institusi pendidikan.",
+          "image": "/design/trusted/ibs.png"
         },
         {
           "name": "Mufqu",
-          "body": "Memimpin kehadiran visual acara, menciptakan konten digital, grafis live, visual panggung, dan materi cetak untuk Mufqu."
+          "body": "Memimpin kehadiran visual acara, menciptakan konten digital, grafis live, visual panggung, dan materi cetak untuk Mufqu.",
+          "image": "/design/trusted/mufqu.png"
         },
         {
           "name": "Lucta",
-          "body": "Desainer tetap, menghadirkan ide segar dan nuansa kreatif pada brand melalui media sosial, merch, dan desain produk."
+          "body": "Desainer tetap, menghadirkan ide segar dan nuansa kreatif pada brand melalui media sosial, merch, dan desain produk.",
+          "image": "/design/trusted/lucta.png"
         }
       ]
     }

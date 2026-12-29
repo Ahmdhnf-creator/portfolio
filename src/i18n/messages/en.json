@@ -114,19 +114,23 @@
       "cards": [
         {
           "name": "Laista",
-          "body": "A year of creating visuals, redefining the club's identity, and bringing merchandise to life."
+          "body": "A year of creating visuals, redefining the club's identity, and bringing merchandise to life.",
+          "image": "/design/trusted/laista.png"
         },
         {
           "name": "Islamic Boarding School",
-          "body": "One year of creating digital visuals and print designs for an educational institution."
+          "body": "One year of creating digital visuals and print designs for an educational institution.",
+          "image": "/design/trusted/ibs.png"
         },
         {
           "name": "Mufqu",
-          "body": "Led the event's visual presence, creating digital content, live graphics, stage visuals, and print materials for Mufqu."
+          "body": "Led the event's visual presence, creating digital content, live graphics, stage visuals, and print materials for Mufqu.",
+          "image": "/design/trusted/mufqu.png"
         },
         {
           "name": "Lucta",
-          "body": "Permanent designer, bringing fresh ideas and creative vibes to the brand through social media, merch, and product design."
+          "body": "Permanent designer, bringing fresh ideas and creative vibes to the brand through social media, merch, and product design.",
+          "image": "/design/trusted/lucta.png"
         }
       ]
     }
