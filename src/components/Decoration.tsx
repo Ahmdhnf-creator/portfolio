@@ -24,15 +24,18 @@ const DECORATIONS = {
 export type DecorationName = keyof typeof DECORATIONS;
 
 // Dekorasi latar dari docs/design/assethiasan. Non-interaktif dan
-// disembunyikan dari pembaca layar; hanya tampil di desktop (lg+).
+// disembunyikan dari pembaca layar; default hanya tampil di desktop (lg+),
+// `mobileOnly` menampilkannya di bawah lg saja (varian mobile).
 export function Decoration({
   name,
   className = "",
   style,
+  mobileOnly = false,
 }: {
   name: DecorationName;
   className?: string;
   style?: CSSProperties;
+  mobileOnly?: boolean;
 }) {
   const asset = DECORATIONS[name];
 
@@ -41,7 +44,7 @@ export function Decoration({
       data-decoration=""
       aria-hidden="true"
       style={style}
-      className={`pointer-events-none absolute hidden select-none lg:block ${className}`.trim()}
+      className={`pointer-events-none absolute select-none ${mobileOnly ? "lg:hidden" : "hidden lg:block"} ${className}`.trim()}
     >
       <img
         src={asset.src}

@@ -11,6 +11,7 @@ export function CtaButton({
   className = "",
   disabled = false,
   onClick,
+  compact = false,
 }: {
   href?: string;
   type?: ComponentPropsWithoutRef<"button">["type"];
@@ -18,11 +19,17 @@ export function CtaButton({
   className?: string;
   disabled?: boolean;
   onClick?: () => void;
+  compact?: boolean;
 }) {
   const baseClasses =
     "inline-flex items-center justify-between gap-4 rounded-full bg-ink pl-6 pr-2 py-2 text-sm font-medium text-white transition-colors hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none";
+  const compactBaseClasses = compact
+    ? "max-lg:gap-2 max-lg:py-1.5 max-lg:pr-1.5 max-lg:pl-4 max-lg:text-xs"
+    : "";
   const circleClasses =
-    "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink";
+    `flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink ${
+      compact ? "max-lg:h-6 max-lg:w-6" : ""
+    }`.trim();
   const arrowSvg = (
     <svg
       aria-hidden="true"
@@ -32,7 +39,7 @@ export function CtaButton({
       strokeWidth={2.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-5 w-5"
+      className={`h-5 w-5 ${compact ? "max-lg:h-3.5 max-lg:w-3.5" : ""}`.trim()}
     >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
@@ -45,7 +52,7 @@ export function CtaButton({
       <motion.a
         href={href}
         onClick={onClick}
-        className={`${baseClasses} ${className}`}
+        className={`${baseClasses} ${compactBaseClasses} ${className}`}
         {...hover}
       >
         {children}
@@ -59,7 +66,7 @@ export function CtaButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`${baseClasses} disabled:pointer-events-none disabled:opacity-50 ${className}`}
+      className={`${baseClasses} ${compactBaseClasses} disabled:pointer-events-none disabled:opacity-50 ${className}`}
       {...hover}
     >
       {children}

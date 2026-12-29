@@ -27,7 +27,7 @@ const TOOLS = [
 export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
   return (
     <section id="hero" className="scroll-mt-24">
-      <div className="relative isolate flex flex-col gap-grid-lg lg:mx-[calc(50%-50vw)] lg:h-[calc(var(--hero-w)*0.563)] lg:w-screen lg:max-w-none">
+      <div className="relative isolate grid gap-grid-lg lg:mx-[calc(50%-50vw)] lg:h-[calc(var(--hero-w)*0.563)] lg:w-screen lg:max-w-none">
         <Decoration
           name="canva"
           className="-z-10"
@@ -38,21 +38,32 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
             height: "14.12vw",
           }}
         />
-        <div className="relative z-10 flex flex-col items-start gap-grid lg:absolute lg:inset-0 lg:w-full lg:justify-start lg:gap-0 lg:pt-[calc(8.47*var(--u))] lg:pr-[10.25vw] lg:pl-[calc(10.25vw-4px)]">
+        <Decoration
+          name="canva"
+          mobileOnly
+          className="-z-10"
+          style={{
+            left: "35.4vw",
+            top: "8.2vw",
+            width: "19vw",
+            height: "14vw",
+          }}
+        />
+        <div className="relative z-10 col-start-1 row-start-1 flex flex-col items-start gap-3 lg:absolute lg:inset-0 lg:w-full lg:justify-start lg:gap-0 lg:pt-[calc(8.47*var(--u))] lg:pr-[10.25vw] lg:pl-[calc(10.25vw-4px)]">
           <motion.div
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            className="flex flex-col items-start gap-grid"
+            className="flex flex-col items-start gap-2 lg:gap-grid"
           >
-            <h1 className="font-display text-display leading-none font-semibold text-ink uppercase lg:text-[calc(15.1*var(--u))] lg:leading-[0.89]">
+            <h1 className="font-display text-[21.3vw] leading-[0.9] tracking-[-0.03em] font-semibold text-ink uppercase lg:text-[calc(15.1*var(--u))] lg:leading-[0.89]">
               {labels.name.split(" ").map((word) => (
                 <span key={word} className="block">
                   {word}
                 </span>
               ))}
             </h1>
-            <p className="text-h3 text-muted lg:mt-0 lg:text-[calc(1.45*var(--u))]">
+            <p className="text-base leading-snug text-[#393939] lg:text-[calc(1.45*var(--u))] lg:leading-[1.35] lg:text-muted">
               {labels.position}
             </p>
           </motion.div>
@@ -62,7 +73,7 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
-            className="grid w-fit list-none grid-cols-3 items-center gap-x-grid gap-y-4 lg:mt-[calc(1.27*var(--u))] lg:gap-x-[calc(0.96*var(--u))] lg:gap-y-[calc(2.16*var(--u))]"
+            className="grid w-fit list-none grid-cols-3 items-center gap-x-3 gap-y-2 lg:mt-[calc(1.27*var(--u))] lg:gap-x-[calc(0.96*var(--u))] lg:gap-y-[calc(2.16*var(--u))]"
           >
             {TOOLS.map((tool) => (
               <motion.li
@@ -77,7 +88,7 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
                   aria-hidden="true"
                   width={48}
                   height={48}
-                  className="h-10 w-10 object-contain lg:h-[calc(2.83*var(--u))] lg:w-[calc(2.83*var(--u))]"
+                  className="h-6 w-6 object-contain lg:h-[calc(2.83*var(--u))] lg:w-[calc(2.83*var(--u))]"
                 />
               </motion.li>
             ))}
@@ -88,7 +99,7 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
-          className="relative flex flex-col lg:absolute lg:inset-y-0 lg:right-0"
+          className="relative col-start-1 row-start-1 flex w-[60.8vw] flex-col justify-self-end lg:absolute lg:inset-y-0 lg:right-0 lg:w-auto"
         >
           <Image
             src="/design/hero-portrait.webp"
@@ -97,7 +108,7 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
             height={1363}
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="h-auto w-full object-contain lg:h-full lg:w-auto"
+            className="h-auto w-full -scale-x-100 object-contain lg:h-full lg:w-auto lg:scale-x-100"
           />
           <Decoration
             name="javascript"
@@ -107,6 +118,17 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
               top: "72.11%",
               width: "38.15%",
               height: "51.28%",
+            }}
+          />
+          <Decoration
+            name="javascript"
+            mobileOnly
+            className="z-20"
+            style={{
+              left: "29.7%",
+              top: "79%",
+              width: "40.5%",
+              height: "41%",
             }}
           />
         </motion.div>

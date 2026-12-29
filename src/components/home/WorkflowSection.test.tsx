@@ -44,6 +44,15 @@ test("WorkflowSection renders tools, 4 steps, 3 decorative arrows, CTA #contact,
   assert.match(html, /lg:grid-cols-4/);
   assert.match(html, /sm:grid-cols-2/);
   assert.match(html, /font-display/);
+
+  // mobile layout: 2-column header/cards, reordered bottom row, rotated arrows, compact CTA
+  assert.match(html, /grid-cols-\[1fr_41%\]/);
+  assert.match(html, /grid-cols-2/);
+  assert.match(html, /max-lg:order-3/);
+  assert.match(html, /max-lg:order-4/);
+  assert.match(html, /rotate-90/);
+  assert.match(html, /rotate-180/);
+  assert.match(html, /max-lg:h-6/);
 });
 
 test("WorkflowSection uses motion element for entrance animation", () => {

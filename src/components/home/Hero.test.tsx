@@ -38,6 +38,12 @@ test("Hero renders AHMAD/HANIF block spans, position, font-display, portrait pri
   // no CTA buttons/links in hero (design has none)
   assert.doesNotMatch(html, /<a /);
   assert.doesNotMatch(html, /<button/);
+
+  // mobile layout: full-bleed type, mirrored right-aligned portrait, compact tools
+  assert.match(html, /text-\[21\.3vw\]/);
+  assert.match(html, /-scale-x-100/);
+  assert.match(html, /w-\[60\.8vw\]/);
+  assert.match(html, /h-6 w-6/);
 });
 
 test("Hero uses motion elements for entrance animation", () => {

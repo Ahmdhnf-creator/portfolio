@@ -18,25 +18,37 @@ const { TrustedBySection } = await import("./TrustedBySection");
 const { ContactSection } = await import("./ContactSection");
 const { Footer } = await import("../Footer");
 
+type DecorationVisibility = "desktop" | "mobile";
+
 type ExpectedDecoration = {
+  visibility?: DecorationVisibility;
   classes: string[];
   style: Record<string, string>;
   width: number;
   height: number;
 };
 
-function decorationBlock(html: string, asset: string): string {
-  // Gunakan lastIndexOf karena Next.js juga menyisipkan <link rel="preload">
-  // di awal HTML yang mencakup nama aset yang sama. Occurrence terakhir adalah
-  // elemen <img> di dalam wrapper <span data-decoration>.
-  const assetIndex = html.lastIndexOf(asset);
-  assert.ok(assetIndex >= 0, `missing decoration asset: ${asset}`);
-  const open = html.lastIndexOf("<span", assetIndex);
-  assert.ok(open >= 0, `decoration wrapper not found for ${asset}`);
-  const openEnd = html.indexOf(">", open);
-  const close = html.indexOf("</span>", openEnd);
-  assert.ok(close > openEnd, `decoration wrapper not closed for ${asset}`);
-  return html.slice(open, close + "</span>".length);
+function decorationBlock(
+  html: string,
+  asset: string,
+  visibility: DecorationVisibility = "desktop",
+): string {
+  const blocks = [
+    ...html.matchAll(/<span[^>]*data-decoration[^>]*>[\s\S]*?<\/span>/g),
+  ]
+    .map((match) => match[0])
+    .filter((block) => block.includes(asset));
+
+  const match = blocks.find((block) => {
+    const openTag = block.slice(0, block.indexOf(">") + 1);
+    const classAttr = openTag.match(/class="([^"]*)"/)?.[1] ?? "";
+    const classes = classAttr.split(/\s+/);
+    return visibility === "mobile"
+      ? classes.includes("lg:hidden")
+      : classes.includes("lg:block");
+  });
+  assert.ok(match, `missing ${visibility} decoration asset: ${asset}`);
+  return match;
 }
 
 function expectDecoration(
@@ -44,7 +56,8 @@ function expectDecoration(
   asset: string,
   expected: ExpectedDecoration,
 ) {
-  const block = decorationBlock(html, asset);
+  const visibility = expected.visibility ?? "desktop";
+  const block = decorationBlock(html, asset, visibility);
   const openEnd = block.indexOf(">") + 1;
   const openTag = block.slice(0, openEnd);
   const classAttr = openTag.match(/class="([^"]*)"/)?.[1] ?? "";
@@ -54,18 +67,25 @@ function expectDecoration(
   assert.match(openTag, /data-decoration/);
   assert.match(openTag, /aria-hidden="true"/);
 
+  const visibilityClasses =
+    visibility === "mobile" ? ["lg:hidden"] : ["hidden", "lg:block"];
+
   for (const cls of [
     "pointer-events-none",
     "absolute",
-    "hidden",
     "select-none",
-    "lg:block",
+    ...visibilityClasses,
     ...expected.classes,
   ]) {
     assert.ok(
       classes.includes(cls),
       `${asset} wrapper should have class "${cls}" (got "${classAttr}")`,
     );
+  }
+  if (visibility === "mobile") {
+    assert.ok(!classes.includes("hidden"));
+  } else {
+    assert.ok(!classes.includes("lg:hidden"));
   }
 
   for (const [property, value] of Object.entries(expected.style)) {
@@ -120,6 +140,31 @@ test("Hero renders canva behind hero content and yellow javascript above portrai
       top: "72.11%",
       width: "38.15%",
       height: "51.28%",
+    },
+    width: 837,
+    height: 851,
+  });
+
+  expectDecoration(html, "canva.webp", {
+    visibility: "mobile",
+    classes: ["-z-10"],
+    style: {
+      left: "35.4vw",
+      top: "8.2vw",
+      width: "19vw",
+      height: "14vw",
+    },
+    width: 996,
+    height: 729,
+  });
+  expectDecoration(html, "javascript.webp", {
+    visibility: "mobile",
+    classes: ["z-20"],
+    style: {
+      left: "29.7%",
+      top: "79%",
+      width: "40.5%",
+      height: "41%",
     },
     width: 837,
     height: 851,
@@ -180,6 +225,30 @@ test("WorkflowSection renders figma decoration anchored to section top", () => {
     },
     width: 1838,
     height: 2168,
+  });
+  expectDecoration(html, "html.webp", {
+    visibility: "mobile",
+    classes: ["z-10"],
+    style: {
+      right: "10%",
+      bottom: "-5.6vw",
+      width: "10.8vw",
+      height: "10.8vw",
+    },
+    width: 1678,
+    height: 1678,
+  });
+  expectDecoration(html, "javascript.webp", {
+    visibility: "mobile",
+    classes: ["z-10", "-translate-x-1/2", "-translate-y-1/2"],
+    style: {
+      left: "8.4%",
+      top: "49.1%",
+      width: "12.5vw",
+      height: "12.7vw",
+    },
+    width: 837,
+    height: 851,
   });
 });
 
