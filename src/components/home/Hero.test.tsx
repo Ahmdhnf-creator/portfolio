@@ -39,11 +39,17 @@ test("Hero renders AHMAD/HANIF block spans, position, font-display, portrait pri
   assert.doesNotMatch(html, /<a /);
   assert.doesNotMatch(html, /<button/);
 
-  // mobile layout: full-bleed type, mirrored right-aligned portrait, compact tools
+  // mobile layout: full-bleed type, compressed display heading, mirrored portrait, compact tools
+  assert.match(html, /max-lg:mx-\[calc\(50%-50vw\)\]/);
+  assert.match(html, /max-lg:-mt-\[3\.78vw\]/);
   assert.match(html, /text-\[21\.3vw\]/);
+  assert.match(html, /max-lg:text-\[clamp\(11px,2\.135vw,13px\)\]/);
+  assert.match(html, /max-lg:scale-x-\[0\.9\]/);
   assert.match(html, /-scale-x-100/);
-  assert.match(html, /w-\[60\.8vw\]/);
-  assert.match(html, /h-6 w-6/);
+  assert.match(html, /w-\[61\.5vw\]/);
+  assert.match(html, /max-lg:h-\[58\.5vw\]/);
+  assert.match(html, /h-7 w-7/);
+  assert.match(html, /h-\[22px\] w-\[22px\]/);
 });
 
 test("Hero uses motion elements for entrance animation", () => {

@@ -39,20 +39,26 @@ test("WorkflowSection renders tools, 4 steps, 3 decorative arrows, CTA #contact,
   assert.match(html, /aria-hidden="true"/);
 
   assert.match(html, /href="#contact"/);
-  assert.ok(html.includes("CONTACT ME"));
+  assert.match(html, />CONTACT<span/);
+  assert.ok(html.includes("ME"));
 
   assert.match(html, /lg:grid-cols-4/);
   assert.match(html, /sm:grid-cols-2/);
   assert.match(html, /font-display/);
 
-  // mobile layout: 2-column header/cards, reordered bottom row, rotated arrows, compact CTA
+  // mobile layout: full-bleed section, 2-column header/cards, reordered bottom row, rotated arrows, compact CTA
+  assert.match(html, /max-lg:mx-\[calc\(50%-50vw\)\]/);
+  assert.match(html, /max-lg:px-\[4\.43vw\]/);
+  assert.match(html, /max-lg:scale-x-\[0\.9\]/);
   assert.match(html, /grid-cols-\[1fr_41%\]/);
   assert.match(html, /grid-cols-2/);
   assert.match(html, /max-lg:order-3/);
   assert.match(html, /max-lg:order-4/);
+  assert.match(html, /max-lg:min-h-\[49\.26vw\]/);
+  assert.match(html, /max-lg:pr-\[1\.5vw\]/);
   assert.match(html, /rotate-90/);
   assert.match(html, /rotate-180/);
-  assert.match(html, /max-lg:h-6/);
+  assert.match(html, /max-lg:h-5/);
 });
 
 test("WorkflowSection uses motion element for entrance animation", () => {

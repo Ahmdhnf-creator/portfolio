@@ -24,11 +24,11 @@ export function CtaButton({
   const baseClasses =
     "inline-flex items-center justify-between gap-4 rounded-full bg-ink pl-6 pr-2 py-2 text-sm font-medium text-white transition-colors hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-ink/25 focus-visible:outline-none";
   const compactBaseClasses = compact
-    ? "max-lg:gap-2 max-lg:py-1.5 max-lg:pr-1.5 max-lg:pl-4 max-lg:text-xs"
+    ? "max-lg:gap-2 max-lg:py-[2px] max-lg:pr-[2px] max-lg:pl-[13px] max-lg:text-[13px]"
     : "";
   const circleClasses =
     `flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink ${
-      compact ? "max-lg:h-6 max-lg:w-6" : ""
+      compact ? "max-lg:h-5 max-lg:w-5" : ""
     }`.trim();
   const arrowSvg = (
     <svg
@@ -39,7 +39,7 @@ export function CtaButton({
       strokeWidth={2.5}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`h-5 w-5 ${compact ? "max-lg:h-3.5 max-lg:w-3.5" : ""}`.trim()}
+      className={`h-5 w-5 ${compact ? "max-lg:h-3 max-lg:w-3" : ""}`.trim()}
     >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
