@@ -26,6 +26,27 @@ test("TrustedBySection renders id=experience, label, heading, 4 cards, 2-col gri
 
   assert.match(html, /sm:grid-cols-2/);
   assert.match(html, /font-display/);
+
+  // mobile layout: centered narrower cards, compact image column, reference typography
+  assert.match(html, /max-lg:w-\[79\.8%\]/);
+  assert.match(html, /max-lg:min-h-\[146px\]/);
+  assert.match(html, /max-lg:gap-\[26px\]/);
+  assert.match(html, /max-lg:w-\[42%\]/);
+  assert.match(html, /max-lg:pr-3/);
+  assert.match(html, /max-lg:max-w-\[160px\]/);
+  assert.match(html, /max-lg:text-\[19px\]/);
+  assert.match(html, /max-lg:leading-6/);
+  assert.match(html, /max-lg:mt-3/);
+  assert.match(html, /max-lg:leading-\[18px\]/);
+  assert.match(html, /max-lg:text-xs/);
+  assert.match(html, /max-lg:text-\[38px\]/);
+  assert.match(html, /max-lg:leading-\[41px\]/);
+  assert.match(html, /max-lg:max-w-\[7\.9em\]/);
+  // mobile card order: Laista, Mufqu, Islamic Boarding School, Lucta
+  assert.match(html, /max-lg:order-1/);
+  assert.match(html, /max-lg:order-2/);
+  assert.match(html, /max-lg:order-3/);
+  assert.match(html, /max-lg:order-4/);
 });
 
 test("TrustedBySection uses motion element for entrance animation", () => {
