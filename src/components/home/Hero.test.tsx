@@ -39,6 +39,11 @@ test("Hero renders AHMAD/HANIF block spans, position, font-display, portrait pri
   assert.doesNotMatch(html, /<a /);
   assert.doesNotMatch(html, /<button/);
 
+  // desktop-only white gradient: fade kaki potret yang terpotong di tepi
+  // bawah hero; disembunyikan di mobile agar tidak menutupi layout
+  assert.match(html, /hidden lg:block/);
+  assert.match(html, /bg-gradient-to-t from-white/);
+
   // mobile layout: full-bleed type, compressed display heading, mirrored portrait, compact tools
   assert.match(html, /max-lg:mx-\[calc\(50%-50vw\)\]/);
   assert.match(html, /max-lg:-mt-\[3\.78vw\]/);

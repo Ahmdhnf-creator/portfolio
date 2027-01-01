@@ -138,6 +138,13 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
               height: "44%",
             }}
           />
+          {/* Desktop: kaki potret terpotong di tepi bawah hero, fade ke putih
+              agar tidak terlihat terpotong. Mobile: tidak perlu (foto berdiri
+              bebas di atas konten berikutnya). */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[30%] bg-gradient-to-t from-white via-white/60 to-transparent hidden lg:block"
+          />
         </motion.div>
       </div>
     </section>
