@@ -138,12 +138,15 @@ export function Hero({ labels }: { labels: (typeof en)["home"]["hero"] }) {
               height: "44%",
             }}
           />
-          {/* Desktop: kaki potret terpotong di tepi bawah hero, fade ke putih
-              agar tidak terlihat terpotong. Mobile: tidak perlu (foto berdiri
-              bebas di atas konten berikutnya). */}
+          {/* White gradient fade agar tepi bawah potret tidak terlihat
+              terpotong keras. Mobile: fade linear hampir sepanjang foto
+              (transparan ~8% dari atas, putih penuh ~11% dari bawah) sesuai
+              referensi mobile. Desktop: hanya 30% bawah. z-[5]: di atas foto
+              tapi di bawah teks (z-10) dan dekorasi js (z-20) supaya keduanya
+              tetap tajam. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[30%] bg-gradient-to-t from-white via-white/60 to-transparent hidden lg:block"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[92%] bg-[linear-gradient(to_top,#fff_0%,#fff_12%,transparent_100%)] lg:h-[30%] lg:bg-gradient-to-t lg:from-white lg:via-white/60 lg:to-transparent"
           />
         </motion.div>
       </div>
